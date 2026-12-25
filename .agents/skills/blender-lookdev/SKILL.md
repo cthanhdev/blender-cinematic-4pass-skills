@@ -16,8 +16,11 @@ description: >-
 ## 1. Ánh Sáng & Không Khí (Max Hay Playbook)
 
 1. **Pitch-Black Reset:** Luôn ngắt World mặc định (`Strength = 0`) và tắt đèn cũ về đen hoàn toàn trước khi dựng đèn để tránh ánh sáng xám phẳng.
-2. **Sequential 1 Key Light (`80–99%`):** Dựng 1 đèn chính (`SUN` / `SPOT` / `AREA`) gánh gần như toàn bộ ánh sáng. **TUYỆT ĐỐI KHÔNG đặt mặt trời sau lưng camera** — luôn đặt chéo bên hông hoặc sau-bên để tạo khối và rim light.
-3. **Tổ chức `COL_Lights`:** Đặt tên `LGT_Key_*`, `LGT_Rim_*`, `LGT_Bounce_*`, `LGT_Blocker_*`; gom mood thử nghiệm vào sub-collection để bật/tắt không phá hủy.
+2. **Sequential 1 Key Light (`80–99%`), Light Motivation & Warm/Cool Focal Pool of Light:**
+   - Dựng 1 đèn chính (`SUN` / `SPOT` / `AREA`) gánh gần như toàn bộ ánh sáng. **TUYỆT ĐỐI KHÔNG đặt mặt trời sau lưng camera** — luôn đặt chéo bên hông hoặc sau-bên để tạo **rim light + core shadow** tách khối (chống Hero sáng đều phẳng lì!).
+   - **Light Motivation bắt buộc cho God-Rays:** Nếu có tia god-rays chéo mạnh từ trên-trái, bầu trời góc trên-trái **phải có khoảng hở mây sáng gắt (`blown-out sky glow`)** hợp lý hóa nguồn sáng (không để trời âm u phẳng lì mà lại có tia nắng cắt gắt!).
+   - **Focal Pool of Light & Tương phản Nóng–Lạnh:** Đánh Key Light **tông ấm (`4200K–5000K`)** quét tập trung vào vùng trọng tâm (tay giơ/vai/mặt Hero và vệt sáng trên mặt nước quanh nhân vật), giữ đá FG và hậu cảnh trong **bóng râm lạnh (`7500K+`)**.
+3. **Tổ chức `COL_Lights` & Cứu Crushed Blacks FG:** Đặt tên `LGT_Key_*`, `LGT_Rim_*`, `LGT_Bounce_*`, `LGT_Blocker_*`; gom mood thử nghiệm vào sub-collection. Không để khối đá FG bị bóp thành mảng đen đặc chết ("bít" khung) — giữ `AgX - Base Contrast` và thêm Sky Fill / Rim Light lạnh cực nhẹ để lộ bề mặt gồ ghề của đá FG.
 4. **Off-Camera Shadow Blockers & 3D Vignette:** Đặt cây/tấm chắn ngoài khung hình đổ bóng mềm vào mép tiền cảnh để dẫn mắt vào Hero (hoặc Black-Box Blocker quanh camera cho cảnh overcast).
 5. **Bounding-Box Volumetrics, God-Rays Cục Bộ & Phối Hợp MIST + Fog Cards (Tối ưu RTX 3050 4 GB):**
    - **Nguyên tắc phân việc `RAW` vs `COMP`:** Trong bước **RAW (`03_raw.png`)**, **không bật `Volume Scatter` dày đặc bao toàn bộ chân trời** (vừa nặng VRAM vừa nhiễu). Giữ 3D Volumetrics cục bộ cho **god-rays thật**; còn toàn bộ chiều sâu sương xa giao cho **`Mist Pass` (Compositor) + `Fog Cards / VDB cloud wisps`** ở bước **COMP (`04_comp.png`)**!
@@ -49,7 +52,8 @@ description: >-
 - **Ngưỡng PBR thực tế tham khảo:**
   - Kim loại đánh bóng / xước: `Metallic = 1.0`, `Roughness = 0.1–0.3` / `0.4–0.6`
   - Nhựa / sơn / gỗ thô / bê tông: `Metallic = 0.0`, `Roughness = 0.35–0.55` / `0.5–0.7` / `0.8–0.95`
-  - Lá cây / cánh hoa ngược sáng: thêm `Subsurface` hoặc `Translucent BSDF` nhẹ; kiểm tra `Alpha` tránh ô vuông đen.
+  - **Lá cây / cánh hoa ngược sáng (Chống xanh nhựa/over-saturated):** Luôn tiết chế độ bão hòa (muted natural greens) và bắt buộc thêm **`Subsurface` / `Translucent BSDF`** để ánh nắng xiên đi xuyên qua tán lá; kiểm tra `Alpha` tránh ô vuông đen.
+  - **Waterline Contact & Mặt nước tự nhiên (Chống lộ 3D):** Mọi vật thể tiếp xúc mặt nước bắt buộc có **wetness gradient** thấm ngược theo `Z` (sẫm màu + giảm Roughness) + rêu mốc mép nước + gợn sóng quanh chân + phần chìm khúc xạ mờ dưới nước (bậc thang/chân đá). Mặt nước dùng **2 tầng micro-bump** (`Noise/Wave` lớn cho sóng gió + nhỏ cho độ rung làm gãy nhẹ bóng phản chiếu ngang), kèm lá rụng/cành khô/váng rêu sát mép đá.
 - **Nhân vật 2.5D có kênh Alpha:** dùng `Mix Shader(Transparent BSDF, Principled BSDF)` để triệt tiêu bóng hình chữ nhật mờ.
 - **Texture đồ họa tự vẽ (Rule #5 & Rule #7):** Với bề mặt cần chi tiết kể chuyện (trang sách cổ, biển hiệu, cờ phướn, giấy tờ, hoa văn), ưu tiên `image-generator` (Nano Banana); **nếu quá tải `HTTP 503` → mở Antigravity Browser vào Gemini Web (`https://gemini.google.com`) dùng chế độ tạo ảnh chất lượng ổn nhất, và DỪNG ngay khi hạn mức ngày chỉ còn ≤ 50%**. Sinh ảnh **flat top-down orthographic albedo** (không bóng gắt, không viền nền) rồi map UV phẳng chuẩn kèm bump/roughness dịu.
 - **Cấm:** Tuyệt đối không animate/gán `Emission Strength` vào vật liệu kết cấu dùng chung (chỉ tạo `MAT_LightInst_*` riêng cho từng đèn/vật phát sáng).

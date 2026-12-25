@@ -26,12 +26,13 @@
 1. **Macro (Khối lớn — 60–70% ấn tượng đầu tiên):**
    - Địa hình chính (vách núi, hẻm sông, đồi, khối kiến trúc lớn) phải có hình khối bất đối xứng tự nhiên, góc gãy sắc nét, phân bố nặng–nhẹ theo quy tắc 1/3 hoặc đối xứng động (leading corridor).
    - Cấm để khối hộp/mặt phẳng lớn trơn tru thiếu biến dạng.
-2. **Meso (Cấu trúc trung bình — 20–30%):**
-   - Công trình Hero (đình, nhà, cầu, cổng), bậc thang uốn lượn bám địa hình, đá tảng xếp tầng, cụm thân cây/tán chính, lan can, thuyền lớn.
+2. **Meso (Cấu trúc trung bình — 20–30%, Chuẩn ArchViz & Structural Integrity):**
+   - Công trình Hero (đình, nhà, cầu, cổng, vòm bê tông), bậc thang uốn lượn bám địa hình (và **bậc thang chìm mờ dưới làn nước khúc xạ** khi đi xuống hồ/sông), đá tảng xếp tầng, cụm thân cây/tán chính, lan can, thuyền lớn.
+   - **Tính hợp lý kết cấu bê tông quy mô lớn:** Bê tông cỡ lớn ngoài đời không đúc liền nhẵn mịn — bắt buộc có **formwork seams** (mạch ngừng cốp pha), **expansion joints** (khe co giãn), **tie-rod holes** (lỗ ty ren); công trình bỏ hoang bắt buộc có **concrete spalling** (vỡ lở mảng góc chịu lực lộ cốt thép gỉ — **exposed rebar**), và các tầng sàn nhà đổ nát phải có tường vỡ nội thất + đống xà bần/debris chất đống.
    - Mọi vật thể tiếp đất chuẩn **`0.0mm`** (grounding), có bevel/gờ cạnh để bắt ánh sáng rõ trên CLAY.
-3. **Micro & Scale Cues (Chi tiết nhỏ & Mốc tỷ lệ — 10–15% tạo cảm giác "thật như ảnh"):**
-   - **Scale Cues bắt buộc:** Luôn đặt vật chuẩn tỷ lệ con người (bậc thang nhỏ, thuyền độc mộc, người/nhân vật, cửa sổ, đèn lồng, chim bay trên không) để mắt cảm nhận lập tức độ hùng vĩ của không gian.
-   - Bụi cây bám kẽ đá, cụm cỏ/lá rải theo độ dốc (Geometry Nodes), đá vụn & chi tiết hữu cơ (`COL_VFX_Organic` — Rule #5) xóa sạch cảm giác ghép khối cứng.
+3. **Micro, Anti-Miniature Scale & Biological Continuity (10–15% tạo cảm giác "thật như ảnh"):**
+   - **Scale Cues & Chống hiệu ứng thu nhỏ (Anti-Miniature Effect):** Luôn đối chiếu trực tiếp kích thước lá dương xỉ, tán cây, lá dây leo và texel density với **chiều cao nhân vật `1.75 m`** — lá/dây leo quá to sẽ lập tức biến công trình `30–40 m` thành sa bàn thu nhỏ!
+   - **Liên kết sinh học & Tiểu tiết "đắt tiền" (`COL_VFX_Organic` — Rule #5):** Dây leo trên đỉnh vòm phải có thân gỗ/rễ chính leo dọc vết nứt kết cấu từ dưới lên (cấm dán cụm lá rời rạc); nhân vật đứng trên nước phải có tảng đá/bê tông vỡ chìm nửa nước + 1–2 vòng gợn sóng mảnh; dây cáp treo có độ chùng bất đối xứng + ngàm móc sắt gỉ 2 đầu + sợi mảnh đứt bay gió; đàn chim gom thành **1–2 cụm có hướng bay rõ** dẫn mắt về Hero (cấm rải đều kiểu confetti hay dính viền vòm/ngọn cây).
 
 ### 1.3. Kỹ thuật render CLAY chuẩn Cycles (BẢO TOÀN Alpha lá cây & Kính/Nước)
 - **Bẫy kinh điển cần tránh:** Dùng `view_layer.material_override = MAT_Clay` thẳng lên toàn scene sẽ **phá hủy Alpha của lá cây/cỏ** (biến mọi tán cây thành cục hộp vuông xám đặc) và biến kính/nước thành bê tông đục!
@@ -64,11 +65,11 @@ Phấn đấu để ảnh `02_mist.png` đọc rõ **tối thiểu 4–5 bậc x
 
 | Bậc | Lớp không gian | Dải giá trị Mist (`0.0 → 1.0`) | Vai trò thị giác bắt buộc |
 | :-: | :--- | :---: | :--- |
-| **1** | **FG Framing** *(Tiền cảnh ôm khung)* | **`0.00 – 0.15`** *(Đen tuyền / đen sâu)* | Khối đá, tán cây, lan can, vòm cửa ôm 2 góc bên/đáy khung tạo cửa sổ nhìn vào sâu; không che Hero |
-| **2** | **Near-MG** *(Trung cảnh gần)* | **`0.18 – 0.35`** *(Xám rất đậm)* | Đường dẫn (cầu thang, bờ sông, mặt đường), cụm đá/cây dẫn mắt |
-| **3** | **Hero-MG** *(Tầng chủ thể chính)* | **`0.35 – 0.55`** *(Xám trung đậm)* | Chủ thể Hero + khối đỡ Hero. **Luật vàng:** Silhouette Hero phải tương phản rõ với nền ngay sau nó tối thiểu **`+0.15` đến `+0.25`** bậc xám! |
-| **4** | **Far-MG / BG** *(Lớp đệm & hậu cảnh)* | **`0.58 – 0.80`** *(Xám trung → xám nhạt)* | Các dãy núi/kiến trúc **chồng lấn đan xen trái–phải (overlapping planes)**, không tường phẳng chắn cụt (Rule #4) |
-| **5** | **Far-BG / Horizon** *(Chân trời / Hẻm xa)* | **`0.78 – 0.94`** *(Xám rất sáng — KHÔNG trắng rỗng `1.000`!)* | **Bắt buộc có dãy núi sương, đồi thấp hoặc skyline kiến trúc phủ kín đường chân trời** sau mặt nước & các khe hở (**cấm tuyệt đối để nền sau lưng Hero hay mép nước kết thúc bằng mảng trắng rỗng `1.000`** theo Rule #4!). Giá trị `1.000` chỉ xuất hiện ở phần trời mở phía trên đỉnh núi/kiến trúc xa. |
+| **1** | **FG Framing** *(Tiền cảnh ôm khung)* | **`0.00 – 0.15`** *(Đen tuyền / đen sâu)* | Khối đá, tán cây, lan can, vòm cửa ôm 2 góc bên/đáy khung tạo cửa sổ nhìn vào sâu; không che Hero, không tạo mảng cạnh cắt lửng (edge tangent) |
+| **2** | **Near-MG** *(Đường dẫn & Scale Cue)* | **`0.16 – 0.28`** *(Xám rất đậm)* | Đường dẫn (cầu thang, lối đá, tảng bê tông vỡ dưới chân nhân vật, mảnh đá nước gần) |
+| **3** | **Hero-MG** *(Tầng chủ thể chính — Ưu tiên Clarity)* | **`0.25 – 0.38`** *(Xám đậm rõ nét)* | Chủ thể Hero + khối đỡ Hero. **Luật vàng Clarity:** Hero phải giữ đủ trong (KHÔNG bị đẩy lên `0.45–0.55` ngang bằng vòm/kiến trúc sau nó!) để khi Compositor pha sương, **Hero sắc nét hơn hẳn hậu cảnh tối thiểu `+0.15` đến `+0.25` bậc**! |
+| **4** | **MG-Back / Far-MG** *(Vòm phụ & Hậu cảnh trung)* | **`0.50 – 0.72`** *(Xám trung → xám sáng)* | Vòm bao, tòa nhà phế tích, các dãy núi/kiến trúc **chồng lấn đan xen trái–phải (overlapping planes)**, tách rõ khỏi Hero |
+| **5** | **Far-BG / Horizon** *(Chân trời nhiều tầng)* | **`0.80 – 0.95`** *(Xám rất sáng — KHÔNG trắng rỗng `1.000`!)* | **Bắt buộc có 2–3 lớp silhouette cực mờ ở xa** (đồi thấp, cầu cạn đổ nát, cụm cao ốc hoang phế) phủ kín đường chân trời sau mặt nước & các khe hở (**chống Void Horizon / hiệu ứng sa bàn trôi nổi** theo Rule #4!). Giá trị `1.000` chỉ xuất hiện ở phần trời mở phía trên đỉnh núi/kiến trúc xa. |
 
 > **Mẹo tăng chiều sâu cực mạnh từ cộng đồng 3D Artist:**
 > - **Silhouette Punctuation:** Đặt các chi tiết nhỏ sắc nét (đàn chim bay, cành cây nhô ra, đèn lồng treo, cột mốc) **cắt ngang khoảng trống sáng** giữa hai lớp MIST để mắt định vị ngay khoảng không gian ở giữa.

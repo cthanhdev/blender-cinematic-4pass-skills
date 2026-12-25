@@ -20,10 +20,10 @@ description: >-
 
 ### 1.1. Checklist nguồn hình học & tối ưu hình khối trước khi chụp `01_clay.png`
 0. **Ưu tiên nguồn hình học thật trước khi tự nặn (Rule #1):** Tái sử dụng model high-poly sẵn có trong `Model\` → tải ngoài → **kitbash ghép nhiều model sẵn có lại với nhau** để bản thân lưới CLAY đạt độ sắc nét tạo hình cao nhất; tự nặn chỉ là phương án cuối cùng bất đắc dĩ (và nếu buộc phải nặn phải chăm chút thật kỹ hình khối/chi tiết tạo hình, tuyệt đối không làm thô sơ).
-1. **Đủ 3 tầng chi tiết hình học:**
-   - **Macro:** Địa hình lớn, hẻm núi/kiến trúc chính bất đối xứng tự nhiên, đường dẫn mắt (leading lines) rõ ràng.
-   - **Meso:** Hero + kết cấu phụ (bậc thang, lan can, mái, vách gãy, cụm cây chính), mọi cạnh cứng có bevel nhẹ bắt sáng, **grounding `0.0mm`**.
-   - **Micro & Scale Cues:** Rải bụi cây/đá vụn/chi tiết hữu cơ (`COL_VFX_Organic`), bắt buộc có vật chuẩn tỷ lệ người (bậc thang, thuyền, cửa, đèn lồng, chim bay).
+1. **Đủ 3 tầng chi tiết hình học (Chuẩn ArchViz & Anti-Miniature):**
+   - **Macro:** Địa hình lớn, hẻm núi/kiến trúc chính bất đối xứng tự nhiên, đường dẫn mắt (leading lines) rõ ràng, **không tạo edge tangent** (cấm cắt lửng lơ mảng nhà/ban công hiện đại sát mép khung).
+   - **Meso (Structural Integrity):** Hero + kết cấu phụ (bậc thang có bậc chìm mờ dưới nước khúc xạ, lan can, mái, vách gãy, cụm cây chính), mọi cạnh cứng có bevel hợp lý, **grounding `0.0mm`**. Bê tông quy mô lớn phải có **formwork seams** (mạch ngừng cốp pha), **expansion joints** (khe co giãn), **tie-rod holes** (lỗ ty ren), và **concrete spalling lộ cốt thép gỉ (exposed rebar)**; sàn nhà đổ nát phải có tường vỡ nội thất & đống xà bần trên từng tầng.
+   - **Micro, Anti-Miniature & Biological Continuity:** Khóa kích thước lá dương xỉ/cây/dây leo theo chiều cao nhân vật `1.75 m` (chống hiệu ứng mô hình thu nhỏ); dây leo trên cao phải có thân/rễ bám dọc vết nứt từ dưới lên; nhân vật đứng trên nước có tảng đá/bê tông vỡ chìm nửa nước; dây cáp treo chùng bất đối xứng + ngàm móc sắt gỉ 2 đầu + sợi mảnh đứt bay gió; đàn chim gom **1–2 cụm có hướng bay rõ** dẫn mắt về Hero (cấm rải confetti hay dính viền vòm/ngọn cây).
 2. **Thiết lập ánh sáng đánh giá CLAY:**
    - Dùng 1 đèn Key Light chéo (theo Max Hay — cấm sau lưng camera) + Sky fill mềm trung tính để nhìn ngay khả năng phân tách sáng–tối (Value Structure) trên nền trắng xám.
 
@@ -108,12 +108,12 @@ def get_or_create_clay_mat(name="MAT_Clay_Neutral", ao_dist=2.5):
 
 ### 2.2. Quy trình Tự Kiểm Định & Tinh Chỉnh MIST (Bắt buộc trước Cổng duyệt #2)
 Mở `02_mist.png` bằng `read_file` kết hợp đo định lượng (histogram + flood-fill) và kiểm tra **6 câu hỏi sinh tử**:
-1. **Có đủ ≥ 4–5 bậc xám rõ ràng không?**
+1. **Có đủ ≥ 4–5 bậc xám tách Clarity cho Hero rõ ràng không?**
    - Bậc 1 (`0.00–0.15` đen tuyền): FG ôm viền trái/phải/đáy.
-   - Bậc 2 (`0.18–0.35`): Near-MG đường dẫn.
-   - Bậc 3 (`0.35–0.55`): Hero-MG.
-   - Bậc 4 (`0.58–0.80`): Far-MG / BG xếp chồng sole trái–phải.
-   - Bậc 5 (`0.78–0.94`): Far-BG Horizon — **dãy núi sương / đồi / skyline kiến trúc phủ kín đường chân trời**.
+   - Bậc 2 (`0.16–0.28`): Near-MG đường dẫn & nhân vật Scale Cue.
+   - Bậc 3 (`0.25–0.38`): **Hero-MG** — **giữ độ trong (clarity) riêng biệt, KHÔNG đẩy lên ngang bằng `0.50–0.70` với vòm/kiến trúc ngay sau nó!**
+   - Bậc 4 (`0.50–0.72`): MG-Back / Far-MG (vòm bao, tòa nhà phế tích) xếp chồng sole trái–phải.
+   - Bậc 5 (`0.80–0.95`): Far-BG Horizon — **2–3 lớp silhouette cực mờ ở xa (đồi thấp, cầu cạn đổ nát, cao ốc hoang phế) phủ kín đường chân trời** (chống Void Horizon / sa bàn trôi nổi).
 2. **Hero có tách silhouette khỏi lớp ngay sau nó ít nhất `+0.15` bậc xám VÀ có `0` pixel lọt trời (`flood-fill > 0.60 == 0`) bên trong khối Hero không?**
    - Nếu Hero và vách sau cùng 1 sắc xám → **ĐẨY LÙI lớp sau xa hơn** hoặc **chèn khoảng trống/hẻm sâu**.
    - Nếu phát hiện bất kỳ pixel trắng lọt trời nào bên trong đầu/cổ/vai/nách Hero → **Auto-Fail, sửa lưới liền khối ngay lập tức**.
