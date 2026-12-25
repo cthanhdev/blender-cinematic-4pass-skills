@@ -67,8 +67,9 @@ def get_or_create_clay_mat(name="MAT_Clay_Neutral", ao_dist=2.5):
 
 **Quy tắc xử lý từng loại vật liệu khi tạo bản CLAY tạm:**
 - **Vật liệu đặc (đá, đất, gỗ, bê tông, mái):** Hoán đổi sang `MAT_Clay_Neutral` (tùy chọn giữ `Normal` socket nếu micro-bump quan trọng).
-- **Vật liệu có Alpha/Cutout (lá cây, cỏ, hoa, cánh chim, 2.5D):** Tạo bản clone tạm thay nhánh màu sang `MAT_Clay_Neutral` **nhưng nối giữ nguyên socket `Alpha` / `Transparent BSDF`** để giữ sạch silhouette từng chiếc lá!
+- **Vật liệu có Alpha/Cutout (lá cây, cỏ, hoa, cánh chim, 2.5D):** Tạo bản clone tạm thay nhánh màu sang `MAT_Clay_Neutral` **nhưng nối giữ nguyên socket `Alpha` / `Transparent BSDF`** để giữ sạch silhouette từng chiếc lá! **BẮT BUỘC ghi đè cả nhánh `Subsurface` / `Translucent BSDF` / `Emission` phụ sang xám trung tính** để tán cây không bị loang vệt nâu/xanh trên `01_clay.png`.
 - **Mặt nước / kính:** Chuyển sang `MAT_Clay_Water` (xám sáng phẳng `Roughness = 0.18–0.25`) hoặc giữ trong suốt để đọc rõ dòng sông / cửa sổ.
+- **Kỷ luật Kitbash Hero trước Cổng duyệt #2 (Zero-Tear Rule):** Tuyệt đối không cắt rời chi/vai của model scan bằng bounding-box rồi vá bằng thẻ phẳng hay khối cầu hở (giữ nguyên cấu trúc liền khối gốc, nghiêng cả root hoặc uốn mềm Armature/Lattice). Bắt buộc render **3 góc cận cảnh Hero (chính diện + nghiêng trái 3/4 + nghiêng phải 3/4)** để kiểm tra khe hở — **cấm đẩy lỗi hở lưới sang Pha 5 để che bằng rêu/dây leo**.
 - **Luôn lưu snapshot ánh xạ `{obj: [orig_mats]}`** và khôi phục 100% vật liệu gốc ngay trong khối `try ... finally` (hoặc render bản CLAY trên file `.blend` bản sao tạm `*_clay_tmp.blend` để tuyệt đối không chạm vào file gốc!).
 
 ---
@@ -99,26 +100,31 @@ def get_or_create_clay_mat(name="MAT_Clay_Neutral", ao_dist=2.5):
    mist.use_mist = True
    mist.start = d_fg * 0.85            # FG gần giữ đen tuyền 0.00–0.15
    mist.depth = max(1.0, d_far - mist.start)
-   mist.falloff = 'QUADRATIC'          # Ngoại cảnh sâu; đổi 'LINEAR' cho nội thất hẹp
+   # Ngoại cảnh sâu >150-200m: kiểm chứng 'INVERSE_QUADRATIC' để trải đều 5 bậc
+   # ('QUADRATIC' gốc dễ nén FG-Hero xuống <0.07; nội thất hẹp dùng 'LINEAR')
+   mist.falloff = 'INVERSE_QUADRATIC' if d_far > 150.0 else 'QUADRATIC'
    ```
 3. Xuất `02_mist.png` trực tiếp từ socket `Mist` của `CompositorNodeRLayers` (hoặc lưu qua `CompositorNodeOutputFile` để xuất **không cần qua Color Grading**).
 
 ### 2.2. Quy trình Tự Kiểm Định & Tinh Chỉnh MIST (Bắt buộc trước Cổng duyệt #2)
-Mở `02_mist.png` bằng `read_file` và kiểm tra **5 câu hỏi sinh tử**:
+Mở `02_mist.png` bằng `read_file` kết hợp đo định lượng (histogram + flood-fill) và kiểm tra **6 câu hỏi sinh tử**:
 1. **Có đủ ≥ 4–5 bậc xám rõ ràng không?**
    - Bậc 1 (`0.00–0.15` đen tuyền): FG ôm viền trái/phải/đáy.
    - Bậc 2 (`0.18–0.35`): Near-MG đường dẫn.
    - Bậc 3 (`0.35–0.55`): Hero-MG.
    - Bậc 4 (`0.58–0.80`): Far-MG / BG xếp chồng sole trái–phải.
-   - Bậc 5 (`0.82–1.00`): Far-BG / khe sáng xa nhất.
-2. **Hero có tách silhouette khỏi lớp ngay sau nó ít nhất `+0.15` bậc xám không?**
-   - Nếu Hero và vách sau cùng 1 sắc xám → **ĐẨY LÙI lớp sau xa hơn** hoặc **chèn khoảng trống/hẻm sâu** (không chỉ chỉnh Color Ramp chữa cháy!).
-3. **Có bị tường phẳng / tấm chắn cụt chiều sâu (Rule #4) không?**
-   - Nếu phía cuối khung bị 1 mảng xám đồng nhất cắt ngang → mở thêm tầng kiến trúc/núi xa hơn.
+   - Bậc 5 (`0.78–0.94`): Far-BG Horizon — **dãy núi sương / đồi / skyline kiến trúc phủ kín đường chân trời**.
+2. **Hero có tách silhouette khỏi lớp ngay sau nó ít nhất `+0.15` bậc xám VÀ có `0` pixel lọt trời (`flood-fill > 0.60 == 0`) bên trong khối Hero không?**
+   - Nếu Hero và vách sau cùng 1 sắc xám → **ĐẨY LÙI lớp sau xa hơn** hoặc **chèn khoảng trống/hẻm sâu**.
+   - Nếu phát hiện bất kỳ pixel trắng lọt trời nào bên trong đầu/cổ/vai/nách Hero → **Auto-Fail, sửa lưới liền khối ngay lập tức**.
+3. **Có bị tường phẳng HOẶC nền trắng rỗng (`#FFFFFF` / `1.000`) cắt cụt đường chân trời / hậu cảnh (Rule #4) không?**
+   - **TUYỆT ĐỐI CẤM** để mặt nước, khe vòm hay hậu cảnh phía sau Hero rơi thẳng vào mảng trắng rỗng `1.000` mà thiếu dãy núi/đồi/kiến trúc xa! Phải bổ sung các lớp địa hình/skyline `0.78–0.94` liên tục dọc chân trời; giá trị `1.000` chỉ nằm ở phần trời mở phía trên đỉnh núi/công trình xa.
 4. **Có dấu hiệu lỗi Alpha lá cây / chim bay không?**
    - Nếu thấy khối hộp mờ quanh tán cây → tăng `transparent_max_bounces` (`24–32`) và kiểm tra shader lá dùng `Alpha` chuẩn.
-5. **Chỉnh hình học 3D trước, chỉnh `Start/Depth/Falloff` sau:**
-   - Lặp tối đa 2–3 vòng nhỏ tới khi cả `01_clay.png` VÀ `02_mist.png` đều sắc nét, sâu hút mắt → **DỪNG TẠI CỔNG DUYỆT #2 (`CLAY + MIST Gate`)** gửi song song 2 ảnh chờ người dùng xác nhận OK!
+5. **Histogram có trải đủ các bậc hay bị dồn tối (`QUADRATIC` quá sâu)?**
+   - Kiểm tra 10 bin histogram trên `02_mist.png`; nếu FG–Hero dồn tối `< 0.15` thì chuyển `INVERSE_QUADRATIC` và điều chỉnh `start`/`depth`.
+6. **Chỉnh hình học 3D trước, chỉnh `Start/Depth/Falloff` sau:**
+   - Lặp tối đa 2–3 vòng nhỏ tới khi cả `01_clay.png` (kèm 3 góc cận cảnh Hero) VÀ `02_mist.png` đều sắc nét, kín khối, có đủ đường chân trời nhiều tầng → **DỪNG TẠI CỔNG DUYỆT #2 (`CLAY + MIST Gate`)** gửi song song 2 ảnh chờ người dùng xác nhận OK!
 
 ---
 
@@ -132,10 +138,12 @@ Thực hiện ở **Pha 5** ngay sau khi đã có `03_raw.png` sạch (PBR + Max
 - **Bắt buộc:** `obj.visible_shadow = False` trên mọi Fog Card; giữ opacity tinh tế (`0.15–0.45`) để mây lững lờ tự nhiên chứ không thành mảng trắng dán đè.
 
 ### 3.2. Cấu trúc Compositor Chuẩn Blender 5.3 (`scene.compositing_node_group`)
-> **Lưu ý API Blender 5.3:** Luôn thao tác trên `scene.compositing_node_group` (không dùng `scene.node_tree` đã bỏ) và nối ra `NodeGroupOutput`.
+> **Lưu ý API Blender 5.3 & Chống đốm đen Volumetric (`VL_CleanPasses`):**
+> - Luôn thao tác trên `scene.compositing_node_group` (không dùng `scene.node_tree` đã bỏ) và nối ra `NodeGroupOutput`.
+> - **Bắt buộc khi có `COL_Volumetrics` / God-Rays:** Cycles `Volume Scatter` cục bộ chặn ngẫu nhiên tia `Mist` tạo đốm đen (speckles) trên `04_comp.png`, và pass `AO` trả `0.0` ở nền trời. Hãy tạo View Layer phụ **`VL_CleanPasses`** (`16 spp`, loại `COL_Volumetrics`, `COL_FogCards`, `Assets_Source`) để cấp `Mist` + `AO` (sky-masked `Mist < 0.992` + blur `1.5 px`) sạch 100% vào Compositor, trong khi `ViewLayer` chính xuất `Combined` có đầy đủ god-rays và Fog Cards!
 
 Chuỗi node khuyến nghị:
-1. `CompositorNodeRLayers` (bật `Combined`, `Mist`, `AO`).
+1. `CompositorNodeRLayers` (View Layer chính lấy `Combined`) + `CompositorNodeRLayers` (`VL_CleanPasses` lấy `Mist`, `AO`).
 2. **Nhánh Mist Atmospheric Perspective:**
    - `Mist` → `ShaderNodeValToRGB` / `CompositorNodeValToRGB` (Color Ramp tinh chỉnh: `0.0–0.15` = đen giữ FG sắc nét; `0.85–1.0` = mức sương mong muốn `0.5–0.75`).
    - Dùng Mist đã chỉnh làm `Factor`:

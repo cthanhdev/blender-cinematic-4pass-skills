@@ -13,16 +13,18 @@ Chạy checklist này ở **Pha 4 (trước Cổng duyệt #2 CLAY + MIST)**, **
 - [ ] Rõ **Thang chiều sâu 4–5 bậc** (FG Framing / Near-MG / Hero-MG / Far-MG / Far-BG) với bố cục chồng lấn so le trái–phải
 - [ ] **Không kết thúc cụt bằng tấm chắn phẳng (Rule #4):** Hai góc bên, hành lang và ô cửa đều có lặp kiến trúc/không gian nối tiếp/cảnh quan nhiều tầng phía sau
 
-## 2. CLAY — Hình Khối, Mật Độ Chi Tiết & Grounding *(Trọng tâm tối đa #1)*
+## 2. CLAY — Hình Khối, Liền Mạch Kitbash & Grounding *(Trọng tâm tối đa #1)*
 - [ ] Đủ 3 tầng chi tiết **Macro / Meso / Micro** + `COL_VFX_Organic` (Rule #5), không chỗ nào thô phẳng kiểu primitive hay lắp ghép cứng
+- [ ] **Kitbash Hero liền khối (`0` lỗ hở):** Không cắt rời chi/vai rồi vá tạm; đã kiểm tra **3 góc cận cảnh Hero (chính diện, trái 3/4, phải 3/4)** và không đẩy lỗi lưới sang Pha 5 che bằng rêu/dây leo
 - [ ] Có **Scale Cues** rõ ràng (bậc thang, thuyền, cửa sổ, đèn lồng, chim bay...) tạo cảm giác quy mô thực
 - [ ] Silhouette chủ thể sắc nét, **có khoảng thở nền sạch sau lưng Hero**
-- [ ] **Grounding chuẩn `0.0mm`:** Không chân/đế/bánh xe nào lơ lửng; tiền cảnh không che khuất Hero; không còn mesh rác từ `Assets_Source`
-- [ ] Ảnh `01_clay.png` có AO nổi khe khối, **bảo toàn Alpha lá cây/cỏ/chim** (không cục vuông đặc) và đọc rõ mặt nước/kính
+- [ ] **Grounding chuẩn `0.0mm`:** Không chân/đế/bánh xe nào lơ lửng; không thẻ nền vuông thừa (z-fighting) hay dây leo lơ lửng giữa trời; tiền cảnh không che khuất Hero; không còn mesh rác từ `Assets_Source`
+- [ ] Ảnh `01_clay.png` có AO nổi khe khối, **bảo toàn Alpha lá cây/cỏ/chim** (không cục vuông đặc, không loang màu nâu/xanh từ nhánh `Subsurface/Translucent`) và đọc rõ mặt nước/kính
 
-## 3. MIST — Thang Chiều Sâu & Tách Lớp Không Gian *(Trọng tâm tối đa #2)*
-- [ ] Ảnh `02_mist.png` phân tách rõ **`≥ 4–5` bậc xám** từ FG đen tuyền (`0.00–0.15`) tới Far-BG trắng sáng (`0.82–1.00`), không bị bệt dính tầng
-- [ ] Silhouette Hero tách bậc xám rõ với lớp ngay sau nó tối thiểu **`+0.15` đến `+0.25`**
+## 3. MIST — Thang Chiều Sâu & Chống Nền Trắng Rỗng *(Trọng tâm tối đa #2)*
+- [ ] Ảnh `02_mist.png` phân tách rõ **`≥ 4–5` bậc xám** từ FG đen tuyền (`0.00–0.15`) tới Far-BG Horizon (`0.78–0.94`), trải đều histogram, không bị bệt dính tầng
+- [ ] **Không nền trắng rỗng (`1.000`) cắt cụt đường chân trời / hậu cảnh (Rule #4):** Có dãy núi sương / đồi / skyline kiến trúc 3D phủ kín đường chân trời sau mặt nước & các khe hở; `1.000` chỉ nằm ở khoảng trời mở phía trên đỉnh núi/công trình xa
+- [ ] Silhouette Hero tách bậc xám rõ với lớp ngay sau nó tối thiểu **`+0.15` đến `+0.25`** và **flood-fill = `0` pixel lọt trời (`> 0.60`)** bên trong khối Hero
 - [ ] Tán lá cây, mái công trình và vật thể bay (chim) sắc nét trong MIST (`transparent_max_bounces >= 16`), không lỗi viền hay mảng đen Alpha
 - [ ] Đã qua **Cổng duyệt #2 (`CLAY + MIST Gate`)** được người dùng xác nhận OK trước khi sang RAW & COMP
 
@@ -47,8 +49,10 @@ Chạy checklist này ở **Pha 4 (trước Cổng duyệt #2 CLAY + MIST)**, **
 - Có mesh ẩn chưa đệ quy từ `Assets_Source` hoặc mảnh rào/sân thừa cắt ngang khung hình
 - Texture màu hồng (missing texture) hoặc vật liệu kết cấu phát sáng trắng xóa
 - Mặt trời đặt sau lưng camera làm mất toàn bộ chiều sâu bóng đổ, hoặc ảnh bầu trời ngược hướng nắng 3D
-- Hành lang, hai góc bên hoặc khung cửa kết thúc đột ngột bằng tường phẳng/tấm sáng chắn cụt gây mất chiều sâu (vi phạm Rule #4)
+- Hành lang, hai góc bên, mép nước hoặc khung cửa kết thúc đột ngột bằng tường phẳng, tấm sáng chắn cụt **hoặc mảng nền trắng rỗng (`#FFFFFF` / `Mist = 1.000`) thiếu đường chân trời nhiều tầng** (vi phạm Rule #4)
+- Hero kitbash bị cắt rời chi/vai, mất mảng, hở lỗ lọt trời (`flood-fill > 0 px` trên `02_mist.png`) hoặc bị bỏ qua để "che bằng rêu/dây leo ở Pha 5"
 - Ảnh `01_clay.png` bị hỏng Alpha lá cây (biến thành khối hộp vuông đặc) hoặc ảnh `02_mist.png` bị bệt dính chỉ còn ≤2–3 dải xám không tách tầng chiều sâu
+- `04_comp.png` bị đốm nhiễu đen (speckles) trong vùng god-rays do lấy `Mist` trực tiếp từ View Layer chứa `COL_Volumetrics` thay vì tách `VL_CleanPasses`
 - Bỏ qua **Cổng duyệt #2 (`CLAY + MIST Gate`)** hoặc thiếu bộ 4 pass + `00_breakdown_4pass.png` khi bàn giao Final (vi phạm Rule #6)
 
 ---

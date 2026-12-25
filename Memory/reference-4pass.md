@@ -39,16 +39,17 @@
   - Tạo shader `MAT_Clay_Neutral`: `Principled BSDF` màu xám sáng trung tính (`#B8B8B8` / Linear `~0.48–0.55`), `Roughness = 0.65`, `Specular IOR Level = 0.35`, cắm node **`Ambient Occlusion`** (`Samples = 16`, `Distance = 1.5–4.0m` tùy quy mô cảnh, qua `Color Ramp` nhẹ) nhân `Multiply` vào `Base Color` để làm nổi bật tức thì mọi khe đá, bậc thang và kẽ tán cây.
   - Khi xuất `01_clay.png`, dùng script Python hoán đổi tạm phi phá hủy (và khôi phục ngay sau khi render):
     - Vật liệu **đặc (opaque)** → thay bề mặt bằng `MAT_Clay_Neutral` (giữ nguyên `Normal/Bump` nếu là đá/gỗ có chi tiết bề mặt quan trọng).
-    - Vật liệu **có Alpha/Cutout (lá cây, cỏ, hoa, cánh chim, nhân vật 2.5D)** → thay phần màu bằng `MAT_Clay_Neutral` **nhưng GIỮ NGUYÊN nhánh `Alpha` / `Transparent BSDF`** để từng chiếc lá cắt sắc nét.
+    - Vật liệu **có Alpha/Cutout (lá cây, cỏ, hoa, cánh chim, nhân vật 2.5D)** → thay phần màu bằng `MAT_Clay_Neutral` **nhưng GIỮ NGUYÊN nhánh `Alpha` / `Transparent BSDF`** để từng chiếc lá cắt sắc nét. **Lưu ý quan trọng:** Phải ghi đè cả nhánh **`Subsurface` / `Translucent BSDF` / `Emission`** phụ sang xám trung tính để tán cây không bị lọt vết nâu/xanh trên `01_clay.png`!
     - Vật liệu **mặt nước / kính** → giữ phẳng mịn (Clay bóng nhẹ `Roughness 0.15–0.25` hoặc trong suốt) để vẫn đọc rõ dòng sông/cửa sổ trên ảnh CLAY.
   - Bật 1 Key Light chéo (theo Max Hay) + Sky fill mềm để đánh giá đồng thời **Value Structure** (cấu trúc sáng–tối) ngay trên ảnh CLAY.
 
-### 1.4. Tiêu chí nghiệm thu CLAY (Phải đạt trước Cổng duyệt #2)
+### 1.4. Tiêu chí nghiệm thu CLAY & Kỷ luật Kitbash Hero (Phải đạt trước Cổng duyệt #2)
 - [ ] Nhìn thumbnail nhỏ vẫn đọc rõ ngay **Hero**, **đường dẫn mắt (Leading Lines)** và **khối FG / MG / BG**.
 - [ ] Đủ 3 tầng chi tiết **Macro / Meso / Micro**, không vùng trống phẳng hay cảm giác lắp ghép thô.
+- [ ] **Kỷ luật Kitbash liền khối (Zero-Tear Rule):** Không cắt rời chi/vai/tay áo của scan gốc bằng bounding-box rồi vá bằng thẻ phẳng hay khối cầu hở (giữ liền khối gốc, chỉ nghiêng cả root hoặc uốn mềm Armature/Lattice). **Bắt buộc soi 3 góc cận cảnh Hero (Chính diện + Nghiêng trái 3/4 + Nghiêng phải 3/4)** và **tuyệt đối không để lỗi hở lưới cho Pha 5 che bằng rêu/dây leo**.
 - [ ] Có **Scale Cues** thuyết phục (bậc thang, cửa, thuyền, chim, lan can...).
-- [ ] Tán cây giữ sắc nét từng cụm lá trên CLAY (không khối vuông lỗi alpha).
-- [ ] AO khe đá/tiếp đất rõ nét, không vật nào bay lơ lửng (`0.0mm`).
+- [ ] Tán cây giữ sắc nét từng cụm lá trên CLAY (không khối vuông lỗi alpha, không loang màu nâu/xanh từ nhánh `Translucent`/`Subsurface`).
+- [ ] AO khe đá/tiếp đất rõ nét, không vật nào bay lơ lửng (`0.0mm`), không còn thẻ nền vuông thừa (z-fighting quad) dưới chân nhân vật hay dây leo/cành cây lơ lửng giữa trời.
 
 ---
 
@@ -67,7 +68,7 @@ Phấn đấu để ảnh `02_mist.png` đọc rõ **tối thiểu 4–5 bậc x
 | **2** | **Near-MG** *(Trung cảnh gần)* | **`0.18 – 0.35`** *(Xám rất đậm)* | Đường dẫn (cầu thang, bờ sông, mặt đường), cụm đá/cây dẫn mắt |
 | **3** | **Hero-MG** *(Tầng chủ thể chính)* | **`0.35 – 0.55`** *(Xám trung đậm)* | Chủ thể Hero + khối đỡ Hero. **Luật vàng:** Silhouette Hero phải tương phản rõ với nền ngay sau nó tối thiểu **`+0.15` đến `+0.25`** bậc xám! |
 | **4** | **Far-MG / BG** *(Lớp đệm & hậu cảnh)* | **`0.58 – 0.80`** *(Xám trung → xám nhạt)* | Các dãy núi/kiến trúc **chồng lấn đan xen trái–phải (overlapping planes)**, không tường phẳng chắn cụt (Rule #4) |
-| **5** | **Far-BG / Horizon** *(Chân trời / Hẻm xa)* | **`0.82 – 1.00`** *(Xám trắng → trắng sáng)* | Lớp núi xa mờ nhất, khe hở ánh sáng, mặt trời/trời sâu tạo cảm giác không gian vô tận |
+| **5** | **Far-BG / Horizon** *(Chân trời / Hẻm xa)* | **`0.78 – 0.94`** *(Xám rất sáng — KHÔNG trắng rỗng `1.000`!)* | **Bắt buộc có dãy núi sương, đồi thấp hoặc skyline kiến trúc phủ kín đường chân trời** sau mặt nước & các khe hở (**cấm tuyệt đối để nền sau lưng Hero hay mép nước kết thúc bằng mảng trắng rỗng `1.000`** theo Rule #4!). Giá trị `1.000` chỉ xuất hiện ở phần trời mở phía trên đỉnh núi/kiến trúc xa. |
 
 > **Mẹo tăng chiều sâu cực mạnh từ cộng đồng 3D Artist:**
 > - **Silhouette Punctuation:** Đặt các chi tiết nhỏ sắc nét (đàn chim bay, cành cây nhô ra, đèn lồng treo, cột mốc) **cắt ngang khoảng trống sáng** giữa hai lớp MIST để mắt định vị ngay khoảng không gian ở giữa.
@@ -83,12 +84,12 @@ Phấn đấu để ảnh `02_mist.png` đọc rõ **tối thiểu 4–5 bậc x
    - **`start`**: Đặt ngay mép hoặc ngay sau lớp FG gần nhất để FG giữ màu đen tuyền (`0.00–0.15`), không bị bạc sương.
    - **`depth`**: Bằng đúng khoảng cách từ `start` tới lớp kiến trúc/núi xa nhất (trước bầu trời) để dải xám trải trọn `0.0 → 1.0`.
    - **`falloff`**:
-     - **`QUADRATIC`** *(mặc định cho ngoại cảnh lớn, núi non, thành phố sâu)*: gần camera rất trong, xa tăng sương mượt tự nhiên theo vật lý tán xạ khí quyển.
+     - **`INVERSE_QUADRATIC`** *(rất hiệu quả cho ngoại cảnh sâu `> 150–250 m`)*: công thức $\sqrt{u}$ trải đều cả 5 bậc (`FG 0.00–0.15` → `Near-MG 0.18–0.35` → `Hero 0.35–0.55` → `Far-MG 0.58–0.80` → `Far-BG 0.80–0.94`) trên toàn bộ 10 dải histogram thay vì dồn tối vùng gần–Hero.
+     - **`QUADRATIC`**: công thức $u^2$ cho độ trong cực cao ở vùng gần, nhưng dễ nén FG–Hero xuống `0.00–0.07` nếu `depth` lớn (`> 200 m`) — luôn đo histogram kiểm chứng thực tế!
      - **`LINEAR`**: dùng cho nội thất, hành lang hẹp hoặc khi cần chuyển bậc đều nhau giữa các lớp gần.
-     - **`INVERSE_QUADRATIC`**: dùng khi muốn tách gắt lớp FG gần khỏi MG ngay phía sau.
-4. **Bảo toàn Alpha lá cây & chim trong MIST Pass:**
+4. **Bảo toàn Alpha & Kiểm định định lượng `02_mist.png` (Bắt buộc trước Cổng duyệt #2):**
    - Đặt Cycles `max_bounces` → **`transparent_max_bounces = 16`** (hoặc `24–32` với rừng tán dày) để tia Mist đi xuyên chính xác qua các lớp lá Alpha-cutout, không tạo mảng đen hay khung chữ nhật rác.
-   - Kiểm tra trực tiếp `02_mist.png` bằng `read_file`: mọi tán lá, mái ngói, cánh chim phải sắc nét như cắt giấy.
+   - Chạy kiểm tra định lượng nhanh trên `02_mist.png`: (a) **Flood-fill kiểm tra `0` pixel lọt trời (`> 0.60`)** bên trong silhouette Hero (bắt mọi lỗ hở kitbash tức thì); (b) Kiểm tra **tỉ lệ pixel `1.000` trắng rỗng** và đường chân trời sau mặt nước/khe hở đảm bảo có lớp núi/kiến trúc `0.78–0.94` (không vi phạm Rule #4); (c) Xác nhận đủ 5 bậc xám tách bạch và mở xem trực tiếp bằng `read_file`.
 
 ---
 
@@ -119,7 +120,9 @@ Biến bản RAW thành ảnh điện ảnh hoàn chỉnh mà **giữ nguyên 10
   - **Bắt buộc tắt `visible_shadow = False`** trên mọi Fog Card để không đổ bóng đen giả xuống cảnh!
 
 ### 4.2. Mạng Node Compositor Chuẩn Blender 5.3 (`scene.compositing_node_group`)
-Xây dựng chuỗi xử lý sạch, phi phá hủy từ đầu vào `CompositorNodeRLayers`:
+> **Quy tắc tách View Layer `VL_CleanPasses` (Bắt buộc khi scene có `COL_Volumetrics` / God-Rays):** Trong Cycles, các khối `Volume Scatter` cục bộ sẽ chặn ngẫu nhiên tia `Mist` gây **đốm nhiễu đen (speckles)** lên toàn bộ vùng tia nắng trong `04_comp.png`, còn pass `AO` trả `0.0` ở nền trời. Luôn tạo một View Layer phụ **`VL_CleanPasses`** (`samples = 16`, tắt `COL_Volumetrics`, `COL_FogCards`, `Assets_Source`) chỉ để xuất `Mist` + `AO` sạch 100% (kèm sky-mask `Mist < 0.992` và blur nhẹ `1.5 px` cho AO) nối vào `scene.compositing_node_group` — giữ trọn **100% khả năng quay video 3D**!
+
+Xây dựng chuỗi xử lý sạch, phi phá hủy từ `CompositorNodeRLayers` (Combined chính) + `VL_CleanPasses` (`Mist`, `AO`):
 
 1. **Atmospheric Perspective từ `Mist` Pass (Linh hồn chiều sâu):**
    - `Mist` → `Color Ramp` (khóa điểm đen để FG trong veo không đục, kéo điểm trắng kiểm soát cường độ mờ xa).
