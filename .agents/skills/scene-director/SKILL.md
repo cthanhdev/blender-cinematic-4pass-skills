@@ -12,7 +12,7 @@ description: >-
 
 # Scene Director — Điều Phối Dựng Scene Từ Ảnh Tham Chiếu
 
-> **Thứ tự ưu tiên bất biến:** `Memory/rules.md` (Rule #1–#7) > `Memory/reference-4pass.md`, `Memory/reference-lighting.md` (Max Hay), `Memory/reference-structure.md` & `Memory/reference-models.md` > Skill này.
+> **Thứ tự ưu tiên bất biến:** `Memory/rules.md` (Rule #1–#10) > `Memory/reference-4pass.md`, `Memory/reference-lighting.md` (Max Hay), `Memory/reference-structure.md` & `Memory/reference-models.md` > Skill này.
 > *Không bao giờ đè lên cơ chế lập kế hoạch (`update_steps`) của Antigravity — skill này cung cấp quy trình chuyên môn 3D nằm bên trong kế hoạch đó.*
 
 ## Quy ước MCP bắt buộc (`blender_blender`)
@@ -55,11 +55,11 @@ Luôn dùng đúng tool của **Blender Lab MCP chính chủ** (tuyệt đối k
 
 ### Pha 3 — Camera Match & CLAY Blockout (kích hoạt `blender-cinematography` + `blender-clay-mist`)
 - Khóa camera `CAM_*` + `EMPTY_CamTarget_*` ở tỉ lệ mặc định **Cine `2.39:1`** (`1434×600` preview / `1920×804` final, `sensor_fit = 'HORIZONTAL'`, `sensor_width = 36.0`) khớp góc máy, tiêu cự và chân trời ảnh mẫu **trước khi rải chi tiết**; khóa `clip_start / clip_end` gọn sát phạm vi cảnh.
-- Dựng địa hình + khối chính (Tier 1 Macro silhouette) theo **Depth Ladder 4–5 bậc** (chồng lấn so le trái–phải, không tường cụt Rule #4) + kiểm tra **grounding** (`0.0mm`) và **khoảng thở silhouette sau lưng Hero**.
+- Dựng địa hình + khối chính (Tier 1 Macro silhouette) theo **Depth Ladder 4–5 bậc** (chồng lấn so le trái–phải, không tường cụt Rule #4; tận dụng **`A.N.T.Landscape`**, **`Archimesh`**, **`Extra Mesh Objects`** đã cài theo Rule #10) + kiểm tra **grounding** (`0.0mm`) và **khoảng thở silhouette sau lưng Hero**.
 - Render `preview_01_layout.png` bằng `render_viewport_to_path` → `read_file` đối chiếu ảnh gốc.
 
 ### Pha 4 — CLAY & MIST Mastery — TRỌNG TÂM TỐI ĐA #1 & #2 (kích hoạt `blender-clay-mist`)
-- Lắp các model đã duyệt đủ **4 tầng chi tiết**: **Macro (địa hình/khối lớn) → Meso (công trình, bậc thang, đường cắt, bevel) → Micro & Scale Cues (bụi cây, thuyền, chim bay, cửa sổ, lan can, scatter bảo vệ silhouette Hero) → Organic Breakup (`COL_VFX_Organic` — Rule #5):** rễ/dây leo ôm sát lan can–trụ, đá vụn 3D, vũng nước phản chiếu, đạo cụ kể chuyện, vật bay dọc luồng sáng và texture đồ họa tự vẽ bằng `image-generator` (Nano Banana).
+- Lắp các model đã duyệt đủ **4 tầng chi tiết**: **Macro (địa hình/khối lớn) → Meso (công trình, bậc thang, đường cắt, bevel) → Micro & Scale Cues (bụi cây, thuyền, chim bay, cửa sổ, lan can, scatter bảo vệ silhouette Hero) → Organic Breakup (`COL_VFX_Organic` — Rule #5):** rễ/dây leo ôm sát lan can–trụ, đá vụn 3D, vũng nước phản chiếu, đạo cụ kể chuyện, vật bay dọc luồng sáng và texture đồ họa tự vẽ bằng `image-generator` (Nano Banana). Tận dụng **`Bagapie`** (scatter nhẹ VRAM + Ivy), **`Sapling Tree Gen`**, **`Bool Tool`**, **`LoopTools`**, **`EdgeFlow`** (Rule #10) để dựng sạch & giữ Zero-Tear khi kitbash.
 - Ẩn đệ quy `Assets_Source` và ẩn mảnh tường/rào/sân thừa đi kèm model tải về.
 - **Xuất & tự kiểm định Bước 1 — CLAY (`01_clay.png`):** Shader trung tính kèm AO nổi khe khối, **bảo toàn Alpha lá cây/cỏ/chim** (ghi đè sạch cả nhánh `Subsurface`/`Translucent` sang xám trung tính; cấm `material_override` thô làm tán cây thành hộp vuông) và đọc rõ mặt nước/kính; đánh sáng 1 Key Light chéo kiểm tra Value Structure. **Bắt buộc chụp 3 góc cận cảnh Hero (chính diện + trái 3/4 + phải 3/4)** xác nhận kitbash liền khối (không cắt rời chi/vai rồi vá tạm, không đẩy lỗi lưới sang Pha 5 che bằng rêu/dây leo).
 - **Xuất & tự kiểm định Bước 2 — MIST (`02_mist.png`):** Bật `use_pass_mist = True`, `camera.show_mist = True`, Cycles `transparent_max_bounces >= 16`, chỉnh `Start / Depth / Falloff` (ưu tiên kiểm chứng `INVERSE_QUADRATIC` cho ngoại cảnh sâu `> 150 m` để tránh dồn tối vùng gần). Đảm bảo **`≥ 4–5` bậc xám tách bạch**, **flood-fill = `0` pixel lọt trời (`> 0.60`)** bên trong khối Hero, silhouette Hero tách nền sau tối thiểu **`+0.15` bậc**, và **cấm nền trắng rỗng (`1.000`) cắt cụt đường chân trời / hậu cảnh (Rule #4 — bắt buộc có dãy núi/đồi/skyline `0.78–0.94` phủ kín đường chân trời)**. Nếu dính lớp hoặc hở trắng → **sửa hình học 3D thực sự**, lặp tối đa 2–3 vòng nhỏ tới khi hoàn hảo.
@@ -67,8 +67,8 @@ Luôn dùng đúng tool của **Blender Lab MCP chính chủ** (tuyệt đối k
 
 ### Pha 5 — Bước 3: RAW & Bước 4: COMP Phi Phá Hủy (kích hoạt `blender-lookdev` + `blender-clay-mist`)
 - **Bước 3 — RAW (`03_raw.png`):**
-  - Khôi phục 100% **Multi-Material / Multi-Texture PBR** đã duyệt (**cấm phủ duy nhất 1 chất liệu đơn điệu cho vật thể lớn hoặc Hero** — bắt buộc pha trộn 2–4 bộ texture PBR qua `AO`, `Pointiness`, chiều cao `Z`/`Normal.Z`, `Object Info → Random` và đa tầng Bump/Roughness theo Rule #5).
-  - Áp dụng **Max Hay Playbook** (`Memory/reference-lighting.md`): Pitch-black reset → 1 Key Light (`80–99%`, cấm sau lưng camera) → Shadow Blockers / 3D Vignette → Fake Bounce (tắt `MI`, `Volume`, `Glossy`) → Image-Plane Sky/HDRI khớp 100% hướng nắng. Kiểm tra bằng `scene.ray_cast` nếu tối bất thường.
+  - Khôi phục 100% **Multi-Material / Multi-Texture PBR** đã duyệt (**cấm phủ duy nhất 1 chất liệu đơn điệu cho vật thể lớn hoặc Hero** — bắt buộc pha trộn 2–4 bộ texture PBR qua `AO`, `Pointiness`, chiều cao `Z`/`Normal.Z`, `Object Info → Random` và đa tầng Bump/Roughness theo Rule #5; tận dụng **`Ucupaint`** & **`Node Wrangler`** theo Rule #10).
+  - Áp dụng **Gu ánh sáng High-Contrast Soft Luminous (Rule #9)** + **Max Hay Playbook** (`Memory/reference-lighting.md`): Pitch-black reset → dùng **`Sun Position`** đồng bộ HDRI & đèn `SUN` → 1 Key Light mềm (`80–99%`, cấm sau lưng camera) → Shadow Blockers / 3D Vignette → Relight / Rim Light tách khối → Fake Bounce (tắt `MI`, `Volume`, `Glossy`) → Image-Plane Sky/HDRI khớp 100% hướng nắng. Kiểm tra bằng `scene.ray_cast` nếu tối bất thường.
   - Giữ `AgX - Base Contrast` / `Medium High Contrast`. Không dùng `Volume Scatter` toàn cảnh dày đặc gây nặng RTX 3050 4 GB (chỉ dùng 3D Volumetric cục bộ cho god-rays thật `VOL_*Beam`).
   - Bật đủ Render Passes (`Combined`, `Mist`, `AO`, `Emit`) → xuất **`03_raw.png`** sạch.
 - **Bước 4 — COMP (`04_comp.png` — 100% Blender 3D + Compositor phi phá hủy):**

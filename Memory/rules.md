@@ -193,6 +193,18 @@ Trừ khi người dùng yêu cầu riêng mood khác, mọi ảnh Master Refere
 
 ---
 
+## Rule #10 — Tận Dụng Bộ Extension Miễn Phí Đã Cài Sẵn Trong Blender 5.3.1 Theo Đúng Pha (Tool-to-Phase Routing)
+
+Workspace đã cài sẵn & kích hoạt vĩnh viễn **11 extension / add-on chính chủ** trong Blender 5.3.1 (`bl_ext.blender_org.*` + `node_wrangler`). Khi vào đúng pha tương ứng, **bắt buộc ưu tiên tận dụng đúng tool thay vì viết script dựng tay từ khối cơ bản (primitive)** để tăng tốc độ, giữ lưới sạch và nhẹ VRAM 4 GB *(nhưng vẫn tuân thủ **Rule #1**: luôn ưu tiên model scan thật từ `Model\_Asset_Catalog\` / Fab / Poly Haven cho Hero & asset chính trước)*:
+
+| Pha / Skill kích hoạt | Extension đã cài (`module`) | Khi nào bắt buộc tận dụng |
+| :--- | :--- | :--- |
+| **Pha 3 — CLAY Blockout** (`blender-cinematography` + `blender-clay-mist`) | **`A.N.T.Landscape`** (`antlandscape`), **`Archimesh`** (`archimesh`), **`Extra Mesh Objects`** (`extra_mesh_objects`) | Dựng nhanh địa hình Macro & dãy núi/đồi viễn cảnh **Bậc 4–5 Horizon** (chống tường cụt/nền trắng rỗng Rule #4); dựng cột/vòm/cầu thang đúng tỷ lệ người `1.75 m`; sinh đá tảng FG & đá chìm mặt nước bằng `Rock Generator`. |
+| **Pha 4 — Kitbash, CLAY & MIST + `COL_VFX_Organic`** (`blender-clay-mist` + `scene-director`) | **`Bagapie`** (`Bagapie`), **`Sapling Tree Gen`** (`sapling_tree_gen`), **`Bool Tool`** (`bool_tool`), **`LoopTools`** (`looptools`), **`EdgeFlow`** (`EdgeFlow`) | Dùng **Bagapie** (Geometry Nodes) để scatter đá vụn/cỏ nhẹ VRAM và sinh dây leo bám kết cấu (**Ivy**) cho `COL_VFX_Organic` (Rule #5); dùng **Sapling Tree Gen** khi thiếu dáng cây Framing đặc thù; dùng **Bool Tool + LoopTools + EdgeFlow** để cắt ghép Boolean phi phá hủy, nối mượt topology khi kitbash nhiều model (đảm bảo Zero-Tear Rule). |
+| **Pha 5 — RAW Lighting & Multi-Layer PBR** (`blender-lookdev`) | **`Sun Position`** (`sun_position`), **`Ucupaint`** (`ucupaint`), **`Node Wrangler`** (`node_wrangler`) | Dùng **Sun Position** khóa chính xác góc `azimuth/elevation` và **đồng bộ đèn `SUN` khớp 100% hướng nắng HDRI**; dùng **Ucupaint** xếp nhiều lớp texture PBR phi phá hủy (rêu, wetness gradient mép nước, bẩn khe AO, mòn cạnh Pointiness — Rule #5); dùng **Node Wrangler** tối ưu quản lý node shader. |
+
+---
+
 ## Nguyên tắc chung bổ sung
 - Luôn **lập plan ngắn gọn trước khi dựng scene** từ ảnh tham chiếu.
 - Khi scene cần chỉnh sửa lớn hoặc xuất ảnh final, luôn **render/chụp màn hình kiểm tra trực quan** trước khi kết luận hoàn thành.
