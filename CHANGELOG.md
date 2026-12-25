@@ -4,6 +4,19 @@ Mọi thay đổi đáng chú ý của bộ skill, memory và rules được ghi
 
 ---
 
+## [1.3.0] - 2026-12-26
+
+### Added & Changed
+- Bổ sung **Rule #9** (`Memory/rules.md`, `AGENTS.md`, `scene-director/SKILL.md`) thiết lập **Pha 0 — Chuẩn Hóa / Mix Ảnh Tham Chiếu & Cổng Duyệt #0 (`Reference Gate`)**:
+  - **Khi nhận 1 ảnh tham chiếu:** Tự động chuẩn hóa thành **Master Reference** đạt đủ 6 tiêu chí đầu vào (Cine `2.39:1`, 4–5 bậc chiều sâu không tường cụt/nền trắng rỗng, rõ silhouette/grounding/scale cues, đủ 3 tầng Macro/Meso/Micro, đa chất liệu, ánh sáng rõ hướng).
+  - **Khi nhận nhiều ảnh tham chiếu:** Tự động mix/tổng hợp thành 1 ảnh Master Reference hợp lý về bố cục, không gian và tỷ lệ theo phong cách **trong trẻo, mềm mại, tương phản chiều sâu cao (Japanese / Chinese style)**.
+  - **Cổng duyệt #0 (`Reference Gate`):** Bắt buộc dừng gửi ảnh Master Reference chờ người dùng xác nhận OK trước khi vào Pha 1 phân tích & dựng Blender.
+- Chuẩn hóa **Gu Ánh Sáng Mặc Định: High-Contrast Soft Luminous & Crystal Clarity (Phi-Film)** trong `Memory/rules.md`, `Memory/reference-lighting.md` và `.agents/skills/blender-lookdev/SKILL.md`:
+  - Ưu tiên **tương phản cao giữa các vật thể để tạo chiều sâu**, kết hợp **ánh sáng mềm mại không gắt** (`SUN Angle ~1.8°–3.5°`, không crushed blacks), **Relight / Rim Light** tách khối tinh tế, **độ trong suốt (`SSS/Translucent`) & phản chiếu specular trong veo**.
+  - **Loại bỏ phong cách ảnh phim (No Film-Look):** Không film grain, không LUT vintage đục/bẩn, không vignette đen nặng hay bloom bệt nét.
+
+---
+
 ## [1.2.0] - 2026-12-26
 
 ### Added & Changed

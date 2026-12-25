@@ -4,6 +4,27 @@
 
 ---
 
+## 0. Gu Ánh Sáng Mặc Định Của Người Dùng — High-Contrast Soft Luminous & Crystal Clarity (Rule #9)
+
+> **Áp dụng ưu tiên trên toàn bộ scene** (trừ khi người dùng yêu cầu riêng mood khác): Kết hợp nền tảng kỹ thuật của Max Hay Playbook bên dưới với gu thẩm mỹ **trong trẻo, mềm mại, tương phản chiều sâu cao — KHÔNG theo kiểu ảnh phim (No Film-Look)**.
+
+- **5 Trụ cột kỹ thuật trong Blender (Cycles + Compositor):**
+  1. **Tương phản cao giữa các vật thể tạo chiều sâu (High Inter-Object Depth Contrast):**
+     - Không làm phẳng khung hình bằng fill light đều; giữ chênh lệch sáng–tối rõ giữa từng lớp (`FG` râm mát có chi tiết ↔ `Hero` đón sáng nổi khối ↔ `BG` tách tầng nhẹ) bằng **Off-Camera Shadow Blockers** và hướng nắng chéo hông / sau-bên.
+  2. **Ánh sáng mềm mại, không gắt (Soft Key, Zero Harshness):**
+     - Tăng nhẹ độ mềm nguồn sáng chính (`SUN Angle ~1.8°–3.5°` thay vì `0.5°` sắc cắt, hoặc `AREA/SPOT` bán kính lớn hơn) để mép bóng đổ và vùng chuyển sáng–tối (terminator) mượt mà, không gắt cháy.
+     - Giữ `AgX - Base Contrast` / `Medium High Contrast` nhẹ — **tuyệt đối không bóp bệt đen (no crushed blacks)**, vùng tối luôn sạch và có sắc xanh/lạnh dịu.
+  3. **Relight & Rim Separation rõ ràng:**
+     - Kết hợp **Key Light** chính với **Relight / Rim Light** mềm (có `Light Falloff` + `Map Range Ease`) và **Fake Bounce** trong trẻo để vẽ viền sáng mảnh tách sạch silhouette từng vật thể khỏi lớp phía sau.
+  4. **Độ trong suốt & Độ bóng trong veo (Crystal Clarity, Translucency & Clean Specular):**
+     - Tán lá, cánh hoa, vải mỏng, mây bắt buộc có **`Subsurface` / `Translucent BSDF`** để ánh sáng đi xuyên qua rực rỡ, mềm mại (chất Japanese / Chinese aesthetic).
+     - Mặt nước, kính, đá ướt, gốm sứ giữ phản xạ specular **trong trẻo, sạch và sắc nét** (tránh nhám đục hoặc bụi bẩn quá mức che mất độ trong).
+     - Sương khí quyển (`Mist` + `Fog Cards`) dùng **tint sáng trong nhẹ** (xanh trời trong, vàng nắng dịu, tím thanh) — không làm đục khung hình.
+  5. **Tránh tuyệt đối phong cách "Ảnh Phim" (No Film-Look):**
+     - **KHÔNG** thêm film grain / noise giả cổ, **KHÔNG** ám LUT vintage đục vàng/xanh bẩn, **KHÔNG** vignette đen nặng bốn góc, và **KHÔNG** để `Glare` bloom quá dày làm bệt nét.
+
+---
+
 ## 1. Quy trình nền tảng bất biến (Core Workflow)
 
 1. **Bắt đầu từ ĐEN TUYỆT ĐỐI (`Pitch Black`)** (`c3FnWQTMo9s [1:03], [1:28]`):

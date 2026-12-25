@@ -163,6 +163,36 @@ Mọi thay đổi liên quan đến **`Memory/`**, **`.agents/skills/`** hoặc 
 
 ---
 
+## Rule #9 — Pha 0: Chuẩn Hóa / Mix Ảnh Tham Chiếu (`Reference Gate`) & Gu Ánh Sáng Mặc Định (High-Contrast Soft Luminous)
+
+### 1. Chuẩn hóa & Mix ảnh tham chiếu trước khi phân tích (Pha 0 — Bắt buộc)
+Mỗi khi người dùng gửi ảnh tham chiếu để dựng scene 3D:
+- **Trường hợp gửi 1 ảnh tham chiếu:**
+  - Tự động **chuẩn hóa (optimize/re-frame)** ảnh đó thành **Master Reference** đáp ứng đủ 6 tiêu chuẩn đầu vào cho workflow 4-Pass:
+    1. Tỉ lệ rộng điện ảnh **Cine `2.39:1`** (mở rộng tự nhiên hai bên nếu ảnh gốc vuông/dọc, khóa đường chân trời & góc máy rõ).
+    2. Tách rõ **4–5 tầng chiều sâu (`FG → Near-MG → Hero-MG → Far-MG → Far-BG Horizon`)**, loại bỏ tường cụt / nền trắng rỗng `#FFFFFF` (Rule #4).
+    3. Rõ silhouette Hero, điểm tiếp đất/mặt nước (**Grounding / Waterline**) và **Scale Cues** (bậc thang, người, thuyền, cửa, chim bay…).
+    4. Đủ mật độ 3 tầng hình khối **Macro / Meso / Micro** và phân tách rõ đa chất liệu (Rule #5).
+    5. Rõ hướng ánh sáng chính, relight/rim tách khối, độ trong suốt & bảng màu tỷ lệ `70–80% : ≤25%`.
+    6. Loại bỏ lỗi cấu trúc/artifact/filter đục mờ.
+- **Trường hợp gửi nhiều ảnh tham chiếu:**
+  - Tự động **mix / tổng hợp** các ảnh (bố cục, kiến trúc/Hero, chất liệu, không khí) thành **1 ảnh Master Reference thống nhất, hợp lý về không gian & tỷ lệ** (không chắp vá phi logic).
+  - Định hướng thẩm mỹ khi mix: **trong trẻo, mềm mại, tương phản chiều sâu rõ ràng**, thiên về phong cách **Japanese style / Chinese style / Eastern luminous aesthetic** (hoặc linh hoạt theo chủ đề ảnh gửi kèm nhưng luôn giữ độ trong và sự tinh tế).
+- **Công cụ sinh ảnh:** Dùng `image-generator` (Nano Banana); nếu `HTTP 503` quá tải → **Fallback Antigravity Browser → Gemini Web** theo **Rule #7** (dừng khi hạn mức ngày còn ≤ 50%).
+- **CỔNG DUYỆT #0 (`Reference Gate` — BẮT BUỘC DỪNG):**
+  - Ngay sau khi chuẩn hóa hoặc mix xong ảnh Master Reference, **BẮT BUỘC DỪNG LẠI**, gửi ảnh đó cho người dùng xem và xác nhận đã ổn chưa.
+  - **Chỉ khi người dùng xác nhận OK** mới bước sang **Pha 1 (Reference Analysis)** và các pha dựng Blender tiếp theo *(trừ khi người dùng bỏ qua rõ ràng trong phiên đó)*.
+
+### 2. Gu Ánh Sáng Mặc Định: High-Contrast Soft Luminous & Crystal Clarity (KHÔNG kiểu ảnh phim)
+Trừ khi người dùng yêu cầu riêng mood khác, mọi ảnh Master Reference và khâu Lookdev (**RAW + COMP**) đều bám theo chữ ký ánh sáng sau:
+- **Tương phản cao giữa các vật thể để tạo chiều sâu (High Inter-Object Depth Contrast):** Tách bật rõ sáng–tối giữa từng lớp `FG / MG / Hero / BG` và giữa từng khối vật thể với nhau, tạo cảm giác không gian sâu hút.
+- **Ánh sáng mềm mại, không gắt (Soft & Gentle Transitions):** Chuyển sắc sáng–tối mượt mà, không gắt cháy cứng, không bệt đen (crushed blacks).
+- **Trong trẻo, độ trong suốt & phản chiếu rõ ràng (Crystal Clarity, Translucency & Clean Specular):** Ưu tiên độ xuyên sáng (`Subsurface` / `Translucent` cho tán lá, cánh hoa, nước, mây), mặt nước & bề mặt bóng có phản xạ trong veo rõ nét, sương khí quyển trong nhẹ chứ không đục mờ.
+- **Relight / Rim Light tách khối tinh tế:** Chủ động dùng rim light, back-scatter và bounce light mềm để vẽ viền sáng rõ ràng, tách sạch chủ thể và các lớp kiến trúc khỏi nền.
+- **KHÔNG đi theo kiểu ảnh phim (No Film-Look):** Tránh hạt film grain nhiễu, tránh ám màu vintage đục/bẩn, tránh vùng tối bệt đen nặng nề hay highlight cháy gắt kiểu máy quay phim nhựa cổ điển.
+
+---
+
 ## Nguyên tắc chung bổ sung
 - Luôn **lập plan ngắn gọn trước khi dựng scene** từ ảnh tham chiếu.
 - Khi scene cần chỉnh sửa lớn hoặc xuất ảnh final, luôn **render/chụp màn hình kiểm tra trực quan** trước khi kết luận hoàn thành.

@@ -9,11 +9,16 @@ description: >-
 
 # Blender Lookdev — Ánh Sáng, Vật Liệu, Render & Compositing
 
-> **Chuẩn ánh sáng & 4-Pass tối cao:** Luôn bám sát **Max Hay Playbook** (`Memory/reference-lighting.md`) và **Rule #6 / `Memory/reference-4pass.md`** (`RAW → COMP`). Chỉ bắt đầu Pha 5 (**RAW & COMP**) **sau khi người dùng đã xác nhận OK tại Cổng duyệt #2 (`CLAY + MIST Gate`)**. Skill này tích hợp quy trình Lookdev + PBR + Render + Compositing phi phá hủy cho **Blender 5.3 + RTX 3050 4 GB**.
+> **Chuẩn ánh sáng & 4-Pass tối cao:** Luôn bám sát **Gu ánh sáng mặc định Rule #9 (High-Contrast Soft Luminous & Crystal Clarity — KHÔNG kiểu ảnh phim)** kết hợp **Max Hay Playbook** (`Memory/reference-lighting.md`) và **Rule #6 / `Memory/reference-4pass.md`** (`RAW → COMP`). Chỉ bắt đầu Pha 5 (**RAW & COMP**) **sau khi người dùng đã xác nhận OK tại Cổng duyệt #2 (`CLAY + MIST Gate`)**. Skill này tích hợp quy trình Lookdev + PBR + Render + Compositing phi phá hủy cho **Blender 5.3 + RTX 3050 4 GB**.
 
 ---
 
-## 1. Ánh Sáng & Không Khí (Max Hay Playbook)
+## 1. Ánh Sáng & Không Khí (High-Contrast Soft Luminous + Max Hay Playbook)
+
+0. **Chữ ký ánh sáng mặc định (Rule #9 — ưu tiên cao nhất trừ khi được yêu cầu khác):**
+   - **Tương phản cao giữa các vật thể để tạo chiều sâu**, nhưng **ánh sáng phải mềm mại, không gắt** (`SUN Angle ~1.8°–3.5°` hoặc đèn chính bản rộng dịu, không cắt bóng cứng gắt, không bệt đen).
+   - **Trong trẻo & độ trong suốt rõ ràng:** Bật `Subsurface` / `Translucent BSDF` cho lá cây, cánh hoa, mây, nước; giữ độ bóng/phản chiếu specular trong veo sắc nét; dùng **Relight / Rim Light** mềm tách viền khối tinh tế.
+   - **Không kiểu ảnh phim:** Cấm film grain, cấm LUT vintage đục/bẩn, cấm vignette đen nặng hoặc bloom đục bệt.
 
 1. **Pitch-Black Reset:** Luôn ngắt World mặc định (`Strength = 0`) và tắt đèn cũ về đen hoàn toàn trước khi dựng đèn để tránh ánh sáng xám phẳng.
 2. **Sequential 1 Key Light (`80–99%`), Light Motivation & Warm/Cool Focal Pool of Light:**

@@ -32,7 +32,12 @@ Luôn dùng đúng tool của **Blender Lab MCP chính chủ** (tuyệt đối k
 
 ---
 
-## Pipeline 7 Pha Tích Hợp 4-Pass (`CLAY → MIST → RAW → COMP`)
+## Pipeline 8 Pha (Pha 0–7) Tích Hợp 4-Pass (`CLAY → MIST → RAW → COMP`)
+
+### Pha 0 — Chuẩn Hóa / Mix Ảnh Tham Chiếu & Cổng Duyệt #0 (`Reference Gate` — Rule #9)
+- **Khi người dùng gửi 1 ảnh tham chiếu:** Chuẩn hóa (optimize/re-frame) ảnh đó bằng `image-generator` (hoặc Fallback Rule #7 qua Gemini Web, giữ ≥ 50% quota ngày) để đạt đủ 6 tiêu chuẩn đầu vào: tỉ lệ ngang Cine `2.39:1`, đủ 4–5 tầng chiều sâu (không tường cụt / nền trắng rỗng), rõ silhouette Hero + Grounding/Waterline + Scale Cues, đủ 3 tầng Macro/Meso/Micro & đa chất liệu, ánh sáng rõ hướng theo gu **High-Contrast Soft Luminous & Crystal Clarity (không kiểu ảnh phim)**.
+- **Khi người dùng gửi nhiều ảnh tham chiếu:** Mix / tổng hợp hợp lý thành **1 ảnh Master Reference thống nhất** về bố cục, tỷ lệ, không gian và ánh sáng theo phong cách **tương phản chiều sâu cao, trong trẻo, mềm mại, độ trong suốt & relight rõ ràng** (kiểu **Japanese style / Chinese style** hoặc thanh thoát tương đương).
+- **CỔNG DUYỆT #0 (`Reference Gate` — BẮT BUỘC DỪNG):** Gửi ảnh Master Reference vừa chuẩn hóa/mix cho người dùng kiểm tra xem đã ổn chưa. **Chỉ khi người dùng xác nhận OK** mới sang Pha 1.
 
 ### Pha 1 — Reference Analysis (TRƯỚC khi đụng vào Blender)
 - Đọc và điền ngắn gọn mẫu [reference-analysis-template.md](./references/reference-analysis-template.md): tỷ lệ khung hình (mặc định Cine `2.39:1` theo Rule #2), tiêu cự ước lượng, **Thang chiều sâu 4–5 bậc (Depth Ladder cho MIST)**, vị trí & khoảng thở silhouette Hero, kế hoạch **3 tầng chi tiết CLAY (Macro/Meso/Micro + Scale Cues)**, hướng sáng chính/phụ, bảng màu hex (tỷ lệ vàng `70–80% : ≤25%`), và danh sách asset cần có.
@@ -104,6 +109,6 @@ Luôn dùng đúng tool của **Blender Lab MCP chính chủ** (tuyệt đối k
 ## Ràng buộc cấm vi phạm
 
 - **KHÔNG** bỏ qua Reference Analysis khi có ảnh tham chiếu.
-- **KHÔNG** bỏ qua **Cổng duyệt #1 (Model Gate — Rule #1)** và **Cổng duyệt #2 (`CLAY + MIST Gate` — Rule #6)** — tuyệt đối không chạy một mạch từ blockout sang RAW/COMP khi chưa được người dùng duyệt CLAY + MIST.
+- **KHÔNG** bỏ qua **Cổng duyệt #0 (`Reference Gate` — Rule #9)**, **Cổng duyệt #1 (Model Gate — Rule #1)** và **Cổng duyệt #2 (`CLAY + MIST Gate` — Rule #6)** — tuyệt đối không bỏ bước chạy thẳng sang dựng Blender hoặc sang RAW/COMP khi chưa được người dùng duyệt.
 - **KHÔNG** rải chi tiết nhỏ/scatter trước khi khóa camera và silhouette chính.
 - **KHÔNG** kết luận "xong" khi chưa xuất đủ 4 pass + `00_breakdown_4pass.png`, mở xem bằng `read_file` và đối chiếu `visual-match-checklist.md`.
