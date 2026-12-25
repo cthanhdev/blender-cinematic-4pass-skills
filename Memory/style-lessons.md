@@ -83,3 +83,24 @@ Ghi ngắn gọn những điểm người dùng thích nhất, những lỗi t�
 2. **Cấm gán duy nhất 1 chất liệu/texture đơn điệu lên vật thể (Rule #5):** Khi một tượng, mái nhà hay tường chỉ phủ 1 loại chất liệu đồng nhất, nhìn RAW sẽ bị "tù" và thiếu chân thật. Bắt buộc tách **nhiều material slot** và **kết hợp 2–4 lớp texture PBR** qua `AO`, `Pointiness`, chiều cao `Z`/`Normal.Z`, `Object Info → Random`, đa tầng Bump & Roughness để làm nổi khối mạnh ngay từ RAW.
 3. **Fallback tạo ảnh khi Nano Banana quá tải 503 (Rule #7):** Khi `image-generator` báo lỗi quá tải (`503 UNAVAILABLE`), chuyển sang mở **Antigravity Browser → Gemini Web** (`https://gemini.google.com`) dùng chế độ tạo ảnh chất lượng ổn nhất — **nhưng PHẢI dừng ngay nếu hạn mức tạo ảnh trong ngày chỉ còn ≤ 50% (một nửa)** để bảo toàn hạn mức cho người dùng.
 
+---
+
+## Bài học cốt lõi về CLAY & MIST từ Scene `16_Sunken_Goddess_Sanctuary` qua Swarm (2026-12-26)
+
+### Điểm làm tốt cần chuẩn hóa thành mặc định
+- **Swarm phân vai + kiểm định định lượng (`builder ↔ critic`):** Vòng phản biện độc lập đã bắt và sửa sạch trước khi lên màu: bỏ thẻ nền vuông z-fighting dưới chân Pilgrim, neo lại dây leo FG lơ lửng, nâng vòm Oculus từ 16 → 96 đoạn + gân cốp-pha, bỏ 2 cành cây đâm ngang trời, và hạ `-0.35 m` bịt kín vệt sáng đường nước ở bản final `1920×804` (`3m56s` tổng 4 pass trên RTX 3050 OPTIX).
+- **Kỹ thuật `VL_CleanPasses` trị dứt điểm nhiễu đốm đen Volumetric + Mist:** Khi scene có khối tia nắng `VOL_GodRay_*` (`Volume Scatter`), tia `Mist` bị chặn ngẫu nhiên tạo đốm đen nặng trên `04_comp.png` (và `AO` pass coi trời là `0.0`). Tách riêng View Layer **`VL_CleanPasses`** (`16 spp`, loại `COL_Volumetrics`, `COL_FogCards`, `Assets_Source`) cấp `Mist` + `AO` (có sky-mask `Mist < 0.992`) vào `scene.compositing_node_group` triệt tiêu **100% speckles** mà vẫn giữ khả năng quay video 3D.
+- **Hiệu chuẩn MIST cho ngoại cảnh sâu (`> 200 m`):** `INVERSE_QUADRATIC` (`start=17.5, depth=295.0`) trải mượt cả 10 dải histogram và đạt chuẩn 5 bậc xám (`FG 0.07–0.14` → `Near-MG 0.17–0.30` → `Hero 0.44–0.53` → `Far-MG 0.67` → `Far-BG 0.86+`), trong khi `QUADRATIC` gốc dồn FG–Hero về quá tối (`< 0.07`).
+
+### Vi phạm Rule & Lỗi CLAY/MIST nghiêm trọng đã gặp — Bắt buộc nhớ vĩnh viễn
+1. **Vi phạm Rule #4 — Hậu cảnh & đường chân trời kết thúc bằng nền trắng rỗng (`1.000`):**
+   - Trong `02_mist.png` (`18.5%` pixel = `1.000`), phía sau vòm Oculus, khe giữa các tháp monolith và ngay mép nước sau hông tượng bị **rơi thẳng vào mảng trắng rỗng `#FFFFFF` (`1.000`)** do `great_mountain` không lộ đủ dọc suốt đường chân trời.
+   - **Quy tắc khóa cứng:** Bậc 5 (`Far-BG Horizon`) **BẮT BUỘC** phải có dãy núi sương / đồi / skyline kiến trúc 3D phủ liên tục dọc đường chân trời ở dải **`0.78–0.94`** — **CẤM tuyệt đối** để hậu cảnh hoặc mép nước kết thúc bằng mảng trắng rỗng `1.000` (giá trị `1.000` chỉ nằm ở khoảng trời mở phía trên đỉnh núi/kiến trúc xa).
+2. **Lỗi Kitbash cắt rời chi & Critic bỏ lọt lỗ hổng Hero (`v7b → v8c`):**
+   - Khi ghép `cemetery_angel_leubner` + `veiled_lady_mia_stw`, việc cắt rời và xoay cánh tay `-30°` bằng bounding-box đã xé toạc vai/nách, tạo ra miếng vá ống rỗng + khối cầu lộ liễu — nhưng `critic` lại xem nhẹ là "khe `~4px` để Pha 5 che bằng dây leo" cho tới khi người dùng phát hiện trực tiếp!
+   - **Quy tắc khóa cứng:** **KHÔNG BAO GIỜ** cắt rời chi/tay áo khỏi scan gốc rồi vá tạm; giữ liền khối gốc (nghiêng cả root hoặc uốn mềm Armature/Lattice), **bắt buộc kiểm chứng 3 góc cận cảnh Hero (chính diện, trái 3/4, phải 3/4)** kết hợp **flood-fill kiểm tra `0` pixel lọt trời (`> 0.60`) trên `02_mist.png`** trước Cổng duyệt #2 — cấm tuyệt đối đẩy lỗi hở khối sang Pha 5.
+3. **Alpha-Preserving Clay bị lọt sắc nâu/xanh từ nhánh `Subsurface/Translucent`:**
+   - Ở bản `01_clay.png` final, tán `big_banyan_tree_sf` vẫn còn vệt nâu nhẹ do script Clay chỉ ghi đè `Base Color` mà bỏ sót socket màu phụ (`Subsurface`/`Translucent`). Script Clay phải trung tính hóa **mọi** nhánh màu/tán xạ và chỉ giữ duy nhất socket `Alpha`/`Opacity`.
+4. **Cẩn trọng `AgX - Medium High Contrast` + Vignette mạnh ở COMP:**
+   - Dễ bóp đen chết vách đá FG (`p10 = 0.009`); chuyển sang **`AgX - Base Contrast`** + Vignette dịu (`0.09`) + `Lift` tinh tế giữ trọn tầng đá bazan mà vẫn có độ sâu điện ảnh.
+

@@ -72,12 +72,12 @@
 
 ---
 
-## Rule #4 — Không Kết Thúc Chiều Sâu Bằng Tấm Chắn Phẳng (No Dead-End Backdrops)
-- **Cấm tấm chắn cắt cụt chiều sâu:** Khi góc máy có trục nhìn sâu (hành lang, hai góc bên cột/cầu thang, ô cửa sổ, cổng vòm, đường chân trời), **TUYỆT ĐỐI KHÔNG** kết thúc đột ngột bằng một bức tường phẳng hay tấm phát sáng trống cắt ngang khung hình.
-- **Bắt buộc tiếp nối không gian tự nhiên:** Phải tạo chiều sâu bằng một hoặc kết hợp các cách sau:
+## Rule #4 — Không Kết Thúc Chiều Sâu Bằng Tấm Chắn Phẳng Hoặc Nền Trắng Rỗng (No Dead-End / White-Void Backdrops)
+- **Cấm tấm chắn cắt cụt chiều sâu & cấm hậu cảnh kết thúc bằng mảng trắng rỗng (`#FFFFFF` / `Mist = 1.000`):** Khi góc máy có trục nhìn sâu (hành lang, hai góc bên cột/cầu thang, ô cửa sổ, cổng vòm, đường chân trời mặt nước), **TUYỆT ĐỐI KHÔNG** kết thúc đột ngột bằng bức tường phẳng, tấm phát sáng trống, hay **khoảng trắng rỗng cắt ngang đường chân trời / khe sau lưng Hero** (lỗi kinh điển khi mặt nước/sàn dừng đột ngột trước nền trời trắng `1.000` mà thiếu dãy núi/địa hình/kiến trúc viễn cảnh!).
+- **Bắt buộc tiếp nối không gian tự nhiên đến tận chân trời:** Phải tạo chiều sâu bằng một hoặc kết hợp các cách sau:
   1. **Lặp kiến trúc (Architectural Repetition):** Kéo dài dãy cột, vòm cửa, kệ sách, khung gỗ hoặc lan can sâu vào vùng bóng tối/sương mù.
   2. **Không gian nối tiếp (Connected Depth):** Dựng phòng/hành lang tầng trên phía sau cửa hoặc đỉnh cầu thang thay vì dán tấm sáng phẳng.
-  3. **Cảnh quan nhiều tầng (Layered Exterior):** Đặt nhiều lớp cây cối, đá, kiến trúc xa và bầu trời có sắc độ dịu phía sau cửa sổ (không để trắng bệt mất chi tiết).
+  3. **Cảnh quan & Đường chân trời nhiều tầng (Layered Exterior & Horizon Silhouette):** Đặt dãy núi sương, đồi thấp, rừng xa hoặc skyline kiến trúc phủ kín **suốt dải đường chân trời (`Mist ~0.78–0.94`)** phía sau khe hở & mặt nước — **tuyệt đối không để đường nước/sàn rơi thẳng vào khoảng trắng `1.000`**; sắc `1.000` chỉ được phép xuất hiện ở vùng trời mở phía trên đỉnh núi/kiến trúc xa (và phải có mây/gradient dịu trong RAW/COMP, không trắng bệt mất chi tiết).
 - **Ánh sáng qua cửa sổ / giếng trời:** Ưu tiên **sương/khói không khí không đồng nhất (procedural noise/mist cục bộ) + hạt bụi + tia nắng xiên chéo xuống nền (god-rays)** thay vì lớp sương dày đồng nhất làm mờ đục và mất tương phản chiều sâu giữa các vật thể.
 
 ---
@@ -102,22 +102,24 @@
 Áp dụng cho **mọi scene dựng mới hoặc nâng cấp chiều sâu/bố cục** (xem hướng dẫn kỹ thuật chi tiết tại [reference-4pass.md](reference-4pass.md) và skill `.agents\skills\blender-clay-mist\SKILL.md`):
 
 ### 1. Tập trung ở mức CAO NHẤT vào 2 bước CLAY & MIST (Trước khi sang RAW & COMP)
-- **Bước 1 — CLAY (Định hình khối & Mật độ chi tiết):**
+- **Bước 1 — CLAY (Định hình khối, Liền mạch Kitbash & Mật độ chi tiết):**
   - Toàn bộ scene phải đọc thuyết phục **100% ở trạng thái trắng xám không màu/texture**: đủ 3 tầng chi tiết **Macro (địa hình/khối lớn) → Meso (công trình/bậc thang/thân cây) → Micro & Scale Cues (bụi cây, đá vụn, thuyền, chim bay, bậc thang, đèn lồng)**, tiếp đất `0.0mm`, dẫn mắt rõ tới Hero.
-  - Render `01_clay.png` bằng shader trung tính kèm **Ambient Occlusion (AO)** nổi khe khối, **bắt buộc bảo toàn Alpha lá cây/cỏ/chim và đọc rõ mặt nước/kính** (cấm dùng `Material Override` thô biến tán cây thành khối hộp vuông).
-- **Bước 2 — MIST (Kiến trúc Chiều sâu & Thang Độ Sâu 4–5 Bậc):**
-  - Bật `Mist Pass` (`use_pass_mist = True`, `camera.show_mist = True`, khóa `clip_start/clip_end` gọn sát scene, Cycles `transparent_max_bounces >= 16` để giữ sắc nét tán lá & chim bay).
-  - Ảnh `02_mist.png` bắt buộc phân tách rõ **tối thiểu 4–5 bậc xám** (`FG 0.00–0.15` đen tuyền → `Near-MG 0.18–0.35` → `Hero-MG 0.35–0.55` tách nền sau ít nhất `+0.15` bậc → `Far-MG/BG 0.58–0.80` chồng lớp sole trái–phải → `Far-BG 0.82–1.00` trắng sáng).
-  - Nếu ảnh MIST bị bệt chỉ còn 2–3 sắc độ → **phải sửa hình học 3D thực tế** (kéo giãn khoảng cách lớp, bổ sung tầng đệm, bố trí chồng lấn) chứ không chỉ kéo Color Ramp chữa cháy.
+  - **Cấm cắt rời chi/vai khi Kitbash tượng/Hero & Cấm vá chắp:** Khi ghép nhiều scan thật (Rule #1), giữ nguyên cấu trúc chi/tay áo liền khối của scan gốc (nghiêng cả khối gốc hoặc uốn mềm bằng Armature/Lattice — cấm cắt rời bằng bounding-box rồi vá bằng thẻ/khối cầu hở). **Bắt buộc chụp kiểm chứng 3 góc cận cảnh Hero (Chính diện + Nghiêng trái 3/4 + Nghiêng phải 3/4)** trước Cổng duyệt #2 — **tuyệt đối không đẩy lỗi hở lưới/mất mảng sang Pha 5 để che bằng rêu hay dây leo**.
+  - Render `01_clay.png` bằng shader trung tính kèm **Ambient Occlusion (AO)** nổi khe khối, **bắt buộc bảo toàn Alpha lá cây/cỏ/chim** (cấm dùng `Material Override` thô biến tán cây thành khối hộp vuông), đồng thời **ghi đè sạch mọi nhánh màu phụ (`Subsurface` / `Translucent`) sang xám trung tính** để tán cây không bị loang màu nâu/xanh trên CLAY, và đọc rõ mặt nước/kính.
+- **Bước 2 — MIST (Kiến trúc Chiều sâu 4–5 Bậc & Chống Nền Trắng Rỗng):**
+  - Bật `Mist Pass` (`use_pass_mist = True`, `camera.show_mist = True`, khóa `clip_start/clip_end` gọn sát scene, Cycles `transparent_max_bounces >= 16` để giữ sắc nét tán lá & chim bay). Với ngoại cảnh sâu (`> 200 m`), ưu tiên kiểm chứng **`INVERSE_QUADRATIC`** bên cạnh `QUADRATIC` (vì `QUADRATIC` gốc dễ nén FG–Hero về tối bệt `0.00–0.07`).
+  - Ảnh `02_mist.png` bắt buộc phân tách rõ **tối thiểu 4–5 bậc xám** (`FG 0.00–0.15` đen tuyền → `Near-MG 0.18–0.35` → `Hero-MG 0.35–0.55` tách nền sau ít nhất `+0.15` bậc → `Far-MG/BG 0.58–0.80` chồng lớp sole trái–phải → `Far-BG Horizon 0.78–0.94` có **dãy núi/địa hình/kiến trúc phủ kín đường chân trời**, **cấm để nền sau lưng Hero hay mép nước kết thúc bằng mảng trắng rỗng `1.000`** theo Rule #4!).
+  - **Kiểm định định lượng bắt buộc trước Cổng duyệt #2:** (1) Chạy flood-fill trên `02_mist.png` xác nhận **`0` pixel lọt trời (`> 0.60`)** bên trong silhouette Hero; (2) Đo giá trị trung vị từng tầng & histogram 10 dải; nếu dính lớp hoặc hở nền trắng `1.000` sau chân trời → **phải sửa hình học 3D thực tế** chứ không chỉ kéo Color Ramp chữa cháy.
 - **CỔNG DUYỆT #2 (`CLAY + MIST Gate` — BẮT BUỘC DỪNG):**
-  - Sau khi tự kiểm định đạt chuẩn cả CLAY lẫn MIST, **bắt buộc dừng lại**, gửi song song **`01_clay.png` và `02_mist.png`** cho người dùng review hình khối, chi tiết và độ sâu từng lớp.
+  - Sau khi tự kiểm định đạt chuẩn cả CLAY (kèm cận cảnh Hero) lẫn MIST (`0` lỗi hở khối, `0` nền trắng rỗng vi phạm Rule #4), **bắt buộc dừng lại**, gửi song song **`01_clay.png` và `02_mist.png`** cho người dùng review hình khối, chi tiết và độ sâu từng lớp.
   - **Chỉ khi người dùng xác nhận OK** mới được chuyển sang bước **RAW** (vật liệu PBR + ánh sáng) và **COMP** (hậu kỳ).
 
 ### 2. Bước 3 (RAW) & Bước 4 (COMP — 100% Blender 3D + Compositor Phi Phá Hủy)
 - **Bước 3 — RAW (`03_raw.png`):** Khôi phục toàn bộ PBR đã duyệt + dựng ánh sáng chuẩn **Max Hay Playbook** (`reference-lighting.md`), tự đứng vững 85–90% ngay từ render thô. Bật đủ Render Passes (`Combined`, `Mist`, `AO`, `Emit`) và tránh `Volume Scatter` toàn cảnh quá dày gây nặng RTX 3050 4 GB (chỉ giữ volumetric cục bộ cho god-rays thật).
 - **Bước 4 — COMP (`04_comp.png` — 100% Blender 3D + Compositor):**
+  - **View Layer tách pass sạch (`VL_CleanPasses`) khi có Volumetrics:** Vì `Volume Scatter` cục bộ (god-rays) chặn ngẫu nhiên tia `Mist` gây nhiễu đốm đen trong Compositor (và `AO` pass coi nền trời là `0.0`), bắt buộc tạo View Layer phụ **`VL_CleanPasses`** (`16 spp`, loại `COL_Volumetrics`, `COL_FogCards`, `Assets_Source`) cấp `Mist` + `AO` (có mask bảo vệ bầu trời) sạch 100% vào `scene.compositing_node_group`.
   - Đặt **Fog Cards / VDB cloud wisps** (`visible_shadow = False`, có thể vẽ texture mây/sương alpha bằng Nano Banana) vào đúng các khe tách tầng thấy trên ảnh MIST (đặc biệt sau lưng Hero và trên mặt nước/thung lũng).
-  - Dùng **Blender 5.3 Compositor (`scene.compositing_node_group`)** lấy `Mist` pass điều khiển màu sương khí quyển (tuyệt đối không dùng màu trắng bệt `#FFFFFF`) + giảm nhẹ bão hòa vật xa + `AO` subtle multiply (`8–15%`) + `Glare (Fog Glow)` + `Color Balance` + vignette/dispersion nhẹ. Giữ nguyên **100% khả năng quay video 3D**.
+  - Dùng **Blender 5.3 Compositor (`scene.compositing_node_group`)** lấy `Mist` pass từ `VL_CleanPasses` điều khiển màu sương khí quyển (tuyệt đối không dùng màu trắng bệt `#FFFFFF`) + giảm nhẹ bão hòa vật xa + `AO` subtle multiply (`8–15%`) + `Glare (Fog Glow)` + `Color Balance` + vignette/dispersion nhẹ. Giữ nguyên **100% khả năng quay video 3D**.
 
 ### 3. Đầu ra bắt buộc cuối mỗi dự án (4 Pass + Breakdown 2×2)
 - Khi chốt bản Final, bắt buộc lưu đủ **5 file** vào `01_Projects\<tên_dự_án>\renders\`:
