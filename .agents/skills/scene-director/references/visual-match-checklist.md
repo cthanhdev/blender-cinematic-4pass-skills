@@ -1,0 +1,70 @@
+# Visual Match Checklist (Nghiệm Thu Đối Chiếu Ảnh Tham Chiếu)
+
+Chạy checklist này ở **Pha 4 (trước Cổng duyệt #2 CLAY + MIST)**, **Pha 6 (Compare Loop)** và **Pha 7 (Validate Final)** bằng cách mở ảnh render từ `render_viewport_to_path` / file trong `01_Projects\...\renders\` bằng `read_file` và đối chiếu trực tiếp với ảnh tham chiếu.
+
+**Ngưỡng đạt:** `≥ 8/10` nhóm tiêu chí đạt **Match** hoặc **Close**, và **0 lỗi Auto-Fail**.
+
+---
+
+## 1. Camera & Bố Cục
+- [ ] Khung hình đúng tỉ lệ **Cine `2.39:1`** (trừ khi người dùng yêu cầu tỉ lệ khác)
+- [ ] Chủ thể quay đúng hướng, cùng góc nhìn (thấp/ngang/3/4) và chiếm tỷ lệ % khung tương đương ảnh mẫu
+- [ ] Đường chân trời, điểm tụ và headroom/lead room cân đối
+- [ ] Rõ **Thang chiều sâu 4–5 bậc** (FG Framing / Near-MG / Hero-MG / Far-MG / Far-BG) với bố cục chồng lấn so le trái–phải
+- [ ] **Không kết thúc cụt bằng tấm chắn phẳng (Rule #4):** Hai góc bên, hành lang và ô cửa đều có lặp kiến trúc/không gian nối tiếp/cảnh quan nhiều tầng phía sau
+
+## 2. CLAY — Hình Khối, Mật Độ Chi Tiết & Grounding *(Trọng tâm tối đa #1)*
+- [ ] Đủ 3 tầng chi tiết **Macro / Meso / Micro** + `COL_VFX_Organic` (Rule #5), không chỗ nào thô phẳng kiểu primitive hay lắp ghép cứng
+- [ ] Có **Scale Cues** rõ ràng (bậc thang, thuyền, cửa sổ, đèn lồng, chim bay...) tạo cảm giác quy mô thực
+- [ ] Silhouette chủ thể sắc nét, **có khoảng thở nền sạch sau lưng Hero**
+- [ ] **Grounding chuẩn `0.0mm`:** Không chân/đế/bánh xe nào lơ lửng; tiền cảnh không che khuất Hero; không còn mesh rác từ `Assets_Source`
+- [ ] Ảnh `01_clay.png` có AO nổi khe khối, **bảo toàn Alpha lá cây/cỏ/chim** (không cục vuông đặc) và đọc rõ mặt nước/kính
+
+## 3. MIST — Thang Chiều Sâu & Tách Lớp Không Gian *(Trọng tâm tối đa #2)*
+- [ ] Ảnh `02_mist.png` phân tách rõ **`≥ 4–5` bậc xám** từ FG đen tuyền (`0.00–0.15`) tới Far-BG trắng sáng (`0.82–1.00`), không bị bệt dính tầng
+- [ ] Silhouette Hero tách bậc xám rõ với lớp ngay sau nó tối thiểu **`+0.15` đến `+0.25`**
+- [ ] Tán lá cây, mái công trình và vật thể bay (chim) sắc nét trong MIST (`transparent_max_bounces >= 16`), không lỗi viền hay mảng đen Alpha
+- [ ] Đã qua **Cổng duyệt #2 (`CLAY + MIST Gate`)** được người dùng xác nhận OK trước khi sang RAW & COMP
+
+## 4. RAW — Đa Lớp PBR (Multi-Texture), Bảng Màu & Ánh Sáng Max Hay
+- [ ] **Đa tầng chất liệu/texture (Rule #5):** Vật thể Hero, công trình chính & địa hình KHÔNG bị phủ 1 chất liệu đơn điệu nhìn "tù"; đã tách đa material slot & pha trộn nhiều lớp PBR (`AO` bụi/rêu khe, `Pointiness` mòn cạnh, `Z`/`Normal.Z` ẩm mốc, `Random` biến thiên sắc độ, đa tầng Bump/Roughness)
+- [ ] Giữ đúng tỷ lệ màu **70–80% màu chủ đạo : ≤25% màu nhấn** (không tranh chấp 50/50); không thiếu texture (màu hồng) hay lá cây lỗi alpha
+- [ ] Bề mặt PBR hợp lý (roughness không bóng nhựa giả, kim loại/kính/nước/lá cây đọc đúng chất liệu); không gán emission nhầm vào vật liệu kết cấu
+- [ ] Hướng nắng/Key Light khớp ảnh mẫu (không đặt mặt trời sau lưng camera); hướng nắng trên ảnh bầu trời / HDRI khớp 100% bóng đổ 3D
+- [ ] Có phân tách sáng–tối rõ khối (shadow blocker / 3D vignette, rim light); bóng râm có sắc mát nhẹ, không bệt đen chết; `03_raw.png` tự đứng vững 85–90%
+
+## 5. COMP — Khí Quyển Phi Phá Hủy, Grading & Bộ 4-Pass Breakdown
+- [ ] **Fog Cards / VDB cloud wisps** (`visible_shadow = False`) đặt đúng khe tách tầng theo MIST, mềm tự nhiên không lộ mép phẳng
+- [ ] Blender 5.3 Compositor dùng `Mist` pass tạo sương có màu khí quyển thật (không trắng bệt `#FFFFFF`) + giảm nhẹ bão hòa vật xa + `AO` subtle multiply (tùy chọn)
+- [ ] `AgX` (`Base Contrast` hoặc `Medium High Contrast`) chuẩn, `Glare (Fog Glow)` dịu không cháy trắng, render sạch nhiễu (OpenImageDenoise), không đốm sáng từ đèn bounce (đã tắt `MI`, `Volume`, `Glossy`)
+- [ ] Đã xuất đủ **5 file** vào `01_Projects\<tên>\renders\`: `01_clay.png`, `02_mist.png`, `03_raw.png`, `04_comp.png` và ảnh ghép 2×2 **`00_breakdown_4pass.png`**
+
+---
+
+## Lỗi Auto-Fail (Bắt buộc sửa ngay trước khi báo hoàn thành)
+- Chủ thể bị quay sai mặt hoặc góc máy ngược hoàn toàn ảnh mẫu
+- Chân/đế Hero bay lơ lửng hoặc tiền cảnh chắn ngang Hero
+- Có mesh ẩn chưa đệ quy từ `Assets_Source` hoặc mảnh rào/sân thừa cắt ngang khung hình
+- Texture màu hồng (missing texture) hoặc vật liệu kết cấu phát sáng trắng xóa
+- Mặt trời đặt sau lưng camera làm mất toàn bộ chiều sâu bóng đổ, hoặc ảnh bầu trời ngược hướng nắng 3D
+- Hành lang, hai góc bên hoặc khung cửa kết thúc đột ngột bằng tường phẳng/tấm sáng chắn cụt gây mất chiều sâu (vi phạm Rule #4)
+- Ảnh `01_clay.png` bị hỏng Alpha lá cây (biến thành khối hộp vuông đặc) hoặc ảnh `02_mist.png` bị bệt dính chỉ còn ≤2–3 dải xám không tách tầng chiều sâu
+- Bỏ qua **Cổng duyệt #2 (`CLAY + MIST Gate`)** hoặc thiếu bộ 4 pass + `00_breakdown_4pass.png` khi bàn giao Final (vi phạm Rule #6)
+
+---
+
+## Mẫu Báo Cáo Ngắn Khi Chốt (Compare Loop / Final)
+
+```markdown
+## Visual Match Report — Chu kỳ [1/2] | Vòng [1/2/3 hoặc Final]
+- **Ảnh đối chiếu:** Ảnh gốc (`<đường dẫn>`) [+ concept mở rộng nếu có]
+- **Kết quả:** PASS / CẦN SỬA / RESET SẠCH (sang Chu kỳ 2)
+- **Camera & Bố cục:** Match / Close / Miss
+- **CLAY (Khối, Mật độ & Grounding):** Match / Close / Miss
+- **MIST (Thang chiều sâu 4–5 bậc):** Match / Close / Miss
+- **RAW (Vật liệu PBR & Ánh sáng):** Match / Close / Miss
+- **COMP (Sương/Mây, Grading & 4-Pass):** Match / Close / Miss
+
+### Top điểm lệch cần sửa vòng tiếp theo (tối đa 5)
+1. ...
+```

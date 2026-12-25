@@ -1,0 +1,162 @@
+---
+name: blender-clay-mist
+description: >-
+  Chuyên sâu quy trình 4-Pass (CLAY → MIST → RAW → COMP) với trọng tâm CAO NHẤT vào
+  CLAY (định hình khối, mật độ chi tiết Macro/Meso/Micro, AO, Alpha-preserving Clay)
+  và MIST (thang chiều sâu 4–5 bậc, tách lớp silhouette, chống lỗi Alpha lá cây),
+  cùng hệ thống COMP phi phá hủy trên Blender 5.3 Compositor và tự động ghép ảnh
+  Breakdown 2×2. Kích hoạt ở Pha 3–4 (trước Cổng duyệt #2 CLAY + MIST Gate), Pha 5
+  (COMP từ Mist Pass + Fog Cards) và Pha 7 (xuất đủ 4 pass + Breakdown 2×2).
+---
+
+# Blender CLAY & MIST Mastery — Quy Trình 4-Pass Chiều Sâu Tối Đa
+
+> **Tài liệu nền bắt buộc:** Đọc kèm `Memory/rules.md` (**Rule #4, #5, #6**) và `Memory/reference-4pass.md`.
+> **Mục tiêu tối thượng:** Tập trung nguồn lực ở mức **CAO NHẤT** cho 2 bước **CLAY** và **MIST** để hình khối, chi tiết và chiều sâu đạt đỉnh trước khi bước vào vật liệu/ánh sáng (**RAW**) và hậu kỳ (**COMP**).
+
+---
+
+## Phần 1 — Bước CLAY (Kiểm chứng Hình khối, Mật độ & Value Structure)
+
+### 1.1. Checklist nguồn hình học & tối ưu hình khối trước khi chụp `01_clay.png`
+0. **Ưu tiên nguồn hình học thật trước khi tự nặn (Rule #1):** Tái sử dụng model high-poly sẵn có trong `Model\` → tải ngoài → **kitbash ghép nhiều model sẵn có lại với nhau** để bản thân lưới CLAY đạt độ sắc nét tạo hình cao nhất; tự nặn chỉ là phương án cuối cùng bất đắc dĩ (và nếu buộc phải nặn phải chăm chút thật kỹ hình khối/chi tiết tạo hình, tuyệt đối không làm thô sơ).
+1. **Đủ 3 tầng chi tiết hình học:**
+   - **Macro:** Địa hình lớn, hẻm núi/kiến trúc chính bất đối xứng tự nhiên, đường dẫn mắt (leading lines) rõ ràng.
+   - **Meso:** Hero + kết cấu phụ (bậc thang, lan can, mái, vách gãy, cụm cây chính), mọi cạnh cứng có bevel nhẹ bắt sáng, **grounding `0.0mm`**.
+   - **Micro & Scale Cues:** Rải bụi cây/đá vụn/chi tiết hữu cơ (`COL_VFX_Organic`), bắt buộc có vật chuẩn tỷ lệ người (bậc thang, thuyền, cửa, đèn lồng, chim bay).
+2. **Thiết lập ánh sáng đánh giá CLAY:**
+   - Dùng 1 đèn Key Light chéo (theo Max Hay — cấm sau lưng camera) + Sky fill mềm trung tính để nhìn ngay khả năng phân tách sáng–tối (Value Structure) trên nền trắng xám.
+
+### 1.2. Script mẫu Render CLAY bảo toàn Alpha lá cây & Nước/Kính (Blender 5.3)
+> **Cấm** dùng `view_layer.material_override` thô khi scene có lá cây/cỏ Alpha hoặc kính/nước (sẽ biến tán cây thành khối hộp vuông). Dùng hoán đổi phi phá hủy tạm thời rồi khôi phục ngay sau khi render:
+
+```python
+import bpy
+
+def get_or_create_clay_mat(name="MAT_Clay_Neutral", ao_dist=2.5):
+    mat = bpy.data.materials.get(name)
+    if mat:
+        return mat
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Roughness"].default_value = 0.65
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.35
+
+    ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
+    ao.samples = 16
+    ao.inputs["Distance"].default_value = ao_dist
+    ao.inputs["Color"].default_value = (0.52, 0.52, 0.52, 1.0)
+
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.15
+    ramp.color_ramp.elements[0].color = (0.18, 0.18, 0.18, 1.0)
+    ramp.color_ramp.elements[1].position = 0.90
+    ramp.color_ramp.elements[1].color = (0.58, 0.58, 0.58, 1.0)
+
+    nt.links.new(ao.outputs["AO"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    return mat
+```
+
+**Quy tắc xử lý từng loại vật liệu khi tạo bản CLAY tạm:**
+- **Vật liệu đặc (đá, đất, gỗ, bê tông, mái):** Hoán đổi sang `MAT_Clay_Neutral` (tùy chọn giữ `Normal` socket nếu micro-bump quan trọng).
+- **Vật liệu có Alpha/Cutout (lá cây, cỏ, hoa, cánh chim, 2.5D):** Tạo bản clone tạm thay nhánh màu sang `MAT_Clay_Neutral` **nhưng nối giữ nguyên socket `Alpha` / `Transparent BSDF`** để giữ sạch silhouette từng chiếc lá!
+- **Mặt nước / kính:** Chuyển sang `MAT_Clay_Water` (xám sáng phẳng `Roughness = 0.18–0.25`) hoặc giữ trong suốt để đọc rõ dòng sông / cửa sổ.
+- **Luôn lưu snapshot ánh xạ `{obj: [orig_mats]}`** và khôi phục 100% vật liệu gốc ngay trong khối `try ... finally` (hoặc render bản CLAY trên file `.blend` bản sao tạm `*_clay_tmp.blend` để tuyệt đối không chạm vào file gốc!).
+
+---
+
+## Phần 2 — Bước MIST (Tối ưu Thang Chiều Sâu 4–5 Bậc)
+
+### 2.1. Công thức thiết lập MIST Pass chuẩn Cycles
+1. Đo khoảng cách từ `CAM_*` tới các tầng:
+   - `d_fg`: khoảng cách tới lớp **FG Framing** gần nhất
+   - `d_hero`: khoảng cách tới **Hero-MG**
+   - `d_far`: khoảng cách tới lớp **BG / núi xa nhất** (trước bầu trời)
+2. Cấu hình trong Blender:
+   ```python
+   scene = bpy.context.scene
+   cam = scene.camera
+   vl = bpy.context.view_layer
+
+   vl.use_pass_mist = True
+   cam.data.show_mist = True
+   # Khóa clip sát scene để giữ độ mượt dải độ sâu
+   cam.data.clip_start = max(0.1, d_fg * 0.25)
+   cam.data.clip_end = max(d_far * 1.5, 500.0)
+
+   # Giữ sắc nét lá cây & chim bay xuyên qua nhiều lớp Alpha
+   scene.cycles.transparent_max_bounces = max(16, scene.cycles.transparent_max_bounces)
+
+   mist = scene.world.mist_settings
+   mist.use_mist = True
+   mist.start = d_fg * 0.85            # FG gần giữ đen tuyền 0.00–0.15
+   mist.depth = max(1.0, d_far - mist.start)
+   mist.falloff = 'QUADRATIC'          # Ngoại cảnh sâu; đổi 'LINEAR' cho nội thất hẹp
+   ```
+3. Xuất `02_mist.png` trực tiếp từ socket `Mist` của `CompositorNodeRLayers` (hoặc lưu qua `CompositorNodeOutputFile` để xuất **không cần qua Color Grading**).
+
+### 2.2. Quy trình Tự Kiểm Định & Tinh Chỉnh MIST (Bắt buộc trước Cổng duyệt #2)
+Mở `02_mist.png` bằng `read_file` và kiểm tra **5 câu hỏi sinh tử**:
+1. **Có đủ ≥ 4–5 bậc xám rõ ràng không?**
+   - Bậc 1 (`0.00–0.15` đen tuyền): FG ôm viền trái/phải/đáy.
+   - Bậc 2 (`0.18–0.35`): Near-MG đường dẫn.
+   - Bậc 3 (`0.35–0.55`): Hero-MG.
+   - Bậc 4 (`0.58–0.80`): Far-MG / BG xếp chồng sole trái–phải.
+   - Bậc 5 (`0.82–1.00`): Far-BG / khe sáng xa nhất.
+2. **Hero có tách silhouette khỏi lớp ngay sau nó ít nhất `+0.15` bậc xám không?**
+   - Nếu Hero và vách sau cùng 1 sắc xám → **ĐẨY LÙI lớp sau xa hơn** hoặc **chèn khoảng trống/hẻm sâu** (không chỉ chỉnh Color Ramp chữa cháy!).
+3. **Có bị tường phẳng / tấm chắn cụt chiều sâu (Rule #4) không?**
+   - Nếu phía cuối khung bị 1 mảng xám đồng nhất cắt ngang → mở thêm tầng kiến trúc/núi xa hơn.
+4. **Có dấu hiệu lỗi Alpha lá cây / chim bay không?**
+   - Nếu thấy khối hộp mờ quanh tán cây → tăng `transparent_max_bounces` (`24–32`) và kiểm tra shader lá dùng `Alpha` chuẩn.
+5. **Chỉnh hình học 3D trước, chỉnh `Start/Depth/Falloff` sau:**
+   - Lặp tối đa 2–3 vòng nhỏ tới khi cả `01_clay.png` VÀ `02_mist.png` đều sắc nét, sâu hút mắt → **DỪNG TẠI CỔNG DUYỆT #2 (`CLAY + MIST Gate`)** gửi song song 2 ảnh chờ người dùng xác nhận OK!
+
+---
+
+## Phần 3 — Bước COMP Phi Phá Hủy (Blender 5.3 Compositor + Fog Cards/VDB)
+
+Thực hiện ở **Pha 5** ngay sau khi đã có `03_raw.png` sạch (PBR + Max Hay Lighting):
+
+### 3.1. Bố trí Fog Cards / VDB Cloud Wisps theo bản đồ MIST
+- Nhìn thẳng vào `02_mist.png` để chọn **đúng 2–4 khe tách tầng quan trọng nhất** (ví dụ: ngay sau lưng Hero, lưng chừng thung lũng, sát mặt nước).
+- Đặt `Fog Card` (`Plane` hướng camera mang texture mây/sương alpha mềm tự vẽ bằng **Nano Banana** hoặc shader procedural noise + falloff tròn về `0` ở viền) hoặc VDB mỏng vào đúng khe đó.
+- **Bắt buộc:** `obj.visible_shadow = False` trên mọi Fog Card; giữ opacity tinh tế (`0.15–0.45`) để mây lững lờ tự nhiên chứ không thành mảng trắng dán đè.
+
+### 3.2. Cấu trúc Compositor Chuẩn Blender 5.3 (`scene.compositing_node_group`)
+> **Lưu ý API Blender 5.3:** Luôn thao tác trên `scene.compositing_node_group` (không dùng `scene.node_tree` đã bỏ) và nối ra `NodeGroupOutput`.
+
+Chuỗi node khuyến nghị:
+1. `CompositorNodeRLayers` (bật `Combined`, `Mist`, `AO`).
+2. **Nhánh Mist Atmospheric Perspective:**
+   - `Mist` → `ShaderNodeValToRGB` / `CompositorNodeValToRGB` (Color Ramp tinh chỉnh: `0.0–0.15` = đen giữ FG sắc nét; `0.85–1.0` = mức sương mong muốn `0.5–0.75`).
+   - Dùng Mist đã chỉnh làm `Factor`:
+     - Giảm nhẹ Saturation vùng xa (`Hue/Saturation/Value`, `Sat ~0.72–0.85`).
+     - Pha màu khí quyển thật (`Mix` mode `MIX` hoặc `SCREEN` dịu, màu tint theo bầu trời/ánh nắng — ví dụ `#B8D4E6` cho ngày nắng mát, `#E8C9A0` cho golden hour; **cấm dùng `#FFFFFF` bệt**).
+3. **Nhánh AO Subtle Contact Punch (tùy chọn):**
+   - `AO` → `Mix` (`MULTIPLY`, `Fac = 0.08–0.15`) để ghim contact shadow cho đá/bậc thang/tán cây.
+4. **Nhánh Optical Glow & Grading:**
+   - `CompositorNodeGlare` (`inputs["Type"].default_value = 'Fog Glow'`, `Threshold ~1.1`, `Strength ~0.22–0.32`, `Size ~7–8`).
+   - `CompositorNodeColorBalance` (`correction_method = 'LIFT_GAMMA_GAIN'`): bóng râm mát nhẹ, highlight ấm dịu, tuyệt đối không làm bệt đen.
+   - Vignette nhẹ + `CompositorNodeLensdist` (`Dispersion = 0.002–0.004`, tùy chọn).
+5. Nối ra `NodeGroupOutput` → render xuất `04_comp.png`.
+
+---
+
+## Phần 4 — Tự Động Ghép Ảnh Breakdown 2×2 (`00_breakdown_4pass.png`)
+
+Ở **Pha 7 (Final)**, sau khi đã có đủ 4 file cùng kích thước (`2.39:1`, ví dụ `1920×804`):
+- `01_clay.png`
+- `02_mist.png`
+- `03_raw.png`
+- `04_comp.png`
+
+Chạy nhanh Python (`PIL/Pillow` hoặc `matplotlib`) ghép lưới **2×2** (`CLAY` trên-trái | `MIST` trên-phải | `RAW` dưới-trái | `COMP` dưới-phải), chèn nhãn chữ trắng sắc nét có bóng nền nhẹ ở góc dưới-trái mỗi ô (`CLAY`, `MIST`, `RAW`, `COMP`), lưu thành **`00_breakdown_4pass.png`** trong `01_Projects\<tên>\renders\` và mở xem bằng `read_file` để kiểm chứng toàn bộ 4 bước trước khi bàn giao!

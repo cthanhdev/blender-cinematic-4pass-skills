@@ -1,0 +1,163 @@
+# Quy tắc bắt buộc (Memory Rules)
+
+---
+
+## Rule #1 — Quy trình 4 cấp (Tái sử dụng → Tải → Kitbash ghép model → Tự nặn là phương án CUỐI CÙNG) & Cổng duyệt #1
+
+Áp dụng cho **mọi model / asset** cần cho scene tham chiếu từ ảnh — **trọng tâm CAO NHẤT là tìm & tái sử dụng toàn bộ tài nguyên sẵn có, tránh tối đa nhất có thể việc tự nặn**:
+
+### Bước 1 (Ưu tiên #1 — CAO NHẤT): Kiểm tra & tái sử dụng tối đa thư viện `Model\_Asset_Catalog\`
+- **KHÔNG chỉ đọc tên file để đoán model.** Bắt buộc tra cứu trong **`C:\Users\CThanhDev\Documents\03-Creative\Blender\Model\_Asset_Catalog\`** (`catalog.json` + `contact_sheets\` + ảnh trong `previews\` hoặc `index.html`):
+  - Lọc ứng viên theo từ khóa / danh mục / kích thước / poly count trong `catalog.json`.
+  - Dùng `read_file` **mở xem trực tiếp ảnh preview** để so sánh dáng (silhouette), chất lượng bề mặt/PBR, hướng mặt trước/sau và độ phù hợp với **góc máy & ảnh tham chiếu**.
+  - **Tận dụng tối đa tái sử dụng:** Không chỉ dùng nguyên bộ model mà chủ động tách lấy các bộ phận/module chất lượng cao từ các pack `.blend`/`.glb` có sẵn (mái ngói, cột, lan can, đá tảng, thân cây, đèn, đạo cụ) để tái dùng triệt để.
+  - Kiểm tra cờ cảnh báo (`MISSING_TEX`, lỗi tỷ lệ, trùng lặp LOD) trước khi quyết định lấy model.
+- *(Nếu `_Asset_Catalog\` chưa được khởi tạo cho một model cũ/mới, bắt buộc render preview theo **Rule #3** trước khi đưa vào scene.)*
+
+### Bước 2 (Ưu tiên #2): Nếu `Model\` không có → mở Browser tìm & tải model có sẵn, tinh chỉnh đa lớp PBR & render preview
+- Nếu thư viện local không có model phù hợp (hoặc xem ảnh preview thấy dáng lệch so với ảnh gốc), **phải mở browser** tìm model 3D theo đúng **thứ tự ưu tiên 2 tầng** (xem chi tiết ưu điểm & giấy phép tại [reference-models.md](reference-models.md)):
+  - **Tầng 1 — Ưu tiên số 1 (chuẩn PBR cao nhất):**
+    1. **[Fab — Quixel Megascans & Megaplants](https://www.fab.com/)** (photogrammetry tả thực, cây Megaplants, decal/môi trường; giấy phép Fab Standard).
+    2. **[Poly Haven](https://polyhaven.com/)** (CC0 100%, texture đồng đều 4K–8K, topology & UV sạch).
+  - **Tầng 2 — Khi Tầng 1 KHÔNG có model phù hợp (hoặc bị chặn login khi đang chạy tự động):**
+    3. **[Sketchfab](https://sketchfab.com/)** (mạnh về di tích, đồ cổ, đạo cụ Nhật/châu Á, nhân vật cách điệu; xoay soi wireframe & texture trước khi tải; kiểm tra giấy phép CC0/CC-BY/cá nhân).
+    4. **[BlenderKit](https://www.blenderkit.com/)** (tiện kéo-thả qua add-on, ưu tiên asset gói free chất lượng tốt).
+    5. **Nguồn miễn phí/CC0 trực tiếp khác không yêu cầu đăng nhập** (ví dụ `AmbientCG`, `Smithsonian 3D`, `Quaternius`, `Poly Pizza`, `CGTrader Free` không login...) khi các trang trên yêu cầu đăng nhập trong chế độ tự động.
+- **Tiêu chí chọn chất lượng:** **Realistic nhất, high-poly nhất, silhouette & UV sạch**, ưu tiên định dạng `.blend`, `.glb`, `.gltf`, `.fbx` kèm texture PBR (2K–4K+).
+- **Quy tắc tải & dừng an toàn:**
+  - Nếu trang web **tải trực tiếp miễn phí** (không đăng nhập / paywall / CAPTCHA) → tải về, giải nén gọn gàng, **sắp xếp đúng phân mục trong `Model\`** (xem bảng phân loại trong [reference-models.md](reference-models.md)).
+  - Nếu gặp trang web **yêu cầu đăng nhập, trả phí, CAPTCHA hoặc bị chặn** → ở chế độ bình thường **dừng lại báo người dùng**; ở chế độ tự động thì **chuyển sang nguồn miễn phí không yêu cầu login khác**, tuyệt đối không vượt cổng đăng nhập/CAPTCHA.
+- **Bắt buộc nâng cấp Đa Lớp PBR / Texture sau khi tải (tránh nhìn đơn điệu/tù — xem Rule #5 & Rule #7):**
+  - Sau khi tải về, **không gắn thô nguyên bản 1 chất liệu đơn điệu**: phải xem trực quan, **kết hợp nhiều lớp texture PBR** (pha thêm bẩn khe AO, mòn cạnh Pointiness, rêu/ẩm theo chiều cao, biến thiên Roughness/Bump) cho nổi khối và ăn nhập mood dự án.
+  - Nếu cần sinh/nâng cấp map PBR hoặc góc nhìn tham chiếu → dùng `image-generator` (Nano Banana), hoặc **Fallback qua Antigravity Browser → Gemini Web** (theo **Rule #7**, giữ hạn mức ngày > 50%).
+  - Hoàn tất tải & tinh chỉnh PBR → **mặc định render ảnh preview lưu vào `Model\_Asset_Catalog\` + cập nhật `catalog.json` / `index.html`** (xem **Rule #3**).
+
+### Bước 3 (Ưu tiên #3 — BẮT BUỘC THỬ TRƯỚC KHI NGHĨ ĐẾN TỰ NẶN): Kitbashing — Kết hợp nhiều model sẵn có lại với nhau
+- Khi không tìm được một model đơn lẻ khớp 100% ảnh tham chiếu, **KHÔNG nhảy ngay sang tự nặn**: bắt buộc **kết hợp / ghép nối nhiều model sẵn có** (từ `Model\` và/hoặc model vừa tải) để tạo thành vật thể, công trình hoặc bối cảnh mong muốn (ví dụ: ghép thân đá + tượng + cột + mái ngói + rễ cây từ nhiều asset thực tế có độ chi tiết cao).
+- Xử lý đường tiếp giáp bằng **đa lớp texture PBR** + **`COL_VFX_Organic`** (rêu, dây leo, đá vụn, bụi khe AO) để hòa khớp tự nhiên như một thể thống nhất, không lộ vết ghép.
+
+### Bước 4 (Ưu tiên #4 — PHƯƠNG ÁN CUỐI CÙNG, TRÁNH DÙNG TỐI ĐA): Tự nặn / build 3D
+- **Giảm thiểu tối đa, tránh tự nặn nhất có thể.** Chỉ được phép chuyển sang tự nặn (sculpt / box-model / procedural) khi **TẤT CẢ 3 bước trên** (1. Tái sử dụng `Model\` → 2. Tìm & tải nguồn ngoài → 3. Kitbash ghép nhiều model) đều **không thực hiện được nữa**.
+- Khi bất đắc dĩ phải tự nặn, phải đầu tư cực kỹ vào **tạo hình & chi tiết sắc nét** (silhouette chuẩn ảnh gốc, tỷ lệ thật, độ dày/bevel, cấu trúc khối phụ rõ ràng — cấm khối thô sơ) và **bắt buộc gán đa tầng chất liệu/texture PBR (Rule #5)** để không bị nhìn tù/đơn điệu.
+
+### Bước 5: Cổng duyệt #1 bắt buộc (Model Gate) — KHÔNG được chạy liên tục khi chưa duyệt
+- Sau khi:
+  - chọn & tái sử dụng model từ `Model\_Asset_Catalog\`, **hoặc**
+  - tải được model từ browser / ghép kitbash nhiều model thành tổ hợp hoàn chỉnh, **hoặc**
+  - nâng cấp xong đa lớp PBR cho model, **hoặc**
+  - bất đắc dĩ tự nặn xong model mới trong Blender,
+  **BẮT BUỘC DỪNG LẠI**, chụp screenshot / render preview rõ dáng & chất liệu (đối chiếu với ảnh tham chiếu) và **chờ người dùng review & xác nhận OK** *(trừ khi người dùng ủy quyền tự động duyệt rõ ràng trong phiên đó)*.
+- **Chỉ khi người dùng đồng ý ("OK" / "duyệt" / "tiếp tục") mới được làm các bước tiếp theo.**
+
+---
+
+## Rule #2 — Định dạng đầu ra mặc định: Tỉ lệ điện ảnh Cine (`2.39:1`)
+- **Mặc định cho mọi scene & render đầu ra:** Luôn cấu hình khung hình **điện ảnh ngang (CinemaScope / Cine `2.39:1`)**, ví dụ:
+  - Preview / duyệt nhanh: `1434 × 600` (`2.39:1`)
+  - Render chất lượng cao: **`1920 × 804`** (`2.39:1`)
+  - Render 4K xuất bản cuối: **`3840 × 1608`** (`2.39:1`)
+- Dùng `sensor_fit = 'HORIZONTAL'`, `sensor_width = 36.0` (full-frame ngang) để bố cục 3 phần (Trái / Giữa / Phải) rộng thoáng điện ảnh.
+- **Không render khổ dọc** trừ khi người dùng yêu cầu rõ bằng lời trong từng phiên cụ thể.
+
+---
+
+## Rule #3 — Thư viện Preview Thống Nhất (`Model\_Asset_Catalog\`) & Tự Động Cập Nhật
+- **Một nơi tra cứu ảnh duy nhất:** Toàn bộ ảnh nhận diện model, metadata kỹ thuật (`W×D×H`, số poly, material, cảnh báo thiếu texture) và giao diện tra cứu offline được gom tập trung tại **`C:\Users\CThanhDev\Documents\03-Creative\Blender\Model\_Asset_Catalog\`** (`index.html`, `catalog.json`, `previews\`). Không rải rác ảnh preview tự do trong các thư mục con của `Model\`.
+- **Bắt buộc xem ảnh trước khi chọn:** Trước mọi lần chọn asset cho scene hoặc góc máy cụ thể, agent **PHẢI** mở ảnh preview trong `Model\_Asset_Catalog\` bằng `read_file` để kiểm tra hình dáng, chi tiết, mặt trước/sau và chất lượng thực tế — **cấm chọn model chỉ dựa trên tên file**.
+- **Mặc định tự động render khi thêm model mới:** Bất cứ khi nào có model/pack/bộ vật liệu mới được thêm vào `Model\` (tải từ web, do người dùng thả vào, tự nặn, hoặc vừa nâng cấp PBR):
+  1. Render ảnh preview chuẩn (model lẻ: **`1024×512`** 2 góc Trước 3/4 + Sau/Bên hoặc `1536×512` 3 góc; scene: **`1434×600`** `2.39:1`; vật liệu PBR rời: shader ball **`512×512`**; decal/mặt đất phẳng: góc chéo **`65°`**).
+  2. Lưu vào đúng nhóm dưới `Model\_Asset_Catalog\previews\<nhóm>\`.
+  3. Cập nhật `catalog.json` (đường dẫn gốc, kích thước mét, poly count, vật liệu, cờ `MISSING_TEX` nếu có) và tái tạo `index.html`.
+  4. Dùng quy trình chi tiết trong skill `.agents\skills\asset-catalog\SKILL.md` (an toàn VRAM 4 GB / RAM 15,7 GB).
+
+---
+
+## Rule #4 — Không Kết Thúc Chiều Sâu Bằng Tấm Chắn Phẳng (No Dead-End Backdrops)
+- **Cấm tấm chắn cắt cụt chiều sâu:** Khi góc máy có trục nhìn sâu (hành lang, hai góc bên cột/cầu thang, ô cửa sổ, cổng vòm, đường chân trời), **TUYỆT ĐỐI KHÔNG** kết thúc đột ngột bằng một bức tường phẳng hay tấm phát sáng trống cắt ngang khung hình.
+- **Bắt buộc tiếp nối không gian tự nhiên:** Phải tạo chiều sâu bằng một hoặc kết hợp các cách sau:
+  1. **Lặp kiến trúc (Architectural Repetition):** Kéo dài dãy cột, vòm cửa, kệ sách, khung gỗ hoặc lan can sâu vào vùng bóng tối/sương mù.
+  2. **Không gian nối tiếp (Connected Depth):** Dựng phòng/hành lang tầng trên phía sau cửa hoặc đỉnh cầu thang thay vì dán tấm sáng phẳng.
+  3. **Cảnh quan nhiều tầng (Layered Exterior):** Đặt nhiều lớp cây cối, đá, kiến trúc xa và bầu trời có sắc độ dịu phía sau cửa sổ (không để trắng bệt mất chi tiết).
+- **Ánh sáng qua cửa sổ / giếng trời:** Ưu tiên **sương/khói không khí không đồng nhất (procedural noise/mist cục bộ) + hạt bụi + tia nắng xiên chéo xuống nền (god-rays)** thay vì lớp sương dày đồng nhất làm mờ đục và mất tương phản chiều sâu giữa các vật thể.
+
+---
+
+## Rule #5 — Phá Cảm Giác Lắp Ghép & Bắt Buộc Đa Tầng Chất Liệu (Multi-Material / Multi-Texture Layering)
+- **CẤM dùng 1 chất liệu/texture đơn điệu cho vật thể lớn hoặc Hero (Chống nhìn "tù" & giả):**
+  - Mọi vật thể quan trọng, công trình kiến trúc và địa hình **không được chỉ phủ 1 shader/1 loại texture phẳng đều**.
+  - Bắt buộc kết hợp **nhiều material slot** theo đúng cấu tạo thực (đá gốc, gỗ mục, ngói ẩm, rêu, kim loại gỉ, vải sờn...) VÀ **pha trộn tối thiểu 2–4 bộ texture PBR** trên cùng vật liệu bằng các lớp mask vật lý:
+    1. **`Ambient Occlusion` mask:** Đổ bụi bẩn, rêu mốc, muội khói vào khe hở và chân tiếp xúc.
+    2. **`Geometry → Pointiness` mask:** Tạo mài mòn, tróc sơn hoặc ánh kim dịu trên gờ/cạnh sắc nổi khối.
+    3. **Chiều cao `Z` & Hướng mặt `Normal.Z`:** Tạo bùn/ẩm rêu ở chân tường, ẩm bóng trên mặt hướng trời, khô/xước khác biệt ở mặt đứng.
+    4. **Macro Noise + `Object Info → Random`:** Biến thiên sắc độ, độ cũ, mảng vá & vệt loang mưa giữa các vật thể lặp lại để không có 2 khối nào trông giống hệt nhau.
+    5. **Đa tầng Bump/Normal + Roughness biến thiên:** Pha Macro bump (lồi lõm cấu trúc) + Micro normal (thớ gỗ/hạt đá) + tương phản Roughness rõ (vùng ướt bóng ↔ vùng bụi nhám) để bề mặt nổi khối sâu ngay từ bước **RAW**.
+- **Tự nặn lớp hữu cơ kết nối (`COL_VFX_Organic`):** Không dừng lại ở việc ghép khối thẳng và đặt asset sẵn; luôn bổ sung các chi tiết cầu nối hữu cơ (dây leo/rễ cây bám trụ & quấn lan can–bệ cửa, mảnh vỡ/đá vụn biến dạng 3D, vũng nước phản chiếu, đạo cụ kể chuyện) để liên kết tự nhiên các thành phần và xóa cảm giác "lắp ghép".
+- **Chủ động vẽ texture phẳng orthographic (theo Rule #7):** Với bề mặt có họa tiết hoặc đồ họa đặc thù (trang sách mở có chữ & minh họa, biển hiệu, giấy tờ, hoa văn cổ), sinh ảnh **phẳng orthographic đều sáng** (không bóng gắt, không viền nền) rồi map UV phẳng chuẩn kèm bump/roughness thay vì để màu trơn.
+- **Hiệu ứng khí quyển & tia sáng có lớp (`COL_Volumetrics` + Compositor):** Giữ `Volume Scatter` nền toàn phòng cực thấp (có vùng đệm trong suốt 2–3 m sát camera để foreground luôn sắc nét), dựng **khối tia sáng cục bộ (`VOL_*Beam`, `visible_shadow = False`)** với falloff xuyên tâm mượt + noise dải dọc (`Anisotropy ~0.80–0.85`), kết hợp vật bay dọc luồng sáng (bụi nắng, trang giấy, lông chim, cánh hoa) và `Glare (Fog Glow)` dịu trong Compositor.
+
+---
+
+## Rule #6 — Quy Trình 4-Pass Chiều Sâu Tối Đa (`CLAY → MIST → RAW → COMP`) & Cổng Duyệt #2 (`CLAY + MIST Gate`)
+
+Áp dụng cho **mọi scene dựng mới hoặc nâng cấp chiều sâu/bố cục** (xem hướng dẫn kỹ thuật chi tiết tại [reference-4pass.md](reference-4pass.md) và skill `.agents\skills\blender-clay-mist\SKILL.md`):
+
+### 1. Tập trung ở mức CAO NHẤT vào 2 bước CLAY & MIST (Trước khi sang RAW & COMP)
+- **Bước 1 — CLAY (Định hình khối & Mật độ chi tiết):**
+  - Toàn bộ scene phải đọc thuyết phục **100% ở trạng thái trắng xám không màu/texture**: đủ 3 tầng chi tiết **Macro (địa hình/khối lớn) → Meso (công trình/bậc thang/thân cây) → Micro & Scale Cues (bụi cây, đá vụn, thuyền, chim bay, bậc thang, đèn lồng)**, tiếp đất `0.0mm`, dẫn mắt rõ tới Hero.
+  - Render `01_clay.png` bằng shader trung tính kèm **Ambient Occlusion (AO)** nổi khe khối, **bắt buộc bảo toàn Alpha lá cây/cỏ/chim và đọc rõ mặt nước/kính** (cấm dùng `Material Override` thô biến tán cây thành khối hộp vuông).
+- **Bước 2 — MIST (Kiến trúc Chiều sâu & Thang Độ Sâu 4–5 Bậc):**
+  - Bật `Mist Pass` (`use_pass_mist = True`, `camera.show_mist = True`, khóa `clip_start/clip_end` gọn sát scene, Cycles `transparent_max_bounces >= 16` để giữ sắc nét tán lá & chim bay).
+  - Ảnh `02_mist.png` bắt buộc phân tách rõ **tối thiểu 4–5 bậc xám** (`FG 0.00–0.15` đen tuyền → `Near-MG 0.18–0.35` → `Hero-MG 0.35–0.55` tách nền sau ít nhất `+0.15` bậc → `Far-MG/BG 0.58–0.80` chồng lớp sole trái–phải → `Far-BG 0.82–1.00` trắng sáng).
+  - Nếu ảnh MIST bị bệt chỉ còn 2–3 sắc độ → **phải sửa hình học 3D thực tế** (kéo giãn khoảng cách lớp, bổ sung tầng đệm, bố trí chồng lấn) chứ không chỉ kéo Color Ramp chữa cháy.
+- **CỔNG DUYỆT #2 (`CLAY + MIST Gate` — BẮT BUỘC DỪNG):**
+  - Sau khi tự kiểm định đạt chuẩn cả CLAY lẫn MIST, **bắt buộc dừng lại**, gửi song song **`01_clay.png` và `02_mist.png`** cho người dùng review hình khối, chi tiết và độ sâu từng lớp.
+  - **Chỉ khi người dùng xác nhận OK** mới được chuyển sang bước **RAW** (vật liệu PBR + ánh sáng) và **COMP** (hậu kỳ).
+
+### 2. Bước 3 (RAW) & Bước 4 (COMP — 100% Blender 3D + Compositor Phi Phá Hủy)
+- **Bước 3 — RAW (`03_raw.png`):** Khôi phục toàn bộ PBR đã duyệt + dựng ánh sáng chuẩn **Max Hay Playbook** (`reference-lighting.md`), tự đứng vững 85–90% ngay từ render thô. Bật đủ Render Passes (`Combined`, `Mist`, `AO`, `Emit`) và tránh `Volume Scatter` toàn cảnh quá dày gây nặng RTX 3050 4 GB (chỉ giữ volumetric cục bộ cho god-rays thật).
+- **Bước 4 — COMP (`04_comp.png` — 100% Blender 3D + Compositor):**
+  - Đặt **Fog Cards / VDB cloud wisps** (`visible_shadow = False`, có thể vẽ texture mây/sương alpha bằng Nano Banana) vào đúng các khe tách tầng thấy trên ảnh MIST (đặc biệt sau lưng Hero và trên mặt nước/thung lũng).
+  - Dùng **Blender 5.3 Compositor (`scene.compositing_node_group`)** lấy `Mist` pass điều khiển màu sương khí quyển (tuyệt đối không dùng màu trắng bệt `#FFFFFF`) + giảm nhẹ bão hòa vật xa + `AO` subtle multiply (`8–15%`) + `Glare (Fog Glow)` + `Color Balance` + vignette/dispersion nhẹ. Giữ nguyên **100% khả năng quay video 3D**.
+
+### 3. Đầu ra bắt buộc cuối mỗi dự án (4 Pass + Breakdown 2×2)
+- Khi chốt bản Final, bắt buộc lưu đủ **5 file** vào `01_Projects\<tên_dự_án>\renders\`:
+  1. `01_clay.png`
+  2. `02_mist.png`
+  3. `03_raw.png`
+  4. `04_comp.png` *(bản Final chính thức)*
+  5. `00_breakdown_4pass.png` *(ảnh ghép lưới 2×2 gắn nhãn `CLAY | MIST | RAW | COMP`)*
+
+---
+
+## Rule #7 — Chiến Lược Tạo Ảnh Tham Chiếu & Texture PBR Fallback Qua Antigravity Browser → Gemini Web (Giới Hạn Quota Ngày ≤ 50%)
+
+Áp dụng mỗi khi cần sinh ảnh tham chiếu góc nhìn bổ sung, texture PBR phẳng orthographic, decal, cờ phướn hoặc Fog Card alpha:
+
+1. **Thử `image-generator` (Nano Banana) trước** nếu server khả dụng.
+2. **Fallback bắt buộc khi `image-generator` quá tải (`HTTP 503` / `UNAVAILABLE` / lỗi capacity):**
+   - Mở **Antigravity Browser** (delegate cho subagent `browser`) → truy cập **Gemini Web** (`https://gemini.google.com`).
+   - Chọn chế độ **tạo ảnh ở chất lượng ổn / cao nhất** để sinh đúng texture phẳng orthographic hoặc ảnh tham chiếu góc độ cần thiết, sau đó tải về lưu vào `textures\` của dự án hoặc `Model\`.
+   - *(Nếu Gemini Web yêu cầu đăng nhập hoặc gặp CAPTCHA thì dừng báo người dùng thao tác trực tiếp.)*
+3. **Giới hạn an toàn hạn mức trong ngày (Daily Quota Guardrail — Bảo toàn ≥ 50% cho người dùng):**
+   - Phải ước lượng / theo dõi số lượt tạo ảnh trong ngày trên Gemini Web.
+   - **TUYỆT ĐỐI DỪNG tạo thêm ảnh ngay khi hạn mức tạo ảnh trong ngày chỉ còn ≤ 50% (một nửa)** (ví dụ đã dùng hết khoảng một nửa hạn mức ngày hoặc giao diện báo gần chạm giới hạn) để dành tối thiểu 50% hạn mức còn lại cho người dùng sử dụng trực tiếp.
+   - Khi đã chạm ngưỡng 50%, chuyển sang ưu tiên **kết hợp đa tầng texture PBR thực sẵn có trong `Model\` (`Poly Haven` / `Materials_Textures`)** để hoàn thiện chất liệu.
+
+---
+
+## Rule #8 — Đồng Bộ & Đóng Gói Skill Lên GitHub (`cthanhdev/blender-cinematic-4pass-skills`)
+
+Mọi thay đổi liên quan đến **`Memory/`**, **`.agents/skills/`** hoặc **`AGENTS.md`** tại workspace này phải được đồng bộ lên repo GitHub công khai **`https://github.com/cthanhdev/blender-cinematic-4pass-skills`** (checkout tách riêng tại `C:\Users\CThanhDev\Documents\03-Creative\blender-cinematic-4pass-skills`):
+
+1. **Tạo nhánh feature rõ nghĩa** cho mỗi đợt thay đổi (vd: `docs/update-rule-6`, `feat/clay-mist-skill`, `chore/lighting-lessons`).
+2. **Đồng bộ file thay đổi** từ `03-Creative\Blender\` sang repo `blender-cinematic-4pass-skills\`, **KHÔNG** đưa dữ liệu nặng (`01_Projects/`, `Model/`, `_Preserved_Media/`, `02_Workflows_AI/`).
+3. **Cập nhật bắt buộc tài liệu thay đổi:** Luôn ghi rõ vào **`CHANGELOG.md`** (và `README.md` nếu đổi cấu trúc/rule chính) những gì đã thêm/sửa/xóa và lý do.
+4. **Commit theo Conventional Commits** (`feat:`, `docs:`, `fix:`, `chore:`) với mô tả súc tích, rõ ràng.
+5. **Tạo Pull Request (PR)** theo mẫu `.github/pull_request_template.md`, nêu đầy đủ **Tóm tắt thay đổi**, **Danh sách file ảnh hưởng** (`Memory` / `Skill` / `Rule`) và **Tác động / Lý do**, để người dùng xem lại lịch sử PR biết chính xác đã merge những gì.
+6. **Merge PR bằng `Squash & merge`** (`gh pr merge <số> --squash --delete-branch`) và gửi lại link PR cho người dùng.
+
+---
+
+## Nguyên tắc chung bổ sung
+- Luôn **lập plan ngắn gọn trước khi dựng scene** từ ảnh tham chiếu.
+- Khi scene cần chỉnh sửa lớn hoặc xuất ảnh final, luôn **render/chụp màn hình kiểm tra trực quan** trước khi kết luận hoàn thành.

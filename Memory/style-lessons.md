@@ -1,0 +1,85 @@
+# Nhật ký Style & Bài học tốt nhất (Style Lessons)
+
+Ghi ngắn gọn những điểm người dùng thích nhất, những lỗi từng gặp và cách xử lý chuẩn để các scene sau càng sát gu & sát ảnh tham chiếu hơn.
+
+---
+
+## Tổng kết từ Scene `10_Hill_Chair_01` (2026-12-24)
+
+### Điểm làm tốt cần giữ
+- Lên kế hoạch chi tiết trước khi dựng, ưu tiên asset có sẵn trong `Model\`.
+- Render kiểm tra từng bước: **bố cục thô → cây cỏ + mây → polish ánh sáng & màu**; luôn nhìn ảnh render thật bằng `read_file` trước khi báo xong.
+- Giữ **khoảng trời xanh sạch ngay sau lưng Hero** để silhouette nổi bật rõ.
+- Ghép **mây 3D volumetric** có biên bông cải thật thay vì chỉ dựa vào HDRI tĩnh (quay được chuyển động camera cho video).
+- Đổi tông màu hoa bằng mask shader không phá hỏng texture gốc trên đĩa.
+
+### Lỗi đã gặp & cách tránh lần sau
+- **Không giả định node shader luôn có `BSDF_PRINCIPLED` ở cấp ngoài cùng:** Luôn kiểm tra cấu trúc node của asset Poly Haven (thường nằm trong Node Group) trước khi chỉnh màu.
+- **Mây volumetric không được để emission quá cao:** Làm phẳng mất bóng xanh-xám dưới bụng mây; đồng thời dùng world-space noise để chi tiết biên mây đồng đều giữa các khối.
+- **Không đặt mô tiền cảnh quá cao ở bước layout:** Mô tiền cảnh phải thấp đúng tỷ lệ góc ảnh tham chiếu, chỉ giữ chỗ cho hoa bokeh ở mép dưới.
+- **Lưu ý quy trình mới từ người dùng (Rule #1):** Từ giờ trở đi, nếu `Model\` thiếu asset → **tìm & tải trên browser trước**; nếu không có mới tự nặn → và **luôn dừng lại gửi preview cho người dùng duyệt OK rồi mới chạy tiếp**.
+- **Lưu ý render trên Blender 5.3 / RTX 3050:** `render_viewport_to_path` lưu ảnh vào thư mục temp của MCP — sau khi render final xong nhớ copy sang `01_Projects\<tên>\renders\`. Giữ `volume_bounces <= 2`, `volume_step_rate >= 2.0`, `volume_max_steps <= 64` để render ổn định dưới 3 phút.
+
+---
+
+## Tổng kết từ Scene `08_PJ_08_` — Con đường Trường học Hoa Anh Đào Nhật Bản (2026-12-24)
+
+### Điểm làm tốt cần giữ
+- **Bảo mật tuyệt đối khi dùng Nano Banana:** Chỉ tạo ảnh tham chiếu bối cảnh trống 100%, không đưa ảnh hay thông tin nhân vật vào tool tạo ảnh.
+- **Áp dụng chuẩn Rule #1 & Gate 2:** Tải 6 model Nhật realistic high-poly (`2K–4K GLB`) từ Sketchfab sau khi người dùng đăng nhập, sắp xếp đúng phân mục `Model\`, phát hiện `japanese_high_school.glb` có `0` texture và nâng cấp ngay bộ PBR tường bê tông kem Nhật + kính phản chiếu bằng **Nano Banana**, gửi ảnh duyệt Gate 2 trước khi lắp scene.
+- **Tích hợp nhân vật 2.5D PBR (6 maps) siêu sạch:** Quét kênh Alpha bằng `numpy` để xác định chính xác đáy đế giày (`0.0mm` bay chân), nối đủ Base Color + AO + Roughness + Metallic + Normal Map + micro-Displacement, và dùng **`Mix Shader(Transparent BSDF, Principled BSDF)`** để triệt tiêu 100% bóng hình chữ nhật mờ dưới chân.
+- **Màu sắc trong trẻo chuẩn Max Hay Playbook:** Clamp đỉnh nắng cháy trong HDRI để HDRI đóng vai trò **sky fill xanh lam mát**, để `SUN` góc trên-trái kiểm soát hoàn toàn bóng nắng sạch và bóng tán hoa anh đào loang trên mặt nhựa đường.
+
+### Lỗi kỹ thuật đã gặp & cách tránh lần sau
+- **Ẩn bộ sưu tập nguồn (`Assets_Source`) phải đệ quy (`hide_render` + `hide_viewport` trên mọi subcollection & object):** Ẩn mỗi collection cha có thể để lọt mesh con vào Cycles (ví dụ `Src_Mountain` hay mảnh `geo.001..005` rơi lại).
+- **Khi render bị tối bất thường, dùng ngay `scene.ray_cast` bắn tia về phía đèn `SUN`:** Phát hiện tức thì vật cản trên cao (ví dụ mesh copy chưa reset `matrix_parent_inverse` hoặc núi nền đặt quá cao chắn nắng).
+- **Model tòa nhà tải về thường dính tường rào / sân rộng sẵn:** Luôn kiểm tra và ẩn các mảnh rào/sân thừa để không cắt ngang lòng đường scene chính.
+
+---
+
+## Tổng kết kỹ thuật từ `11_Traffic_Light_Test` & `12_Jiufen_Stairway` (2026-12-24)
+
+- **Blender 5.3 Compositor API mới:** Dùng `scene.compositing_node_group` (không phải `scene.node_tree`); node `CompositorNodeGlare` chỉnh qua socket (`inputs["Type"].default_value = 'Fog Glow' / 'Streaks'`, `Threshold`, `Strength`, `Size`, `Streaks`) và nối ra `NodeGroupOutput`.
+- **Tránh đặt hướng đèn `SUN` sai bằng Euler đoán tay:** Dùng vector chuẩn pointing **từ chủ thể về phía mặt trời** rồi gọi `sun.rotation_euler = sun_dir.to_track_quat('Z', 'Y').to_euler()`, kiểm chứng ngay bằng `scene.ray_cast`.
+- **Chống tràn RAM/VRAM RTX 3050 4 GB khi import asset ngoài:**
+  - Luôn kiểm tra modifier ẩn nặng trên asset import (ví dụ `pink_lilies_and_roses_bouquet.blend` gắn sẵn `SUBSURF + SOLIDIFY` lên mesh 33K poly → nhân 9 bản tốn **3,15 GB RAM** và crash; gỡ modifier thừa giảm ngay file từ `206 MB → 8,25 MB` và render `1920×804` 112 spp chỉ mất **51,9 giây**).
+  - Kiểm tra ảnh `4096×4096` nhúng trong `.glb` (ví dụ `a20_city_bicycle_4k.glb` mang 10 ảnh 4K = `640 MB RGBA`); vật thể ở xa/góc tối có thể thay bằng shader PBR gọn + chạy headless CLI `blender.exe --background` để tránh tốn ~1,5 GB VRAM từ viewport UI.
+- **Tối ưu texture đồ họa (biển hiệu/đèn lồng/cờ vải) bằng Nano Banana:** Sinh ảnh phẳng orthographic (`sRGB`), tạo UV phẳng chuẩn, giảm `Emission Strength` vừa phải (`0.85–1.05`) để giữ sắc nét thư pháp dưới `AgX`.
+
+---
+
+## Tổng kết từ Scene `14_Overgrown_Library_Sanctuary` (2026-12-25)
+
+### Điểm làm tốt cần giữ
+- **Hợp nhất 2 ảnh tham chiếu dọc thành khung ngang Cine `2.39:1`** (cửa sổ vòm + quạ trái, cầu thang + Hero Mèo + màn dây leo giữa, kệ sách 2 tầng + gác lửng phải) và qua đủ Cổng duyệt #1 trước khi dựng.
+- **Triển khai chuẩn Rule #4 (No Dead-End Backdrops):** Xóa sạch tường cụt/tấm sáng phẳng sau đỉnh cầu thang & hai góc bên; kéo dài hành lang cột vòm trái, kệ sách + thang gỗ phải và hành lang tầng trên sâu về phía sau.
+- **Triển khai chuẩn Rule #5 (Anti-Kitbash Craftsmanship):** Gom các chi tiết tự nặn vào `COL_VFX_Organic` (dây leo quấn lan can + 84 lá, rễ cây bám trụ, 28 mảnh đá vụn, vũng nước phản chiếu, đèn lồng sắt lục giác, 14 trang sách & 18 lông quạ bay) và dùng **Nano Banana** tự vẽ texture trang sách cổ (`antique_book_pages.jpg`) map UV phẳng chuẩn.
+- **2-Layer Volumetrics + Blender 5.3 Compositor `Fog Glow`:** `VOL_ScatterBox` giữ cực thấp và trong suốt sát camera 3 m để ảnh nét sâu, còn 4 khối `VOL_*Beam` có falloff xuyên tâm `Generated` mượt + noise dải dọc (`Anisotropy = 0.85`) tạo tia nắng cửa sổ & giếng trời nổi rõ. Render final `1920×804` 128 spp chỉ mất **1m42s** trên RTX 3050 4 GB.
+
+### Lỗi kỹ thuật đã gặp & cách tránh lần sau
+- **Pack nhiều object Poly Haven (như `decorative_book_set_01`) có thể lẫn đĩa nền studio trắng:** Luôn lọc mesh theo kích thước thực tế (ví dụ `max(dim) < 0.8m`) trước khi join/instance, tránh kéo giãn đĩa nền thành vật lạ trên kệ.
+- **Import `.glb` nhiều mesh (như `crow_ascend.glb`) có thể tách riêng mesh mắt nhỏ:** Chọn mesh chính theo số vertices lớn nhất (`max(meshes, key=lambda o: len(o.data.vertices))`) và nhớ **unparent + bake `matrix_world`** trước khi chuẩn hóa kích thước & grounding `0.0mm`.
+- **Đèn `AREA` đặt gần cửa sổ chắn tầm nhìn camera:** Bắt buộc đặt **`visible_camera = False`** để không hiện mảng xám phẳng lấp ô cửa. `AreaLight` trong Blender 5.3 không còn `use_multiple_importance_sampling` trực tiếp trên data — luôn bọc bằng `hasattr`.
+- **Cây ngoại cảnh đặt quá sát cửa sổ (`X = -5.5m`):** Thân cây sẽ chắn kín cửa & chặn luồng tia nắng `SPOT` / `SUN`. Luôn đẩy cây nhiều lớp lùi xa ngoài cửa (`> 6m`) để tán lá thoáng đẹp và tia nắng xiên sạch xuống nền.
+
+---
+
+## Nâng cấp Chuẩn Quy Trình 4-Pass: `CLAY → MIST → RAW → COMP` (2026-12-25)
+
+- **Triết lý mới được người dùng chuẩn hóa (Rule #6 & `reference-4pass.md`):** Mọi scene từ nay đi qua 4 bước bắt buộc **CLAY → MIST → RAW → COMP**, trong đó **tập trung ở mức CAO NHẤT vào 2 bước CLAY và MIST** để tối đa hóa hình khối, mật độ chi tiết (Macro/Meso/Micro + Scale Cues) và chiều sâu không gian (`≥4–5` bậc xám rõ rệt).
+- **Cổng duyệt #2 (`CLAY + MIST Gate`):** Bắt buộc gửi song song `01_clay.png` (AO, bảo toàn Alpha lá cây/nước) và `02_mist.png` (`Transparent Bounces ≥16`, tách nền sau Hero tối thiểu `+0.15` bậc) chờ người dùng xác nhận OK trước khi sang **RAW** và **COMP**.
+- **COMP 100% Blender 3D + Compositor phi phá hủy:** Kết hợp `Mist Pass` (haze có màu khí quyển + giảm bão hòa xa) + **Fog Cards / VDB cloud wisps** (`visible_shadow = False`) + `AO` subtle punch + `Glare (Fog Glow)` + `Color Balance`, giữ trọn khả năng quay video 3D.
+- **Đầu ra Final chuẩn hóa:** Xuất đủ 4 pass riêng (`01_clay.png`, `02_mist.png`, `03_raw.png`, `04_comp.png`) + tự động ghép ảnh Breakdown 2×2 **`00_breakdown_4pass.png`** vào `01_Projects\<tên>\renders\`.
+
+---
+
+## Bài học quan trọng từ Scene `15_Shituocheng_Ancient_City` (2026-12-25)
+
+### Điểm làm tốt cần giữ
+- **Chạy trọn vẹn quy trình 4-Pass (`CLAY → MIST → RAW → COMP`):** Thang chiều sâu MIST tách sạch 5–6 bậc xám (`Start = 3.2m`, `Depth = 235m`, `QUADRATIC`, `Transparent Bounces = 24`), sống mái cong ôm sát, Alpha rách mép cờ phướn bảo toàn trên cả CLAY & MIST, 7 Fog Cards (`visible_shadow = False`) + Blender 5.3 Compositor phi phá hủy + tự động xuất `00_breakdown_4pass.png` 2×2.
+
+### Phản hồi trực tiếp từ người dùng & Quy tắc mới bắt buộc rút ra
+1. **Tối thiểu hóa tuyệt đối việc tự nặn — ưu tiên 4 cấp (Rule #1):** Tự nặn bằng code/sculpt tốn công mà dễ thua độ sắc nét của model scan/artist thật. Từ nay **ưu tiên số 1 là tìm & tái sử dụng tối đa `Model\` → (2) tải model ngoài → (3) Kitbash ghép nhiều model sẵn có lại với nhau** để tạo ra vật thể/bối cảnh; **tự nặn chỉ là phương án cuối cùng** khi mọi cách trên đều không làm được nữa (và nếu buộc phải nặn phải đầu tư rất kỹ vào tạo hình).
+2. **Cấm gán duy nhất 1 chất liệu/texture đơn điệu lên vật thể (Rule #5):** Khi một tượng, mái nhà hay tường chỉ phủ 1 loại chất liệu đồng nhất, nhìn RAW sẽ bị "tù" và thiếu chân thật. Bắt buộc tách **nhiều material slot** và **kết hợp 2–4 lớp texture PBR** qua `AO`, `Pointiness`, chiều cao `Z`/`Normal.Z`, `Object Info → Random`, đa tầng Bump & Roughness để làm nổi khối mạnh ngay từ RAW.
+3. **Fallback tạo ảnh khi Nano Banana quá tải 503 (Rule #7):** Khi `image-generator` báo lỗi quá tải (`503 UNAVAILABLE`), chuyển sang mở **Antigravity Browser → Gemini Web** (`https://gemini.google.com`) dùng chế độ tạo ảnh chất lượng ổn nhất — **nhưng PHẢI dừng ngay nếu hạn mức tạo ảnh trong ngày chỉ còn ≤ 50% (một nửa)** để bảo toàn hạn mức cho người dùng.
+

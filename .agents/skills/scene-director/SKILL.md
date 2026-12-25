@@ -1,0 +1,108 @@
+---
+name: scene-director
+description: >-
+  Điều phối quy trình dựng và nâng cấp scene 3D Blender từ ảnh tham chiếu (photo,
+  concept art, render mẫu) qua official Blender Lab MCP (`blender_blender`). Tự động
+  kích hoạt khi người dùng gửi ảnh tham chiếu hoặc yêu cầu dựng/chỉnh bố cục, ánh sáng,
+  chiều sâu scene 3D để phối hợp các skill `asset-catalog`, `blender-cinematography`,
+  `blender-clay-mist`, `blender-lookdev` theo đúng thứ tự 7 pha tích hợp 4-Pass
+  (`CLAY → MIST → RAW → COMP`), ưu tiên mức CAO NHẤT vào CLAY & MIST, có Compare Loop
+  tối đa 2×3 vòng và tuân thủ tuyệt đối Cổng duyệt #1 (Model) & Cổng duyệt #2 (CLAY + MIST).
+---
+
+# Scene Director — Điều Phối Dựng Scene Từ Ảnh Tham Chiếu
+
+> **Thứ tự ưu tiên bất biến:** `Memory/rules.md` (Rule #1–#7) > `Memory/reference-4pass.md`, `Memory/reference-lighting.md` (Max Hay), `Memory/reference-structure.md` & `Memory/reference-models.md` > Skill này.
+> *Không bao giờ đè lên cơ chế lập kế hoạch (`update_steps`) của Antigravity — skill này cung cấp quy trình chuyên môn 3D nằm bên trong kế hoạch đó.*
+
+## Quy ước MCP bắt buộc (`blender_blender`)
+
+Luôn dùng đúng tool của **Blender Lab MCP chính chủ** (tuyệt đối không gọi tool của repo ngoài như `get_viewport_screenshot` hay `get_scene_info`, và **KHÔNG gọi `read_factory_settings()`**):
+- Khảo sát scene: `get_objects_summary`, `get_object_detail_summary`, `get_blendfile_summary_datablocks`
+- Chụp đối chiếu nhanh / render test: `get_screenshot_of_area_as_image`, `render_viewport_to_path` → mở xem bằng `read_file`
+- Thực thi lệnh Blender: `execute_blender_code` (chỉ khi không có tool chuyên biệt)
+- Lưu ảnh final: sau khi render qua MCP, copy ảnh từ thư mục temp sang `01_Projects\<tên_dự_án>\renders\`
+
+## Quy ước tổ chức Scene & đặt tên
+
+- `COL_Cameras`: `CAM_[Shot]_[Angle]`, `EMPTY_CamTarget_[Shot]`
+- `COL_Lights`: `LGT_Key_*`, `LGT_Rim_*`, `LGT_Bounce_*`, `LGT_Blocker_*` (chia sub-collection theo mood nếu cần)
+- `COL_Hero`, `COL_FG`, `COL_MG`, `COL_BG`, `COL_VFX_Organic`, `COL_Volumetrics`, `COL_FogCards`
+- `Assets_Source`: collection chứa asset nguồn — **bắt buộc ẩn đệ quy cả `hide_viewport` và `hide_render` trên mọi sub-collection & object con**
+
+---
+
+## Pipeline 7 Pha Tích Hợp 4-Pass (`CLAY → MIST → RAW → COMP`)
+
+### Pha 1 — Reference Analysis (TRƯỚC khi đụng vào Blender)
+- Đọc và điền ngắn gọn mẫu [reference-analysis-template.md](./references/reference-analysis-template.md): tỷ lệ khung hình (mặc định Cine `2.39:1` theo Rule #2), tiêu cự ước lượng, **Thang chiều sâu 4–5 bậc (Depth Ladder cho MIST)**, vị trí & khoảng thở silhouette Hero, kế hoạch **3 tầng chi tiết CLAY (Macro/Meso/Micro + Scale Cues)**, hướng sáng chính/phụ, bảng màu hex (tỷ lệ vàng `70–80% : ≤25%`), và danh sách asset cần có.
+- Nếu chỉnh sửa `.blend` có sẵn: chạy `get_objects_summary` + `get_screenshot_of_area_as_image` làm baseline trước khi sửa; ưu tiên nâng cấp tại chỗ thay vì đập đi làm lại trừ khi được yêu cầu.
+
+### Pha 2 — Asset Selection, Kitbashing & Multi-Texture PBR Prep (kích hoạt `asset-catalog`)
+- Thực hiện đúng **Rule #1 (4 cấp độ — tối thiểu hóa tối đa tự nặn), Rule #3, Rule #5 & Rule #7**:
+  1. **Cấp 1 (Ưu tiên cao nhất):** Tra ảnh trong `Model\_Asset_Catalog\` (`contact_sheets\` + `catalog.json` + `read_file` mở ảnh preview) và **tái sử dụng tối đa** (kể cả tách module từ pack có sẵn) — **cấm đoán qua tên file**.
+  2. **Cấp 2:** Thiếu model → tìm tải theo thứ tự **Tầng 1: `Fab` & `Poly Haven`** → **Tầng 2: `Sketchfab`, `BlenderKit` & nguồn miễn phí không login** (gặp login/paywall/CAPTCHA thì báo người dùng hoặc đổi nguồn miễn phí ở chế độ tự động).
+  3. **Cấp 3 (Bắt buộc trước khi nghĩ đến tự nặn):** **Kitbashing — kết hợp / ghép nhiều model sẵn có lại với nhau** để tạo ra vật thể hoặc bối cảnh mong muốn.
+  4. **Cấp 4 (Phương án CUỐI CÙNG — tránh tối đa nhất có thể):** Chỉ tự nặn khi cả 3 bước trên hoàn toàn không khả thi, và phải đầu tư sắc nét vào tạo hình.
+  5. Nâng cấp **Đa Lớp Chất Liệu / Multi-Texture PBR** (cấm 1 chất liệu đơn điệu). Nếu cần tạo ảnh/texture mà `image-generator` quá tải (`503`) → **Fallback qua Antigravity Browser → Gemini Web** (chất lượng ổn nhất, **dừng ngay nếu hạn mức ngày còn ≤ 50%**).
+  6. Render preview cập nhật vào `Model\_Asset_Catalog\`.
+- **CỔNG DUYỆT #1 (Model Gate — Rule #1 — BẮT BUỘC DỪNG):** Gửi ảnh preview các model đã chọn/tải/ghép kitbash/nâng cấp PBR và **chờ người dùng xác nhận OK** trước khi sang Pha 3–7 *(trừ khi được ủy quyền tự động duyệt)*.
+
+### Pha 3 — Camera Match & CLAY Blockout (kích hoạt `blender-cinematography` + `blender-clay-mist`)
+- Khóa camera `CAM_*` + `EMPTY_CamTarget_*` ở tỉ lệ mặc định **Cine `2.39:1`** (`1434×600` preview / `1920×804` final, `sensor_fit = 'HORIZONTAL'`, `sensor_width = 36.0`) khớp góc máy, tiêu cự và chân trời ảnh mẫu **trước khi rải chi tiết**; khóa `clip_start / clip_end` gọn sát phạm vi cảnh.
+- Dựng địa hình + khối chính (Tier 1 Macro silhouette) theo **Depth Ladder 4–5 bậc** (chồng lấn so le trái–phải, không tường cụt Rule #4) + kiểm tra **grounding** (`0.0mm`) và **khoảng thở silhouette sau lưng Hero**.
+- Render `preview_01_layout.png` bằng `render_viewport_to_path` → `read_file` đối chiếu ảnh gốc.
+
+### Pha 4 — CLAY & MIST Mastery — TRỌNG TÂM TỐI ĐA #1 & #2 (kích hoạt `blender-clay-mist`)
+- Lắp các model đã duyệt đủ **4 tầng chi tiết**: **Macro (địa hình/khối lớn) → Meso (công trình, bậc thang, đường cắt, bevel) → Micro & Scale Cues (bụi cây, thuyền, chim bay, cửa sổ, lan can, scatter bảo vệ silhouette Hero) → Organic Breakup (`COL_VFX_Organic` — Rule #5):** rễ/dây leo ôm sát lan can–trụ, đá vụn 3D, vũng nước phản chiếu, đạo cụ kể chuyện, vật bay dọc luồng sáng và texture đồ họa tự vẽ bằng `image-generator` (Nano Banana).
+- Ẩn đệ quy `Assets_Source` và ẩn mảnh tường/rào/sân thừa đi kèm model tải về.
+- **Xuất & tự kiểm định Bước 1 — CLAY (`01_clay.png`):** Shader trung tính kèm AO nổi khe khối, **bảo toàn Alpha lá cây/cỏ/chim và đọc rõ mặt nước/kính** (cấm `material_override` thô làm tán cây thành hộp vuông), đánh sáng 1 Key Light chéo kiểm tra Value Structure.
+- **Xuất & tự kiểm định Bước 2 — MIST (`02_mist.png`):** Bật `use_pass_mist = True`, `camera.show_mist = True`, Cycles `transparent_max_bounces >= 16`, chỉnh `Start / Depth / Falloff` (`QUADRATIC` ngoại cảnh sâu / `LINEAR` nội thất hẹp). Đảm bảo **`≥ 4–5` bậc xám tách bạch** và silhouette Hero tách nền sau tối thiểu **`+0.15` bậc** (nếu dính lớp → **sửa khoảng cách/hình học 3D thực sự**, lặp tối đa 2–3 vòng nhỏ tới khi hoàn hảo).
+- **CỔNG DUYỆT #2 (`CLAY + MIST Gate` — Rule #6 — BẮT BUỘC DỪNG):** Gửi song song **`01_clay.png` và `02_mist.png`** cho người dùng review hình khối, mật độ chi tiết và chiều sâu từng tầng. **Chỉ khi người dùng xác nhận OK** mới được chuyển sang Pha 5 (**RAW** & **COMP**).
+
+### Pha 5 — Bước 3: RAW & Bước 4: COMP Phi Phá Hủy (kích hoạt `blender-lookdev` + `blender-clay-mist`)
+- **Bước 3 — RAW (`03_raw.png`):**
+  - Khôi phục 100% **Multi-Material / Multi-Texture PBR** đã duyệt (**cấm phủ duy nhất 1 chất liệu đơn điệu cho vật thể lớn hoặc Hero** — bắt buộc pha trộn 2–4 bộ texture PBR qua `AO`, `Pointiness`, chiều cao `Z`/`Normal.Z`, `Object Info → Random` và đa tầng Bump/Roughness theo Rule #5).
+  - Áp dụng **Max Hay Playbook** (`Memory/reference-lighting.md`): Pitch-black reset → 1 Key Light (`80–99%`, cấm sau lưng camera) → Shadow Blockers / 3D Vignette → Fake Bounce (tắt `MI`, `Volume`, `Glossy`) → Image-Plane Sky/HDRI khớp 100% hướng nắng. Kiểm tra bằng `scene.ray_cast` nếu tối bất thường.
+  - Giữ `AgX - Base Contrast` / `Medium High Contrast`. Không dùng `Volume Scatter` toàn cảnh dày đặc gây nặng RTX 3050 4 GB (chỉ dùng 3D Volumetric cục bộ cho god-rays thật `VOL_*Beam`).
+  - Bật đủ Render Passes (`Combined`, `Mist`, `AO`, `Emit`) → xuất **`03_raw.png`** sạch.
+- **Bước 4 — COMP (`04_comp.png` — 100% Blender 3D + Compositor phi phá hủy):**
+  - Bố trí **Fog Cards / VDB cloud wisps** (`COL_FogCards`, **`visible_shadow = False`**, texture mây/sương alpha có thể sinh bằng Nano Banana hoặc procedural) vào đúng khe tách tầng theo bản đồ MIST (đặc biệt sau lưng Hero và trên mặt nước/thung lũng).
+  - Xây dựng **Blender 5.3 Compositor (`scene.compositing_node_group`)**: `Mist` → `Color Ramp` điều khiển màu sương khí quyển (tuyệt đối không trắng bệt `#FFFFFF`) + giảm nhẹ bão hòa vật xa + `AO` subtle multiply (`8–15%`) + `Glare (Fog Glow)` + `Color Balance` + vignette/dispersion nhẹ → xuất **`04_comp.png`**.
+
+### Pha 6 — VLM Compare Loop (Tối đa 2 chu kỳ × 3 vòng = 6 vòng, Có Reset Sạch Tránh Nhớ Lỗi)
+
+1. **Chu kỳ 1 (3 vòng đầu — bắt buộc đặt cạnh `ẢNH GỐC`):**
+   - Chụp qua `CAM_*` bằng `render_viewport_to_path` (EEVEE nhanh hoặc Cycles sample thấp).
+   - Dùng `read_file` **mở đồng thời CẢ `ảnh gốc ban đầu` của người dùng** (cộng thêm ảnh concept mở rộng nếu có) **VÀ ảnh render mới nhất** — cấm chỉ so với ảnh AI mở rộng mà bỏ quên ảnh gốc.
+   - Liệt kê tối đa **5 điểm lệch ưu tiên từ trên xuống**: (1) Camera/Framing → (2) CLAY Silhouette/Mật độ/Grounding → (3) MIST Tách tầng chiều sâu & hậu cảnh → (4) RAW Vật liệu/Bảng màu/Hướng sáng → (5) COMP Sương/Mây/Glow/Grading.
+   - Mỗi vòng chỉ tập trung sửa cụm lỗi ưu tiên cao nhất, rồi chụp lại. **Nếu đạt chuẩn `PASS` (`≥ 8–9/10`, `0 Auto-Fail`) thì dừng ngay và sang Pha 7.**
+
+2. **Nếu hết 3 vòng Chu kỳ 1 mà vẫn KHÁC / lệch rõ so với `ảnh gốc` → Reset Sạch Ngữ Cảnh (Tránh nhớ lỗi cũ):**
+   - *Không xóa file hệ thống nội bộ của Antigravity*; thực hiện **xóa cache/bias an toàn** bằng 3 bước:
+     1. Bỏ toàn bộ danh sách lỗi & giả định cũ của Chu kỳ 1; dọn các file ảnh tạm rác `tmp_*` (nếu có) — chỉ giữ lại bản tốt nhất làm mốc đối chiếu.
+     2. **Chạy đánh giá mới tinh không mang lịch sử lỗi:** Khởi tạo một **subagent kiểm duyệt độc lập mới** (`invoke_subagent`, context sạch 100%) — **chỉ truyền đúng 3 thứ**: *(a) đường dẫn `ảnh gốc`*, *(b) đường dẫn ảnh render hiện tại*, *(c) danh sách object/asset hiện có (`get_objects_summary`)*. *(Nếu hội thoại chính quá dài, gợi ý người dùng gõ `/compact`.)*
+     3. **Phân tích lại từ đầu (`reference-analysis-template.md`)** giữa **`ảnh gốc` ↔ model 3D hiện tại** để lộ ra đúng chi tiết/khối/sương/asset còn thiếu mà vòng cũ bị "mù ngữ cảnh".
+
+3. **Chu kỳ 2 (tối đa 3 vòng lặp lại — không vượt quá 2×3):**
+   - Áp dụng bản phân tích mới, lặp lại quy trình sửa & đối chiếu `ảnh gốc` tối đa **3 vòng nữa**.
+   - **Điểm dừng cứng:** Khi hết Chu kỳ 2 (hoặc đạt chuẩn sớm hơn), **chọn bản output khớp & đẹp nhất** chuyển sang Pha 7 và báo cáo trung thực các điểm còn chênh lệch (nếu có).
+
+### Pha 7 — Validate & Final Cycles 4-Pass Render + Breakdown 2×2
+- Đối chiếu toàn bộ mục trong [visual-match-checklist.md](./references/visual-match-checklist.md) (ngưỡng đạt `≥ 8/10` hạng mục `Match/Close`, không dính Auto-Fail).
+- Chuyển **Cycles GPU** với ngưỡng an toàn RTX 3050 4 GB (`volume_bounces <= 2`, `volume_step_rate >= 2.0`, `volume_max_steps <= 64`, `transparent_max_bounces >= 16`, OpenImageDenoise), render bản chốt (`1920×804` hoặc `3840×1608`) và xuất đủ **5 file** vào `01_Projects\<tên>\renders\`:
+  - `01_clay.png`
+  - `02_mist.png`
+  - `03_raw.png`
+  - `04_comp.png` *(ảnh final chính)*
+  - `00_breakdown_4pass.png` *(ảnh ghép tự động lưới 2×2 có nhãn `CLAY | MIST | RAW | COMP`)*
+- Mở xem trực tiếp `04_comp.png` và `00_breakdown_4pass.png` bằng `read_file` và báo cáo trung thực mọi điểm còn chênh lệch (nếu có).
+
+---
+
+## Ràng buộc cấm vi phạm
+
+- **KHÔNG** bỏ qua Reference Analysis khi có ảnh tham chiếu.
+- **KHÔNG** bỏ qua **Cổng duyệt #1 (Model Gate — Rule #1)** và **Cổng duyệt #2 (`CLAY + MIST Gate` — Rule #6)** — tuyệt đối không chạy một mạch từ blockout sang RAW/COMP khi chưa được người dùng duyệt CLAY + MIST.
+- **KHÔNG** rải chi tiết nhỏ/scatter trước khi khóa camera và silhouette chính.
+- **KHÔNG** kết luận "xong" khi chưa xuất đủ 4 pass + `00_breakdown_4pass.png`, mở xem bằng `read_file` và đối chiếu `visual-match-checklist.md`.
