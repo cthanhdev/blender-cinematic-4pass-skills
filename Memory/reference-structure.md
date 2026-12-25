@@ -11,15 +11,16 @@ Tài liệu này giúp khóa bố cục 3D sát với ảnh gốc **trước khi
 3. **Góc máy & tiêu cự:**
    - Góc thấp nhìn ngước lên (tạo cảm giác hùng vĩ/mơ màng) hay ngang tầm mắt / nhìn từ trên?
    - Kiểm tra độ nén phối cảnh để chọn tiêu cự (`35mm–50mm` rộng vừa, `65mm–85mm` chân dung nén nền) và ghi rõ `sensor_fit` + `sensor_width` để tính góc nhìn chuẩn.
-4. **Phân lớp chiều sâu (Depth Ladder 4–5 bậc — nâng cấp từ 3 lớp cơ bản để đạt đỉnh bước MIST):**
-   - **Bậc 1 — FG Framing (`Mist 0.00–0.15`, đen tuyền):** Vật/đá/hoa/lan can/tán cây ôm sát 2 mép hoặc đáy khung tạo khung viền & bokeh, tuyệt đối không che Hero.
-   - **Bậc 2 — Near-MG (`Mist 0.18–0.35`, xám rất đậm):** Đường dẫn mắt (cầu thang, dòng sông, lối đi, bờ đá gần).
-   - **Bậc 3 — Hero-MG (`Mist 0.35–0.55`, xám trung đậm):** Chủ thể chính (Hero) + địa hình nâng đỡ. Phải tách bậc xám với lớp ngay sau nó tối thiểu **`+0.15` đến `+0.25`**.
-   - **Bậc 4 — Far-MG / BG (`Mist 0.58–0.80`, xám trung → sáng):** Các lớp núi/kiến trúc **chồng lấn so le trái–phải (overlapping stagger)**, tuyệt đối cấm tường phẳng chắn cụt (Rule #4).
-   - **Bậc 5 — Far-BG / Horizon (`Mist 0.82–1.00`, trắng sáng):** Đường chân trời, đỉnh núi xa mờ nhất, khe sáng sâu tạo không gian vô tận.
-5. **Khoảng thở cho Silhouette & Scale Cues:**
+4. **Phân lớp chiều sâu (Depth Ladder 4–5 bậc — tách Clarity cho Hero & chống Void Horizon):**
+   - **Bậc 1 — FG Framing (`Mist 0.00–0.15`, đen tuyền):** Vật/đá/hoa/lan can/tán cây ôm sát 2 mép hoặc đáy khung tạo khung viền & bokeh, tuyệt đối không che Hero. **Chống Edge Tension / Tangent:** Cấm cắt lửng lơ ban công/tòa nhà hiện đại ngay sát mép trái/phải khung gây chật chội và lệch ngôn ngữ kiến trúc (đẩy lùi xa vào sương hoặc thay bằng viền đá/kết cấu vỡ tự nhiên).
+   - **Bậc 2 — Near-MG (`Mist 0.16–0.28`, xám rất đậm):** Đường dẫn mắt (cầu thang, dòng sông, lối đi, bờ đá gần, tảng bê tông vỡ chìm nửa nước dưới chân nhân vật).
+   - **Bậc 3 — Hero-MG (`Mist 0.25–0.38`, xám đậm rõ nét — ưu tiên Clarity):** Chủ thể chính (Hero) + địa hình nâng đỡ. Phải tách bậc xám rõ khỏi vòm/kiến trúc ngay sau nó tối thiểu **`+0.15` đến `+0.25`** để Compositor không phủ mờ Hero y hệt hậu cảnh!
+   - **Bậc 4 — MG-Back / Far-MG (`Mist 0.50–0.72`, xám trung → sáng):** Vòm bao, tòa nhà phế tích, các lớp núi/kiến trúc **chồng lấn so le trái–phải (overlapping stagger)**, tuyệt đối cấm tường phẳng chắn cụt (Rule #4).
+   - **Bậc 5 — Far-BG / Horizon (`Mist 0.80–0.95`, xám rất sáng — KHÔNG trắng rỗng `1.000`):** Bắt buộc có **2–3 lớp silhouette cực mờ ở xa** (đồi thấp, cầu cạn đổ nát, cụm cao ốc hoang phế) mở rộng thế giới ra hàng cây số, tránh cảm giác sa bàn (diorama) trôi nổi.
+5. **Khoảng thở cho Silhouette, Chống Miniature Effect & Micro-Storytelling:**
    - Quan sát vùng nền ngay sau lưng Hero (chừa khoảng trời/khe sáng sạch sau lưng Hero, không để mây rối hay cành cây cắt ngang).
-   - Luôn bố trí **Scale Cues** (bậc thang, thuyền nhỏ, cửa sổ, đèn lồng, chim bay cắt ngang khoảng sáng giữa các tầng) để mắt cảm nhận ngay quy mô hùng vĩ của cảnh.
+   - **Tỷ lệ thực & Anti-Miniature:** Kích thước lá dương xỉ, tán cây, dây leo phải tuân theo chiều cao nhân vật `1.75 m` (lá quá to sẽ làm công trình `30–40 m` trông như mô hình thu nhỏ).
+   - **Scale Cues & Directional Flocking:** Bậc thang, thuyền, cửa sổ, nhân vật đứng trên **bệ đá/bê tông vỡ chìm nửa nước + vòng gợn sóng mảnh** (không đứng trần lên mặt gương phẳng); **đàn chim gom thành 1–2 cụm có hướng bay rõ** xuyên khoảng trống dẫn mắt về Hero (cấm rải đều như confetti hay dính viền vòm/ngọn cây); dây cáp treo có **độ chùng bất đối xứng + ngàm/móc sắt gỉ ở 2 đầu neo + sợi đứt bay gió**.
 
 ---
 

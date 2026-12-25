@@ -10,15 +10,16 @@ Chạy checklist này ở **Pha 4 (trước Cổng duyệt #2 CLAY + MIST)**, **
 - [ ] Khung hình đúng tỉ lệ **Cine `2.39:1`** (trừ khi người dùng yêu cầu tỉ lệ khác)
 - [ ] Chủ thể quay đúng hướng, cùng góc nhìn (thấp/ngang/3/4) và chiếm tỷ lệ % khung tương đương ảnh mẫu
 - [ ] Đường chân trời, điểm tụ và headroom/lead room cân đối
-- [ ] Rõ **Thang chiều sâu 4–5 bậc** (FG Framing / Near-MG / Hero-MG / Far-MG / Far-BG) với bố cục chồng lấn so le trái–phải
-- [ ] **Không kết thúc cụt bằng tấm chắn phẳng (Rule #4):** Hai góc bên, hành lang và ô cửa đều có lặp kiến trúc/không gian nối tiếp/cảnh quan nhiều tầng phía sau
+- [ ] Rõ **Thang chiều sâu 4–5 bậc** (`FG 0.00–0.15` → `Hero Clarity 0.25–0.38` → `MG-Back 0.50–0.72` → `Far-BG Horizon 0.80–0.95`) với bố cục chồng lấn so le trái–phải
+- [ ] **Không Edge Tension / Visual Tangent:** Không cắt lửng lơ nhà/ban công sát mép khung; đàn chim gom **1–2 cụm có hướng bay rõ** dẫn mắt về Hero (không rải đều confetti hay dính viền vòm/ngọn cây)
+- [ ] **Không kết thúc cụt bằng tấm chắn phẳng hay Void Horizon (Rule #4):** Hai góc bên, hành lang, mép nước và ô cửa đều có lặp kiến trúc/không gian nối tiếp hoặc **2–3 lớp silhouette cực mờ ở đường chân trời (`0.80–0.95`)** (chống cảm giác sa bàn trôi nổi)
 
 ## 2. CLAY — Hình Khối, Liền Mạch Kitbash & Grounding *(Trọng tâm tối đa #1)*
-- [ ] Đủ 3 tầng chi tiết **Macro / Meso / Micro** + `COL_VFX_Organic` (Rule #5), không chỗ nào thô phẳng kiểu primitive hay lắp ghép cứng
+- [ ] Đủ 3 tầng chi tiết **Macro / Meso / Micro** + `COL_VFX_Organic` (Rule #5); bê tông lớn có **formwork seams / expansion joints / tie-rod holes / concrete spalling lộ cốt thép gỉ**; sàn nhà đổ nát có tường vỡ & xà bần; dây leo trên cao có thân/rễ bám dọc vết nứt từ dưới lên; dây cáp treo chùng bất đối xứng + ngàm móc sắt gỉ 2 đầu
 - [ ] **Kitbash Hero liền khối (`0` lỗ hở):** Không cắt rời chi/vai rồi vá tạm; đã kiểm tra **3 góc cận cảnh Hero (chính diện, trái 3/4, phải 3/4)** và không đẩy lỗi lưới sang Pha 5 che bằng rêu/dây leo
 - [ ] Có **Scale Cues** rõ ràng (bậc thang, thuyền, cửa sổ, đèn lồng, chim bay...) tạo cảm giác quy mô thực
 - [ ] Silhouette chủ thể sắc nét, **có khoảng thở nền sạch sau lưng Hero**
-- [ ] **Grounding chuẩn `0.0mm`:** Không chân/đế/bánh xe nào lơ lửng; không thẻ nền vuông thừa (z-fighting) hay dây leo lơ lửng giữa trời; tiền cảnh không che khuất Hero; không còn mesh rác từ `Assets_Source`
+- [ ] **Chống Miniature Effect & Grounding chuẩn `0.0mm`:** Kích thước lá dương xỉ/cây/dây leo chuẩn tỷ lệ với nhân vật `1.75 m`; nhân vật đứng trên nước có **tảng đá/bê tông vỡ chìm nửa nước + vòng gợn sóng mảnh** (không đứng trần lên mặt gương); bậc thang xuống nước thấy bậc chìm mờ khúc xạ; không thẻ nền vuông thừa (z-fighting) hay dây leo lơ lửng giữa trời; tiền cảnh không che khuất Hero; không còn mesh rác từ `Assets_Source`
 - [ ] Ảnh `01_clay.png` có AO nổi khe khối, **bảo toàn Alpha lá cây/cỏ/chim** (không cục vuông đặc, không loang màu nâu/xanh từ nhánh `Subsurface/Translucent`) và đọc rõ mặt nước/kính
 
 ## 3. MIST — Thang Chiều Sâu & Chống Nền Trắng Rỗng *(Trọng tâm tối đa #2)*
@@ -32,8 +33,9 @@ Chạy checklist này ở **Pha 4 (trước Cổng duyệt #2 CLAY + MIST)**, **
 - [ ] **Đa tầng chất liệu/texture (Rule #5):** Vật thể Hero, công trình chính & địa hình KHÔNG bị phủ 1 chất liệu đơn điệu nhìn "tù"; đã tách đa material slot & pha trộn nhiều lớp PBR (`AO` bụi/rêu khe, `Pointiness` mòn cạnh, `Z`/`Normal.Z` ẩm mốc, `Random` biến thiên sắc độ, đa tầng Bump/Roughness)
 - [ ] Giữ đúng tỷ lệ màu **70–80% màu chủ đạo : ≤25% màu nhấn** (không tranh chấp 50/50); không thiếu texture (màu hồng) hay lá cây lỗi alpha
 - [ ] Bề mặt PBR hợp lý (roughness không bóng nhựa giả, kim loại/kính/nước/lá cây đọc đúng chất liệu); không gán emission nhầm vào vật liệu kết cấu
-- [ ] Hướng nắng/Key Light khớp ảnh mẫu (không đặt mặt trời sau lưng camera); hướng nắng trên ảnh bầu trời / HDRI khớp 100% bóng đổ 3D
-- [ ] Có phân tách sáng–tối rõ khối (shadow blocker / 3D vignette, rim light); bóng râm có sắc mát nhẹ, không bệt đen chết; `03_raw.png` tự đứng vững 85–90%
+- [ ] **Waterline Contact & Mặt nước tự nhiên:** Mọi vật thể cắm nước đều có **wetness gradient** thấm ngược + rêu mép nước + gợn sóng quanh chân; mặt nước có **2 tầng micro-bump** làm gãy nhẹ bóng phản chiếu ngang + lá/cành/váng rêu sát mép đá; tán lá cây có **SSS/Translucency** ngược nắng (không xanh nhựa over-saturated)
+- [ ] **Light Motivation & Warm/Cool Focal Pool:** Hướng nắng/Key Light (`4200–5000K`) khớp **khoảng hở mây sáng gắt (`blown-out sky glow`)** khi có god-rays (không mâu thuẫn với trời overcast phẳng); Hero có rõ **rim light + core shadow** (không sáng đều phẳng lì) đối lập bóng râm lạnh `7500K+`
+- [ ] **Cứu Crushed Blacks FG:** Khối đá tiền cảnh không bị bóp thành mảng đen đặc chết; có phân tách sáng–tối rõ khối; `03_raw.png` tự đứng vững 85–90%
 
 ## 5. COMP — Khí Quyển Phi Phá Hủy, Grading & Bộ 4-Pass Breakdown
 - [ ] **Fog Cards / VDB cloud wisps** (`visible_shadow = False`) đặt đúng khe tách tầng theo MIST, mềm tự nhiên không lộ mép phẳng

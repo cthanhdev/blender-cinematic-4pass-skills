@@ -18,8 +18,11 @@
 5. **Quy tắc Góc Mặt Trời (Sun Angle Rule)** (`c3FnWQTMo9s [2:55], [4:13]`, `FYJb10NIMH8 [11:18]`):
    - **TUYỆT ĐỐI KHÔNG đặt mặt trời sau lưng camera** — bóng sẽ đổ trốn ra sau vật thể làm phẳng và bệt toàn cảnh.
    - Đặt mặt trời **từ bên hông (side)** hoặc **chéo trước-bên / sau-bên (side-back)** để tạo rõ vùng sáng, bóng đổ kéo dài, viền rim-light tách lớp Tiền cảnh / Trung cảnh / Hậu cảnh.
-6. **Không bóp nát vùng tối bằng AgX/Filmic `Very High Contrast` / `Punchy`** (`7Q-Fa44TfQM [23:27–25:49]`):
-   - Một bức render đẹp rất ít khi có màu đen chết tuyệt đối; `Punchy` / `Very High Contrast` dễ làm mất sạch chi tiết trong bóng râm. Ưu tiên **`AgX - Base Contrast`** hoặc **`Medium High Contrast`** và kiểm soát độ tương phản bằng ánh sáng thực + shadow blockers.
+6. **Không bóp nát vùng tối bằng AgX/Filmic `Very High Contrast` / `Punchy` & Cứu chi tiết đá tiền cảnh** (`7Q-Fa44TfQM [23:27–25:49]`):
+   - Một bức render đẹp rất ít khi có màu đen chết tuyệt đối; `Punchy` / `Very High Contrast` dễ bóp khối đá/vách tiền cảnh (chiếm 15–20% khung) thành mảng đen đặc chết ("bít" khung hình). Ưu tiên **`AgX - Base Contrast`** hoặc **`Medium High Contrast`** nhẹ, kết hợp nâng nhẹ black point hoặc thêm **Sky Fill / Rim Light lạnh cực nhẹ** để lộ bề mặt gồ ghề của đá FG.
+7. **Tính hợp lý nguồn sáng (Light Motivation) & Focal Pool of Light (Nóng–Lạnh rõ rệt):**
+   - **Cấm mâu thuẫn giữa God-Rays và Bầu trời:** Nếu đánh tia god-rays chéo mạnh từ trên-trái, bầu trời góc trên-trái **bắt buộc có khoảng hở mây sáng gắt (`blown-out sky glow`)** hợp lý hóa nguồn sáng — không để nền trời âm u phẳng đều (overcast) mà lại có tia nắng cắt gắt!
+   - **Focal Pool of Light & Tách khối Hero:** Thay vì để Hero sáng đều phẳng lì, đánh Key Light (`Sun/Spot`) **tông ấm (`4200K–5000K`)** quét tập trung vào vùng trọng tâm (tay giơ, vai/mặt Hero, vệt sáng trên mặt nước quanh nhân vật) để tạo rõ **rim light + core shadow**, đồng thời giữ đá tiền cảnh và hậu cảnh trong **bóng râm lạnh (`7500K+`)** kéo mắt người xem dính chặt vào chủ thể.
 
 ---
 

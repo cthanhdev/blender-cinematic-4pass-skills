@@ -4,6 +4,19 @@ Mọi thay đổi đáng chú ý của bộ skill, memory và rules được ghi
 
 ---
 
+## [1.2.0] - 2026-12-26
+
+### Added & Changed
+- Tích hợp **10 tiêu chuẩn chuyên môn 3D ArchViz & Environment Art** từ đánh giá chi tiết dự án `16_Sunken_Goddess_Sanctuary` vào toàn bộ `Memory/` và `.agents/skills/`:
+  - **Void Horizon & Diorama Prevention (Rule #4):** Bắt buộc có **2–3 lớp silhouette cực mờ ở đường chân trời (`Mist 0.80–0.95`)** (đồi thấp, cầu cạn đổ nát, cụm cao ốc hoang phế) để mở rộng thế giới ra hàng cây số, chấm dứt hiệu ứng sa bàn trôi nổi.
+  - **Hero Clarity Mist Separation (Rule #6):** Giãn rõ dải Mist để Hero đứng riêng ở **`0.25–0.38`**, tách biệt khỏi vòm/tòa nhà phía sau **`0.50–0.72`**, ngăn sương Compositor phủ mờ Hero y hệt hậu cảnh.
+  - **Light Motivation & Warm/Cool Focal Pool (`reference-lighting.md`, `blender-lookdev`):** Khi có god-rays chéo phải có **khoảng hở mây sáng gắt (`blown-out sky glow`)** khớp nguồn sáng; đánh Key Light ấm **`4200K–5000K`** quét tập trung tạo **rim light + core shadow** trên Hero & vệt sáng nước quanh nhân vật, giữ FG/BG bóng râm lạnh **`7500K+`**, và cứu **crushed blacks** ở khối đá tiền cảnh.
+  - **Waterline Contact & Mặt nước tự nhiên (Rule #5, `blender-lookdev`):** Mọi vật thể cắm nước phải có **wetness gradient** thấm ngược + rêu mép nước + gợn sóng quanh chân + phần chìm mờ khúc xạ; nhân vật đứng trên **tảng bê tông/bậc đá chìm nửa nước** (không "đi trên mặt nước"); mặt nước dùng **2 tầng micro-bump** (sóng gió lớn + rung phản chiếu nhỏ) kèm lá/cành/váng rêu sát mép đá.
+  - **Structural Integrity, Anti-Miniature & Biological Continuity (`reference-4pass.md`, `blender-clay-mist`, `reference-structure.md`):** Bê tông lớn cần **formwork seams / expansion joints / tie-rod holes / concrete spalling lộ cốt thép gỉ (exposed rebar)**; sàn nhà đổ nát có tường vỡ & xà bần; khóa kích thước lá dương xỉ/cây/dây leo theo chiều cao nhân vật `1.75 m` chống hiệu ứng thu nhỏ; dây leo trên cao có thân/rễ bám dọc vết nứt từ dưới lên; lá cây có `SSS/Translucency` chống xanh nhựa.
+  - **Micro-Details & Composition (`reference-structure.md`, `visual-match-checklist.md`):** Chống **Edge Tension / Tangent** sát mép khung; gom **đàn chim thành 1–2 cụm có hướng bay rõ** dẫn mắt về Hero; **dây cáp treo** chùng bất đối xứng + ngàm/móc sắt gỉ 2 đầu + sợi mảnh đứt bay gió.
+
+---
+
 ## [1.1.0] - 2026-12-26
 
 ### Added & Changed
