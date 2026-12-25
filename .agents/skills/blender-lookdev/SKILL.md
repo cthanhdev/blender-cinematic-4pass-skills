@@ -33,7 +33,8 @@ description: >-
    - **Lớp tia sáng cục bộ (`VOL_*Beam`, Rule #5):** Với cửa sổ / giếng trời cần vệt nắng rõ, dựng cone/prism thể tích nghiêng theo hướng nắng (`display_type = 'WIRE'`, **`visible_shadow = False`**), falloff xuyên tâm theo `Generated` (về `0` trước mép `0.17–0.20`) nhân 3D `Noise` kéo dọc (`Anisotropy = 0.80–0.85`).
    - **Lớp `COL_FogCards` (Bước COMP):** Đặt tấm sương/mây alpha (vẽ bằng Nano Banana hoặc procedural noise + falloff tròn mượt, **`visible_shadow = False`**) vào đúng khe tách tầng nhìn thấy trên `02_mist.png` (sau lưng Hero, lưng chừng thung lũng, mặt nước).
    - **Lưu ý Blender 5.3:** Bắt buộc đặt **`visible_camera = False`** cho mọi `AREA` light đặt gần cửa sổ/khung hình để tránh khung xám chắn góc nhìn.
-6. **Image-Plane Sky & HDRI:**
+6. **Image-Plane Sky, HDRI & `Sun Position` (Rule #10):**
+   - **Ưu tiên dùng extension `Sun Position`** (đã cài sẵn) để khóa chính xác góc `azimuth / elevation` và **đồng bộ xoay đèn `SUN` khớp 100% với hướng nắng trên HDRI World** (triệt tiêu lệch bóng).
    - Nếu dùng HDRI ngoài trời nắng: clamp đỉnh nắng cháy để HDRI làm **sky fill xanh mát**, để đèn `SUN` kiểm soát bóng đổ sạch.
    - Nếu dùng Image-Plane Sky: cắm ảnh vào **cả `Emission Color` và `Base Color`**, **tắt `Ray Visibility → Shadow`**, và **hướng nắng trên ảnh PHẢI khớp 100% hướng đèn `SUN`** (lật `S X -1` nếu ngược).
 7. **Fake Bounce Lighting:** Chỉ đặt ở vùng sàn/tường đang đón nắng trực tiếp (`Area` hoặc `Point` `Radius >= 1m`, công suất tinh tế `50–160 W`). **Bắt buộc tắt 3 công tắc:** `Multiple Importance`, `Ray Visibility → Volume Scatter`, `Ray Visibility → Glossy`.
@@ -41,7 +42,9 @@ description: >-
 
 ---
 
-## 2. Vật Liệu PBR Đa Tầng (Bắt Buộc Multi-Material & Multi-Texture Layering — Rule #5 & Rule #7)
+## 2. Vật Liệu PBR Đa Tầng (Bắt Buộc Multi-Material & Multi-Texture Layering — Rule #5, #7 & #10)
+
+- **Tận dụng `Ucupaint` + `Node Wrangler` đã cài sẵn (Rule #10):** Với Hero/kiến trúc lớn cần xếp nhiều lớp chất liệu phức tạp (rêu, wetness gradient mép nước, bẩn khe AO, tróc cạnh Pointiness), ưu tiên dùng **`Ucupaint`** (layer-based phi phá hủy) và **`Node Wrangler`** để dựng & quản lý shader sạch, nhanh, dễ chỉnh sửa.
 
 - **CẤM phủ duy nhất 1 chất liệu/texture đơn điệu lên vật thể lớn hoặc Hero (chống nhìn "tù" & giả):**
   - Mọi công trình, tượng Hero và địa hình phải **tách nhiều material slot** theo đúng cấu tạo vật liệu thực (đá gốc, gỗ mục, ngói ẩm, rêu, kim loại gỉ, vải sờn...).

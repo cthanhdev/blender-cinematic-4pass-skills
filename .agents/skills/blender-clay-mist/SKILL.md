@@ -18,8 +18,13 @@ description: >-
 
 ## Phần 1 — Bước CLAY (Kiểm chứng Hình khối, Mật độ & Value Structure)
 
-### 1.1. Checklist nguồn hình học & tối ưu hình khối trước khi chụp `01_clay.png`
-0. **Ưu tiên nguồn hình học thật trước khi tự nặn (Rule #1):** Tái sử dụng model high-poly sẵn có trong `Model\` → tải ngoài → **kitbash ghép nhiều model sẵn có lại với nhau** để bản thân lưới CLAY đạt độ sắc nét tạo hình cao nhất; tự nặn chỉ là phương án cuối cùng bất đắc dĩ (và nếu buộc phải nặn phải chăm chút thật kỹ hình khối/chi tiết tạo hình, tuyệt đối không làm thô sơ).
+### 1.1. Checklist nguồn hình học, Extension đã cài & tối ưu hình khối trước khi chụp `01_clay.png`
+0. **Ưu tiên nguồn hình học thật trước khi tự nặn (Rule #1) & tận dụng Extension có sẵn (Rule #10):** Tái sử dụng model high-poly sẵn có trong `Model\` → tải ngoài → **kitbash ghép nhiều model sẵn có lại với nhau** để bản thân lưới CLAY đạt độ sắc nét tạo hình cao nhất. Khi dựng địa hình/chân trời, kiến trúc phụ, hữu cơ hoặc xử lý lưới kitbash, **ưu tiên gọi trực tiếp các extension đã cài sẵn trên Blender 5.3.1**:
+   - **`A.N.T.Landscape`** (`antlandscape`): Dựng địa hình Macro & 2–3 lớp núi/đồi viễn cảnh **Bậc 4–5 Horizon** chống nền trắng rỗng (Rule #4).
+   - **`Archimesh`** + **`Extra Mesh Objects`** (`Rock Generator`): Blockout cột/vòm/cầu thang đúng tỷ lệ `1.75 m` và sinh đá tảng FG / đá chìm mặt nước (`Waterline Contact`).
+   - **`Bagapie`** (`Bagapie` Geo-Nodes): Scatter đá vụn/thảm cỏ nhẹ VRAM và tạo **dây leo bám kết cấu (Ivy)** cho `COL_VFX_Organic`.
+   - **`Sapling Tree Gen`** (`sapling_tree_gen`): Sinh nhanh cây/cành/rễ Framing đặc thù khi thư viện local không có dáng phù hợp.
+   - **`Bool Tool` + `LoopTools` + `EdgeFlow`**: Cắt ghép Boolean phi phá hủy, bridge & làm mượt topology khi kitbash nhiều model (giữ **Zero-Tear Rule**).
 1. **Đủ 3 tầng chi tiết hình học (Chuẩn ArchViz & Anti-Miniature):**
    - **Macro:** Địa hình lớn, hẻm núi/kiến trúc chính bất đối xứng tự nhiên, đường dẫn mắt (leading lines) rõ ràng, **không tạo edge tangent** (cấm cắt lửng lơ mảng nhà/ban công hiện đại sát mép khung).
    - **Meso (Structural Integrity):** Hero + kết cấu phụ (bậc thang có bậc chìm mờ dưới nước khúc xạ, lan can, mái, vách gãy, cụm cây chính), mọi cạnh cứng có bevel hợp lý, **grounding `0.0mm`**. Bê tông quy mô lớn phải có **formwork seams** (mạch ngừng cốp pha), **expansion joints** (khe co giãn), **tie-rod holes** (lỗ ty ren), và **concrete spalling lộ cốt thép gỉ (exposed rebar)**; sàn nhà đổ nát phải có tường vỡ nội thất & đống xà bần trên từng tầng.

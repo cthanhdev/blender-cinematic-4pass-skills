@@ -4,6 +4,16 @@ Mọi thay đổi đáng chú ý của bộ skill, memory và rules được ghi
 
 ---
 
+## [1.4.0] - 2026-12-26
+
+### Added & Changed
+- Bổ sung **Rule #10 (Tool-to-Phase Routing)** vào `Memory/rules.md`, `AGENTS.md`, `scene-director/SKILL.md`, `blender-clay-mist/SKILL.md` và `blender-lookdev/SKILL.md` để tự động tận dụng đúng **11 Blender 5.3.1 extensions miễn phí đã cài sẵn** theo từng pha:
+  - **Pha 3 (CLAY Blockout):** `A.N.T.Landscape` (địa hình & đường chân trời Bậc 4–5), `Archimesh` (kiến trúc chuẩn tỷ lệ `1.75 m`), `Extra Mesh Objects` (`Rock Generator` cho đá FG & đá chìm mặt nước).
+  - **Pha 4 (Kitbash, CLAY & MIST + `COL_VFX_Organic`):** `Bagapie` (scatter Geo-Nodes nhẹ VRAM + dây leo bám kết cấu Ivy), `Sapling Tree Gen` (cây/cành Framing), `Bool Tool` + `LoopTools` + `EdgeFlow` (cắt ghép Boolean phi phá hủy & làm mượt lưới giữ Zero-Tear Rule).
+  - **Pha 5 (RAW Lighting & Multi-Layer PBR):** `Sun Position` (khóa `azimuth/elevation` & đồng bộ đèn `SUN` khớp 100% hướng nắng HDRI), `Ucupaint` (xếp nhiều lớp texture PBR phi phá hủy cho Rule #5), `Node Wrangler` (tối ưu node shader).
+
+---
+
 ## [1.3.0] - 2026-12-26
 
 ### Added & Changed
