@@ -105,8 +105,9 @@
 Áp dụng cho **mọi scene dựng mới hoặc nâng cấp chiều sâu/bố cục** (xem hướng dẫn kỹ thuật chi tiết tại [reference-4pass.md](reference-4pass.md) và skill `.agents\skills\blender-clay-mist\SKILL.md`):
 
 ### 1. Tập trung ở mức CAO NHẤT vào 2 bước CLAY & MIST (Trước khi sang RAW & COMP)
-- **Bước 1 — CLAY (Định hình khối, Liền mạch Kitbash & Mật độ chi tiết):**
-  - Toàn bộ scene phải đọc thuyết phục **100% ở trạng thái trắng xám không màu/texture**: đủ 3 tầng chi tiết **Macro (địa hình/khối lớn) → Meso (công trình/bậc thang/thân cây) → Micro & Scale Cues (bụi cây, đá vụn, thuyền, chim bay, bậc thang, đèn lồng)**, tiếp đất `0.0mm`, dẫn mắt rõ tới Hero.
+- **Bước 1 — CLAY (Tổ Hợp Kiến Trúc, Xếp Chồng Đa Lớp, Liền Mạch Kitbash & Mật Độ Chi Tiết):**
+  - **Bước 4A — Compound Architecture Kitbashing & Multi-Layer Depth Orchestration (Cấm "Single-Asset Placement"):** Khi đã có đủ model từ Pha 2, **KHÔNG chỉ đặt model đơn lẻ rồi sắp chỗ** (dễ đơn điệu, mỏng khối). Bắt buộc **kết hợp 2–5 model/module lại với nhau** để tạo ra công trình/kiến trúc mới độc bản có nhịp điệu & độ dày khối, đồng thời **xếp chồng nhiều sub-layer so le trái–phải, cao–thấp (framing-within-framing)** và chừa khe không gian vật lý rõ giữa các tầng để tối đa hóa chiều sâu.
+  - Toàn bộ scene phải đọc thuyết phục **100% ở trạng thái trắng xám không màu/texture**: đủ 3 tầng chi tiết **Macro (địa hình/khối lớn) → Meso (công trình tổ hợp/bậc thang/thân cây) → Micro & Scale Cues (bụi cây, đá vụn, thuyền, chim bay, bậc thang, đèn lồng)**, tiếp đất `0.0mm`, dẫn mắt rõ tới Hero.
   - **Cấm cắt rời chi/vai khi Kitbash tượng/Hero & Cấm vá chắp:** Khi ghép nhiều scan thật (Rule #1), giữ nguyên cấu trúc chi/tay áo liền khối của scan gốc (nghiêng cả khối gốc hoặc uốn mềm bằng Armature/Lattice — cấm cắt rời bằng bounding-box rồi vá bằng thẻ/khối cầu hở). **Bắt buộc chụp kiểm chứng 3 góc cận cảnh Hero (Chính diện + Nghiêng trái 3/4 + Nghiêng phải 3/4)** trước Cổng duyệt #2 — **tuyệt đối không đẩy lỗi hở lưới/mất mảng sang Pha 5 để che bằng rêu hay dây leo**.
   - Render `01_clay.png` bằng shader trung tính kèm **Ambient Occlusion (AO)** nổi khe khối, **bắt buộc bảo toàn Alpha lá cây/cỏ/chim** (cấm dùng `Material Override` thô biến tán cây thành khối hộp vuông), đồng thời **ghi đè sạch mọi nhánh màu phụ (`Subsurface` / `Translucent`) sang xám trung tính** để tán cây không bị loang màu nâu/xanh trên CLAY, và đọc rõ mặt nước/kính.
 - **Bước 2 — MIST (Kiến trúc Chiều sâu 4–5 Bậc & Chống Nền Trắng Rỗng):**
@@ -117,20 +118,22 @@
   - Sau khi tự kiểm định đạt chuẩn cả CLAY (kèm cận cảnh Hero) lẫn MIST (`0` lỗi hở khối, `0` nền trắng rỗng vi phạm Rule #4), **bắt buộc dừng lại**, gửi song song **`01_clay.png` và `02_mist.png`** cho người dùng review hình khối, chi tiết và độ sâu từng lớp.
   - **Chỉ khi người dùng xác nhận OK** mới được chuyển sang bước **RAW** (vật liệu PBR + ánh sáng) và **COMP** (hậu kỳ).
 
-### 2. Bước 3 (RAW) & Bước 4 (COMP — 100% Blender 3D + Compositor Phi Phá Hủy)
-- **Bước 3 — RAW (`03_raw.png`):** Khôi phục toàn bộ PBR đã duyệt + dựng ánh sáng chuẩn **Max Hay Playbook** (`reference-lighting.md`), tự đứng vững 85–90% ngay từ render thô. Bật đủ Render Passes (`Combined`, `Mist`, `AO`, `Emit`) và tránh `Volume Scatter` toàn cảnh quá dày gây nặng RTX 3050 4 GB (chỉ giữ volumetric cục bộ cho god-rays thật).
-- **Bước 4 — COMP (`04_comp.png` — 100% Blender 3D + Compositor):**
-  - **View Layer tách pass sạch (`VL_CleanPasses`) khi có Volumetrics:** Vì `Volume Scatter` cục bộ (god-rays) chặn ngẫu nhiên tia `Mist` gây nhiễu đốm đen trong Compositor (và `AO` pass coi nền trời là `0.0`), bắt buộc tạo View Layer phụ **`VL_CleanPasses`** (`16 spp`, loại `COL_Volumetrics`, `COL_FogCards`, `Assets_Source`) cấp `Mist` + `AO` (có mask bảo vệ bầu trời) sạch 100% vào `scene.compositing_node_group`.
-  - Đặt **Fog Cards / VDB cloud wisps** (`visible_shadow = False`, có thể vẽ texture mây/sương alpha bằng Nano Banana) vào đúng các khe tách tầng thấy trên ảnh MIST (đặc biệt sau lưng Hero và trên mặt nước/thung lũng).
-  - Dùng **Blender 5.3 Compositor (`scene.compositing_node_group`)** lấy `Mist` pass từ `VL_CleanPasses` điều khiển màu sương khí quyển (tuyệt đối không dùng màu trắng bệt `#FFFFFF`) + giảm nhẹ bão hòa vật xa + `AO` subtle multiply (`8–15%`) + `Glare (Fog Glow)` + `Color Balance` + vignette/dispersion nhẹ. Giữ nguyên **100% khả năng quay video 3D**.
+### 2. Bước 3 (RAW) & Bước 4 (`COMP_04_ATMOSPHERIC_MASTER` — 100% Blender 3D + Compositor Phi Phá Hủy)
+- **Bước 3 — RAW (`03_raw.png`):** Khôi phục toàn bộ PBR đã duyệt + dựng ánh sáng chuẩn **High-Contrast Soft Luminous (Rule #9)** & **Max Hay Playbook** (`reference-lighting.md`), tự đứng vững 85–90% ngay từ render thô. Bật đủ Render Passes (`Combined`, `Mist`, `AO`, `Emit`) và tránh `Volume Scatter` toàn cảnh quá dày gây nặng RTX 3050 4 GB (chỉ giữ volumetric cục bộ cho god-rays thật).
+- **Bước 4 — COMP (`04_comp.png` — `COMP_04_ATMOSPHERIC_MASTER`, 100% Blender 3D Non-destructive):**
+  - **View Layer dữ liệu sạch (`VL_CleanPasses`):** Tạo View Layer phụ `VL_CleanPasses` (`16 spp`, loại trừ `COL_Volumetrics`, `COL_FogCards`, `Assets_Source`) cấp `Mist` + `AO` + **Sky Mask độc lập** (không dùng Mist đơn thuần làm Sky Mask — dùng `Alpha` invert khi bật `film_transparent` hoặc `Environment` pass kèm `SKY_MASK_FEATHER`) triệt tiêu 100% speckles đốm đen.
+  - **Atmospheric Elements (`COL_FogCards`):** Đặt **Fog Cards / VDB cloud wisps** (`visible_shadow = False`, density thấp, không lộ mặt phẳng) vào đúng **2–4 khe tách tầng** nhìn thấy trên `02_mist.png` (Gap 01 FG, Gap 02 Hero/MG, Gap 03 BG layers, Gap 04 Far atmo).
+  - **Kiến trúc 6 Module Compositor Blender 5.3 (`scene.compositing_node_group`):** Đóng gói thành 6 Node Group (`GRP_01_MIST_GRADING`, `GRP_02_SKY_MASK`, `GRP_03_AO_INTEGRATION`, `GRP_04_ATMOSPHERIC_GLOW`, `GRP_05_COLOR_BALANCE`, `GRP_06_VIGNETTE_OUTPUT`) với **14 tham số điều khiển thật tập trung** (gồm 4 công tắc `ENABLE_MIST / ENABLE_AO / ENABLE_GLOW / ENABLE_VIGNETTE`, cấm socket giả): Mist màu khí quyển thực (Neutral `#A9B9B5`, Cool `#91A5B5`, Warm `#B9AD98`, cấm `#FFFFFF`), `AO_STRENGTH` `8–15%` (`Sky Influence = 0%`), `Fog Glow` tinh tế sau kiểm tra chống speckles, `Color Balance` sạch, Vignette tâm đặt theo Hero cực nhẹ — **KHÔNG film grain, KHÔNG vintage, KHÔNG chromatic aberration mặc định**. Bảo toàn **100% khả năng quay video 3D**.
 
-### 3. Đầu ra bắt buộc cuối mỗi dự án (4 Pass + Breakdown 2×2)
+### 3. Đầu ra bắt buộc cuối mỗi dự án (4 Pass + Breakdown 2×2 + Dọn File)
 - Khi chốt bản Final, bắt buộc lưu đủ **5 file** vào `01_Projects\<tên_dự_án>\renders\`:
   1. `01_clay.png`
   2. `02_mist.png`
   3. `03_raw.png`
   4. `04_comp.png` *(bản Final chính thức)*
   5. `00_breakdown_4pass.png` *(ảnh ghép lưới 2×2 gắn nhãn `CLAY | MIST | RAW | COMP`)*
+- *(Tùy chọn khi làm dự án production cần re-grade)*: Xuất thêm `renders/passes/` (`clean_mist.exr`, `clean_ao.exr`, `sky_mask.exr` dạng EXR float) + `04_comp_validation.txt`.
+- **Chốt hậu bàn giao (Cuối Pha 7):** Dọn sạch file `.blend` chính (`purge_orphans`, lưu `relative paths`, giữ nguyên `VL_CleanPasses` + `COMP_04_ATMOSPHERIC_MASTER`) và ghi ngắn gọn bài học kỹ thuật mới vào `Memory/style-lessons.md` nếu có.
 
 ---
 
@@ -205,6 +208,10 @@ Workspace đã cài sẵn & kích hoạt vĩnh viễn **11 extension / add-on ch
 
 ---
 
-## Nguyên tắc chung bổ sung
+## Nguyên tắc chung bổ sung & Chế độ chạy (Standard vs Fast-Track)
 - Luôn **lập plan ngắn gọn trước khi dựng scene** từ ảnh tham chiếu.
 - Khi scene cần chỉnh sửa lớn hoặc xuất ảnh final, luôn **render/chụp màn hình kiểm tra trực quan** trước khi kết luận hoàn thành.
+- **3 Chế độ vận hành Cổng duyệt linh hoạt:**
+  - **Chuẩn (Mặc định cho dự án mới):** Dừng đủ 3 Cổng duyệt (**#0 `Reference Gate` → #1 `Model Gate` → #2 `CLAY + MIST Gate`**).
+  - **Sửa nhẹ / Nâng cấp `.blend` cũ (Fast-Track):** Nếu người dùng chỉ yêu cầu chỉnh ánh sáng, camera hoặc vật liệu trên scene đã có, được phép đi thẳng vào Pha 1 (chụp baseline) → pha cần chỉnh, bỏ qua Pha 0 & Pha 2 nếu không cần thêm model mới.
+  - **Chạy tự động / Rảnh tay:** Chỉ được tự duyệt qua Cổng #0, #1 hoặc #2 khi người dùng ủy quyền rõ ràng trong phiên đó (ví dụ: *"bỏ qua Cổng #0"*, *"tự duyệt Cổng #1, chỉ dừng ở CLAY+MIST"*).

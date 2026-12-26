@@ -81,10 +81,8 @@ description: >-
 ### Color Management & 4-Pass Compositor Stack (100% Blender 5.3 Phi Phá Hủy)
 - **Color Management:** `View Transform = AgX`, `Look = Base Contrast` hoặc `Medium High Contrast` (**tránh `Very High Contrast` / `Punchy`** làm bóp nát chi tiết vùng tối).
 - **Render Passes bắt buộc (bật 1 lần trong View Layer):** `Combined` (ra `03_raw.png`), `Mist` (ra `02_mist.png` và cấp cho COMP), `AO`, `Emit` (+ `Cryptomatte` nếu cần chỉnh cục bộ), Cycles **`transparent_max_bounces >= 16`**.
-- **Beauty COMP Stack (Blender 5.3 API `scene.compositing_node_group`, chi tiết trong skill `blender-clay-mist`):**
-  1. `CompositorNodeRLayers` → nhánh **`Mist` Atmospheric Perspective** (`Mist` → `Color Ramp` giữ FG trong veo → giảm nhẹ Saturation ở xa + pha màu sương theo nhiệt độ ánh sáng thực — **cấm trắng bệt `#FFFFFF`**, bảo vệ bầu trời nếu dùng HDRI).
-  2. Tùy chọn **`AO` Subtle Contact Punch** (`Mix Multiply`, `Fac = 0.08–0.15`).
-  3. **`CompositorNodeGlare`** (`Fog Glow`, `Threshold ~1.0–1.3`, `Strength ~0.20–0.32`, `Size ~7–8`) tạo sáng lấp lánh trên mặt nước, viền mái và tia nắng.
-  4. **`Color Balance` (Lift/Gamma/Gain)** (bóng râm mát nhẹ, vùng sáng ấm dịu, không bệt đen) + vignette & `Lens Distortion` siêu nhẹ (`Dispersion ~0.002–0.004`) → nối `NodeGroupOutput` xuất **`04_comp.png`**.
+- **Beauty COMP Stack (`COMP_04_ATMOSPHERIC_MASTER` — Blender 5.3 API `scene.compositing_node_group`, chi tiết trong skill `blender-clay-mist`):**
+  1. Tạo `VL_CleanPasses` (`16 spp`, loại `COL_Volumetrics`/`COL_FogCards`/`Assets_Source`) cấp `Mist`, `AO` và **Sky Mask độc lập** (không dùng Mist làm Sky Mask).
+  2. Dựng 6 Node Group module phi phá hủy (`GRP_01_MIST_GRADING` màu khí quyển thực Neutral `#A9B9B5`/Cool `#91A5B5`/Warm `#B9AD98`, cấm `#FFFFFF` → `GRP_02_SKY_MASK` → `GRP_03_AO_INTEGRATION` `8–15%`, `Sky Influence = 0%` → `GRP_04_ATMOSPHERIC_GLOW` `Fog Glow` nhẹ sau bước kiểm tra speckles → `GRP_05_COLOR_BALANCE` sạch không vintage/film grain → `GRP_06_VIGNETTE_OUTPUT` tâm đặt theo Hero cực nhẹ, **KHÔNG chromatic aberration/lens dispersion mặc định**) kèm 14 tham số điều khiển thật & 4 công tắc `ENABLE_*`.
   *(Lưu ý: `AreaLight` trong Blender 5.3 không còn `use_multiple_importance_sampling` trực tiếp trên data — luôn kiểm tra `hasattr` trước khi gán.)*
 - **Xuất bộ 4-Pass Final an toàn (Rule #6):** Copy đủ **`01_clay.png`, `02_mist.png`, `03_raw.png`, `04_comp.png`** vào `01_Projects\<tên_dự_án>\renders\`, tự động ghép lưới 2×2 **`00_breakdown_4pass.png`** (có nhãn `CLAY | MIST | RAW | COMP`) và mở kiểm tra bằng `read_file`.

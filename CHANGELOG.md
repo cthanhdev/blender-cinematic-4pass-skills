@@ -4,6 +4,25 @@ Mọi thay đổi đáng chú ý của bộ skill, memory và rules được ghi
 
 ---
 
+## [1.5.0] - 2026-12-26
+
+### Added & Changed
+- **Nâng cấp Pha 4 — CLAY (`Bước 4A: Compound Architecture Kitbashing & Multi-Layer Depth Orchestration`):**
+  - Cấm đặt model đơn lẻ kiểu "place-and-done" cho khối Hero/MG chính; bắt buộc **tổ hợp 2–5 model/module** thành kiến trúc mới độc bản có nhịp điệu & độ dày khối, đồng thời **xếp chồng 2–3 sub-layer so le trái–phải / framing-within-framing** và chừa khe không gian vật lý rõ cho MIST & Fog Cards (`Memory/rules.md`, `Memory/reference-4pass.md`, `blender-clay-mist/SKILL.md`, `scene-director/SKILL.md`, `visual-match-checklist.md`).
+- **Nâng cấp Bước 4 — COMP lên chuẩn Production (`COMP_04_ATMOSPHERIC_MASTER`):**
+  - Chuẩn hóa **`VL_CleanPasses`** (`16 spp`, loại `COL_Volumetrics`/`COL_FogCards`/`Assets_Source`) với **Sky Mask độc lập (`GRP_02_SKY_MASK`, không dùng Mist đơn thuần làm Sky Mask)** để bầu trời có `Sky Influence = 0%` với AO.
+  - Chuẩn hóa **2–4 khe Fog Cards** (`Gap 01..04`, `visible_shadow = False`) theo bản đồ MIST.
+  - Đóng gói hệ thống **6 Module Node Group trên Blender 5.3 (`GRP_01_MIST_GRADING` → `GRP_06_VIGNETTE_OUTPUT`)** kèm **14 tham số điều khiển thật tập trung** (`MIST_*`, `AO_STRENGTH`, `SKY_MASK_FEATHER`, `GLOW_*`, `CONTRAST`, `COLOR_BALANCE`, `VIGNETTE_STRENGTH`, và 4 công tắc `ENABLE_*`, cấm dummy socket), bảng màu Mist khởi điểm (Neutral `#A9B9B5`, Cool `#91A5B5`, Warm `#B9AD98`), đặt tâm vignette theo Hero, bỏ mặc định `Lens Distortion / Chromatic Aberration` để đồng nhất 100% với **Rule #9**, cùng tiêu chuẩn QC 4 nhóm (A/B/C/D) và tùy chọn xuất `renders/passes/*.exr`.
+- **Tạo mới Skill #6 — `blender-swarm-orchestrator` (`.agents/skills/blender-swarm-orchestrator/SKILL.md` + `references/swarm-roster.md`):**
+  - Đóng gói kiến trúc Swarm chuyên dụng cho 3D trên Blender Lab MCP giải quyết **Single-Scene Bottleneck**: đội hình **1 Coordinator (`@director`) + 5 Specialist (`@layout-cam`, `@asset-scout`, `@geo-builder`, `@lookdev-shader`, `@lighting-atmo`) + `@visual-critic` + tổ soi kính lúp song song `@micro-inspector`**.
+  - Áp dụng **Collection Locking**, **Write Token** (ghi tuần tự cho `execute_blender_code`, song song 100% cho tải/CLI & soi crop), **Phased Handoff (3 Wave khớp 8 Pha & 3 Cổng duyệt)**, 2 cấu hình Swarm (Gọn 4 vai / Full 7+ vai), và giao thức cắt lưới crop `2×3` (`R1C1..R2C3`) + `overview_grid.png` chấm 5 nhóm lỗi kỹ thuật 3D.
+- **Đồng bộ & rà soát toàn hệ thống:**
+  - Thống nhất toàn bộ tài liệu sang **8 pha (Pha 0–7)** & **3 Cổng duyệt (#0, #1, #2)** (`AGENTS.md`, `scene-director/SKILL.md`, `README.md`).
+  - Cập nhật dải MIST mới (`Hero-MG 0.25–0.38`, `MG-Back 0.50–0.72`, `Far-BG Horizon 0.80–0.95`, `INVERSE_QUADRATIC`) và gu sáng Rule #9 trong `reference-analysis-template.md`.
+  - Bổ sung Rule #9–#10 vào `Memory/README.md`, quy ước **3 chế độ Cổng duyệt (Chuẩn / Fast-Track sửa nhẹ / Tự động)** vào `Memory/rules.md`, và **Bước 7.5** (dọn `.blend` sạch `purge_orphans`, relative paths & ghi bài học mới) cuối Pha 7.
+
+---
+
 ## [1.4.0] - 2026-12-26
 
 ### Added & Changed

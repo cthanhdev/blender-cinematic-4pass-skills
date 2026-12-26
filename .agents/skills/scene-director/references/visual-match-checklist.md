@@ -14,7 +14,8 @@ Chạy checklist này ở **Pha 4 (trước Cổng duyệt #2 CLAY + MIST)**, **
 - [ ] **Không Edge Tension / Visual Tangent:** Không cắt lửng lơ nhà/ban công sát mép khung; đàn chim gom **1–2 cụm có hướng bay rõ** dẫn mắt về Hero (không rải đều confetti hay dính viền vòm/ngọn cây)
 - [ ] **Không kết thúc cụt bằng tấm chắn phẳng hay Void Horizon (Rule #4):** Hai góc bên, hành lang, mép nước và ô cửa đều có lặp kiến trúc/không gian nối tiếp hoặc **2–3 lớp silhouette cực mờ ở đường chân trời (`0.80–0.95`)** (chống cảm giác sa bàn trôi nổi)
 
-## 2. CLAY — Hình Khối, Liền Mạch Kitbash & Grounding *(Trọng tâm tối đa #1)*
+## 2. CLAY — Tổ Hợp Kiến Trúc, Đa Tầng, Liền Mạch Kitbash & Grounding *(Trọng tâm tối đa #1)*
+- [ ] **Compound Architecture Kitbashing & Multi-Layer Depth:** Khối kiến trúc/Hero chính được tổ hợp từ 2–5 model/module tạo hình khối mới giàu nhịp điệu (không đặt 1 model đơn lẻ đơn điệu); các tầng MG/BG xếp chồng 2–3 sub-layer so le trái–phải, có khe không gian rõ cho MIST & Fog Cards
 - [ ] Đủ 3 tầng chi tiết **Macro / Meso / Micro** + `COL_VFX_Organic` (Rule #5); bê tông lớn có **formwork seams / expansion joints / tie-rod holes / concrete spalling lộ cốt thép gỉ**; sàn nhà đổ nát có tường vỡ & xà bần; dây leo trên cao có thân/rễ bám dọc vết nứt từ dưới lên; dây cáp treo chùng bất đối xứng + ngàm móc sắt gỉ 2 đầu
 - [ ] **Kitbash Hero liền khối (`0` lỗ hở):** Không cắt rời chi/vai rồi vá tạm; đã kiểm tra **3 góc cận cảnh Hero (chính diện, trái 3/4, phải 3/4)** và không đẩy lỗi lưới sang Pha 5 che bằng rêu/dây leo
 - [ ] Có **Scale Cues** rõ ràng (bậc thang, thuyền, cửa sổ, đèn lồng, chim bay...) tạo cảm giác quy mô thực
@@ -37,11 +38,12 @@ Chạy checklist này ở **Pha 4 (trước Cổng duyệt #2 CLAY + MIST)**, **
 - [ ] **Light Motivation & Warm/Cool Focal Pool:** Hướng nắng/Key Light (`4200–5000K`) khớp **khoảng hở mây sáng gắt (`blown-out sky glow`)** khi có god-rays (không mâu thuẫn với trời overcast phẳng); Hero có rõ **rim light + core shadow** (không sáng đều phẳng lì) đối lập bóng râm lạnh `7500K+`
 - [ ] **Cứu Crushed Blacks FG:** Khối đá tiền cảnh không bị bóp thành mảng đen đặc chết; có phân tách sáng–tối rõ khối; `03_raw.png` tự đứng vững 85–90%
 
-## 5. COMP — Khí Quyển Phi Phá Hủy, Grading & Bộ 4-Pass Breakdown
-- [ ] **Fog Cards / VDB cloud wisps** (`visible_shadow = False`) đặt đúng khe tách tầng theo MIST, mềm tự nhiên không lộ mép phẳng
-- [ ] Blender 5.3 Compositor dùng `Mist` pass tạo sương có màu khí quyển thật (không trắng bệt `#FFFFFF`) + giảm nhẹ bão hòa vật xa + `AO` subtle multiply (tùy chọn)
-- [ ] `AgX` (`Base Contrast` hoặc `Medium High Contrast`) chuẩn, `Glare (Fog Glow)` dịu không cháy trắng, render sạch nhiễu (OpenImageDenoise), không đốm sáng từ đèn bounce (đã tắt `MI`, `Volume`, `Glossy`)
-- [ ] Đã xuất đủ **5 file** vào `01_Projects\<tên>\renders\`: `01_clay.png`, `02_mist.png`, `03_raw.png`, `04_comp.png` và ảnh ghép 2×2 **`00_breakdown_4pass.png`**
+## 5. COMP (`COMP_04_ATMOSPHERIC_MASTER`) — Khí Quyển Phi Phá Hủy, 4 Nhóm QC & Bộ 4-Pass Breakdown
+- [ ] **Clean Passes (`VL_CleanPasses`, 16 spp):** Tách `Mist`, `AO` và **Sky Mask độc lập** (không dùng Mist làm Sky Mask; `Sky Influence = 0%` với AO), loại trừ `COL_Volumetrics`/`COL_FogCards`/`Assets_Source`
+- [ ] **2–4 Khe Fog Cards / VDB cloud wisps (`COL_FogCards`, `visible_shadow = False`):** Đặt đúng khe tách tầng theo MIST, density thấp hòa nhập tự nhiên, không lộ mặt phẳng hay che silhouette Hero
+- [ ] **6 Module Compositor (`GRP_01`→`GRP_06`) & 14 Controls thật:** Mist màu khí quyển thật (cấm `#FFFFFF`, 0 banding), AO `8–15%` mềm không viền đen, `Fog Glow` dịu sau kiểm tra chống speckles, `Color Balance` sạch dưới `AgX - Base Contrast`, Vignette tâm đặt theo Hero cực nhẹ — **0 film grain, 0 vintage, 0 chromatic aberration mặc định**
+- [ ] **Output QC (4 nhóm A/B/C/D):** `0` speckles đen, `0` vỡ hạt volumetric, `0` cháy highlight/black clipping, tất cả 6 module bật/tắt độc lập hoạt động ổn định
+- [ ] Đã xuất đủ **5 file** vào `01_Projects\<tên>\renders\`: `01_clay.png`, `02_mist.png`, `03_raw.png`, `04_comp.png` và ảnh ghép 2×2 **`00_breakdown_4pass.png`** (kèm dọn `.blend` sạch `purge_orphans` cuối Pha 7)
 
 ---
 

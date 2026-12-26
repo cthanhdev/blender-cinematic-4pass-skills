@@ -5,9 +5,10 @@ description: >-
   concept art, render mẫu) qua official Blender Lab MCP (`blender_blender`). Tự động
   kích hoạt khi người dùng gửi ảnh tham chiếu hoặc yêu cầu dựng/chỉnh bố cục, ánh sáng,
   chiều sâu scene 3D để phối hợp các skill `asset-catalog`, `blender-cinematography`,
-  `blender-clay-mist`, `blender-lookdev` theo đúng thứ tự 7 pha tích hợp 4-Pass
-  (`CLAY → MIST → RAW → COMP`), ưu tiên mức CAO NHẤT vào CLAY & MIST, có Compare Loop
-  tối đa 2×3 vòng và tuân thủ tuyệt đối Cổng duyệt #1 (Model) & Cổng duyệt #2 (CLAY + MIST).
+  `blender-clay-mist`, `blender-lookdev` (và `blender-swarm-orchestrator` khi chạy `/swarm`)
+  theo đúng thứ tự 8 pha (Pha 0–7) tích hợp 4-Pass (`CLAY → MIST → RAW → COMP`), ưu tiên
+  mức CAO NHẤT vào CLAY & MIST, có Compare Loop tối đa 2×3 vòng và tuân thủ tuyệt đối
+  3 Cổng duyệt: #0 (Reference), #1 (Model) & #2 (CLAY + MIST).
 ---
 
 # Scene Director — Điều Phối Dựng Scene Từ Ảnh Tham Chiếu
@@ -59,7 +60,8 @@ Luôn dùng đúng tool của **Blender Lab MCP chính chủ** (tuyệt đối k
 - Render `preview_01_layout.png` bằng `render_viewport_to_path` → `read_file` đối chiếu ảnh gốc.
 
 ### Pha 4 — CLAY & MIST Mastery — TRỌNG TÂM TỐI ĐA #1 & #2 (kích hoạt `blender-clay-mist`)
-- Lắp các model đã duyệt đủ **4 tầng chi tiết**: **Macro (địa hình/khối lớn) → Meso (công trình, bậc thang, đường cắt, bevel) → Micro & Scale Cues (bụi cây, thuyền, chim bay, cửa sổ, lan can, scatter bảo vệ silhouette Hero) → Organic Breakup (`COL_VFX_Organic` — Rule #5):** rễ/dây leo ôm sát lan can–trụ, đá vụn 3D, vũng nước phản chiếu, đạo cụ kể chuyện, vật bay dọc luồng sáng và texture đồ họa tự vẽ bằng `image-generator` (Nano Banana). Tận dụng **`Bagapie`** (scatter nhẹ VRAM + Ivy), **`Sapling Tree Gen`**, **`Bool Tool`**, **`LoopTools`**, **`EdgeFlow`** (Rule #10) để dựng sạch & giữ Zero-Tear khi kitbash.
+- **Bước 4A — Compound Architecture Kitbashing & Multi-Layer Depth Orchestration:** Không đặt model đơn lẻ cho khối chính — bắt buộc **tổ hợp 2–5 model/module** thành kiến trúc mới độc bản, **xếp chồng 2–3 sub-layer so le trái–phải, cao–thấp (framing-within-framing)** và chừa khe không gian vật lý rõ cho MIST & Fog Cards.
+- Lắp các model đã duyệt đủ **4 tầng chi tiết**: **Macro (địa hình/khối lớn) → Meso (công trình tổ hợp, bậc thang, đường cắt, bevel) → Micro & Scale Cues (bụi cây, thuyền, chim bay, cửa sổ, lan can, scatter bảo vệ silhouette Hero) → Organic Breakup (`COL_VFX_Organic` — Rule #5):** rễ/dây leo ôm sát lan can–trụ, đá vụn 3D, vũng nước phản chiếu, đạo cụ kể chuyện, vật bay dọc luồng sáng và texture đồ họa tự vẽ bằng `image-generator` (Nano Banana). Tận dụng **`Bagapie`** (scatter nhẹ VRAM + Ivy), **`Sapling Tree Gen`**, **`Bool Tool`**, **`LoopTools`**, **`EdgeFlow`** (Rule #10) để dựng sạch & giữ Zero-Tear khi kitbash.
 - Ẩn đệ quy `Assets_Source` và ẩn mảnh tường/rào/sân thừa đi kèm model tải về.
 - **Xuất & tự kiểm định Bước 1 — CLAY (`01_clay.png`):** Shader trung tính kèm AO nổi khe khối, **bảo toàn Alpha lá cây/cỏ/chim** (ghi đè sạch cả nhánh `Subsurface`/`Translucent` sang xám trung tính; cấm `material_override` thô làm tán cây thành hộp vuông) và đọc rõ mặt nước/kính; đánh sáng 1 Key Light chéo kiểm tra Value Structure. **Bắt buộc chụp 3 góc cận cảnh Hero (chính diện + trái 3/4 + phải 3/4)** xác nhận kitbash liền khối (không cắt rời chi/vai rồi vá tạm, không đẩy lỗi lưới sang Pha 5 che bằng rêu/dây leo).
 - **Xuất & tự kiểm định Bước 2 — MIST (`02_mist.png`):** Bật `use_pass_mist = True`, `camera.show_mist = True`, Cycles `transparent_max_bounces >= 16`, chỉnh `Start / Depth / Falloff` (ưu tiên kiểm chứng `INVERSE_QUADRATIC` cho ngoại cảnh sâu `> 150 m` để tránh dồn tối vùng gần). Đảm bảo **`≥ 4–5` bậc xám tách bạch**, **flood-fill = `0` pixel lọt trời (`> 0.60`)** bên trong khối Hero, silhouette Hero tách nền sau tối thiểu **`+0.15` bậc**, và **cấm nền trắng rỗng (`1.000`) cắt cụt đường chân trời / hậu cảnh (Rule #4 — bắt buộc có dãy núi/đồi/skyline `0.78–0.94` phủ kín đường chân trời)**. Nếu dính lớp hoặc hở trắng → **sửa hình học 3D thực sự**, lặp tối đa 2–3 vòng nhỏ tới khi hoàn hảo.
@@ -71,10 +73,10 @@ Luôn dùng đúng tool của **Blender Lab MCP chính chủ** (tuyệt đối k
   - Áp dụng **Gu ánh sáng High-Contrast Soft Luminous (Rule #9)** + **Max Hay Playbook** (`Memory/reference-lighting.md`): Pitch-black reset → dùng **`Sun Position`** đồng bộ HDRI & đèn `SUN` → 1 Key Light mềm (`80–99%`, cấm sau lưng camera) → Shadow Blockers / 3D Vignette → Relight / Rim Light tách khối → Fake Bounce (tắt `MI`, `Volume`, `Glossy`) → Image-Plane Sky/HDRI khớp 100% hướng nắng. Kiểm tra bằng `scene.ray_cast` nếu tối bất thường.
   - Giữ `AgX - Base Contrast` / `Medium High Contrast`. Không dùng `Volume Scatter` toàn cảnh dày đặc gây nặng RTX 3050 4 GB (chỉ dùng 3D Volumetric cục bộ cho god-rays thật `VOL_*Beam`).
   - Bật đủ Render Passes (`Combined`, `Mist`, `AO`, `Emit`) → xuất **`03_raw.png`** sạch.
-- **Bước 4 — COMP (`04_comp.png` — 100% Blender 3D + Compositor phi phá hủy):**
-  - Khi có `COL_Volumetrics` (god-rays), tạo View Layer phụ **`VL_CleanPasses`** (`16 spp`, loại `COL_Volumetrics`/`COL_FogCards`/`Assets_Source`) cấp `Mist` + `AO` (sky-masked) sạch vào Compositor để triệt tiêu **100% đốm nhiễu đen (speckles)**.
-  - Bố trí **Fog Cards / VDB cloud wisps** (`COL_FogCards`, **`visible_shadow = False`**, texture mây/sương alpha có thể sinh bằng Nano Banana hoặc procedural) vào đúng khe tách tầng theo bản đồ MIST (đặc biệt sau lưng Hero và trên mặt nước/thung lũng).
-  - Xây dựng **Blender 5.3 Compositor (`scene.compositing_node_group`)**: `Mist` → `Color Ramp` điều khiển màu sương khí quyển (tuyệt đối không trắng bệt `#FFFFFF`) + giảm nhẹ bão hòa vật xa + `AO` subtle multiply (`8–15%`) + `Glare (Fog Glow)` + `Color Balance` + vignette/dispersion nhẹ → xuất **`04_comp.png`**.
+- **Bước 4 — COMP (`04_comp.png` — `COMP_04_ATMOSPHERIC_MASTER`, 100% Blender 3D + Compositor phi phá hủy):**
+  - Tạo View Layer phụ **`VL_CleanPasses`** (`16 spp`, loại `COL_Volumetrics`/`COL_FogCards`/`Assets_Source`) cấp `Mist` + `AO` + **Sky Mask độc lập** (không dùng Mist đơn thuần làm Sky Mask) để triệt tiêu **100% đốm nhiễu đen (speckles)**.
+  - Bố trí **2–4 khe Fog Cards / VDB cloud wisps** (`COL_FogCards`, **`visible_shadow = False`**) vào đúng các khe tách tầng theo `02_mist.png` (Gap 01 FG, Gap 02 Hero/MG, Gap 03 BG layers, Gap 04 Far atmo).
+  - Xây dựng **6 module Compositor Blender 5.3 (`scene.compositing_node_group`):** `GRP_01_MIST_GRADING` (màu khí quyển thực, cấm `#FFFFFF`) + `GRP_02_SKY_MASK` + `GRP_03_AO_INTEGRATION` (`8–15%`, `Sky Influence = 0%`) + `GRP_04_ATMOSPHERIC_GLOW` (`Fog Glow` nhẹ sau kiểm tra speckles) + `GRP_05_COLOR_BALANCE` (sạch, không vintage/film grain) + `GRP_06_VIGNETTE_OUTPUT` (tâm theo Hero cực nhẹ, không chromatic aberration mặc định) kèm 14 tham số điều khiển thật (`ENABLE_*`) → xuất **`04_comp.png`**.
 
 ### Pha 6 — VLM Compare Loop (Tối đa 2 chu kỳ × 3 vòng = 6 vòng, Có Reset Sạch Tránh Nhớ Lỗi)
 
@@ -94,15 +96,17 @@ Luôn dùng đúng tool của **Blender Lab MCP chính chủ** (tuyệt đối k
    - Áp dụng bản phân tích mới, lặp lại quy trình sửa & đối chiếu `ảnh gốc` tối đa **3 vòng nữa**.
    - **Điểm dừng cứng:** Khi hết Chu kỳ 2 (hoặc đạt chuẩn sớm hơn), **chọn bản output khớp & đẹp nhất** chuyển sang Pha 7 và báo cáo trung thực các điểm còn chênh lệch (nếu có).
 
-### Pha 7 — Validate & Final Cycles 4-Pass Render + Breakdown 2×2
-- Đối chiếu toàn bộ mục trong [visual-match-checklist.md](./references/visual-match-checklist.md) (ngưỡng đạt `≥ 8/10` hạng mục `Match/Close`, không dính Auto-Fail).
+### Pha 7 — Validate, Final Cycles 4-Pass Render + Breakdown 2×2 & Hậu Bàn Giao
+- Đối chiếu toàn bộ mục trong [visual-match-checklist.md](./references/visual-match-checklist.md) (ngưỡng đạt `≥ 8/10` hạng mục `Match/Close`, không dính Auto-Fail; nếu đang chạy `/swarm` thì chạy tổ soi `@micro-inspector` trước khi chốt).
 - Chuyển **Cycles GPU** với ngưỡng an toàn RTX 3050 4 GB (`volume_bounces <= 2`, `volume_step_rate >= 2.0`, `volume_max_steps <= 64`, `transparent_max_bounces >= 16`, OpenImageDenoise), render bản chốt (`1920×804` hoặc `3840×1608`) và xuất đủ **5 file** vào `01_Projects\<tên>\renders\`:
   - `01_clay.png`
   - `02_mist.png`
   - `03_raw.png`
   - `04_comp.png` *(ảnh final chính)*
   - `00_breakdown_4pass.png` *(ảnh ghép tự động lưới 2×2 có nhãn `CLAY | MIST | RAW | COMP`)*
+  *(Tùy chọn khi cần re-grade: xuất thêm `renders/passes/` gồm `clean_mist.exr`, `clean_ao.exr`, `sky_mask.exr` và `04_comp_validation.txt`.)*
 - Mở xem trực tiếp `04_comp.png` và `00_breakdown_4pass.png` bằng `read_file` và báo cáo trung thực mọi điểm còn chênh lệch (nếu có).
+- **Bước 7.5 — Chốt hậu bàn giao:** Dọn sạch file `.blend` chính (`purge_orphans`, lưu `relative paths`, bảo toàn `VL_CleanPasses` + `COMP_04_ATMOSPHERIC_MASTER`) và ghi ngắn gọn bài học kỹ thuật mới vào `Memory/style-lessons.md` nếu có.
 
 ---
 

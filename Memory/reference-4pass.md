@@ -21,8 +21,12 @@
 - Khi bỏ toàn bộ màu sắc và texture, mắt người và AI không còn bị đánh lừa bởi màu đẹp hay hiệu ứng glow — mọi lỗi về **khối thô (primitive), tỷ lệ sai, bố cục phẳng, đường chân trời gãy, khoảng trống vô nghĩa, hay silhouette dính chùm** lập tức hiện nguyên hình.
 - Một bức CLAY xuất sắc tự nó đã trông như một tác phẩm điêu khắc điện ảnh rõ xa–gần, rõ ánh sáng và đầy sức sống.
 
-### 1.2. Nguồn hình học ưu tiên & Chuẩn 3 tầng chi tiết (Macro → Meso → Micro)
+### 1.2. Tổ Hợp Kiến Trúc (Compound Assembly), Xếp Chồng Đa Lớp & Chuẩn 3 Tầng Chi Tiết (Macro → Meso → Micro)
 - **Ưu tiên nguồn lưới trước khi nghĩ tới tự nặn (Rule #1):** Để ảnh CLAY sắc nét, giàu tạo hình thực tế và không bị khối thô, luôn ưu tiên **tái sử dụng model high-poly trong `Model\` → tải model ngoài → kitbash ghép nhiều model sẵn có lại với nhau**; tự nặn chỉ là phương án cuối cùng bất đắc dĩ (và nếu buộc phải nặn, phải đầu tư cao độ vào tạo hình giải phẫu/kiến trúc sắc nét, không khối thô sơ).
+- **Bước 4A Bắt Buộc — Compound Architecture Kitbashing & Multi-Layer Depth Orchestration (Cấm "Single-Asset Placement"):**
+  - **Tổ hợp kiến trúc đa model:** Không lấy 1 model đơn lẻ đặt thẳng vào scene cho khối Hero/MG chính (rất dễ đơn điệu, mỏng khối). Bắt buộc kết hợp **2–5 model/module khác nhau** (bệ đá + cột/vòm + cầu thang + mái + tường vỡ + tượng) để định hình nên kiến trúc/landmark mới độc bản, có nhịp điệu, hốc sáng tối (negative space) và chiều dày thực.
+  - **Xếp chồng đa lớp & Điều phối khe sâu:** Trong mỗi tầng (đặc biệt MG & BG), xếp chồng **2–3 sub-layer so le trái–phải, cao–thấp** và **lồng khung trong khung (framing-within-framing)**, chủ động chừa khe không gian vật lý rõ giữa các tầng để `02_mist.png` tách bậc `≥ +0.15` và đặt vừa **2–4 Fog Cards** ở bước COMP.
+  - **Tỷ lệ nhịp điệu khối (Big / Medium / Small Shapes):** Cân đối ~60% khối lớn định bố cục, ~30% khối trung tạo kiến trúc, ~10% chi tiết nhỏ/Scale Cues tạo sức sống.
 1. **Macro (Khối lớn — 60–70% ấn tượng đầu tiên):**
    - Địa hình chính (vách núi, hẻm sông, đồi, khối kiến trúc lớn) phải có hình khối bất đối xứng tự nhiên, góc gãy sắc nét, phân bố nặng–nhẹ theo quy tắc 1/3 hoặc đối xứng động (leading corridor).
    - Cấm để khối hộp/mặt phẳng lớn trơn tru thiếu biến dạng.
@@ -111,39 +115,55 @@ Chỉ bắt đầu sau khi người dùng đã xác nhận **OK tại Cổng duy
 
 ---
 
-## Bước 4 — COMP Mastery (100% Blender 3D + Compositor Phi Phá Hủy)
+## Bước 4 — COMP Mastery (`COMP_04_ATMOSPHERIC_MASTER` — 100% Blender 3D + Compositor Phi Phá Hủy)
 
-Biến bản RAW thành ảnh điện ảnh hoàn chỉnh mà **giữ nguyên 100% khả năng quay video / di chuyển camera 3D**:
+Biến bản RAW thành ảnh điện ảnh hoàn chỉnh mà **giữ nguyên 100% khả năng quay video / di chuyển camera 3D**, không dùng hậu kỳ ngoài Blender và **không dùng Compositor để che giấu lỗi 3D Render**:
 
-### 4.1. Lớp 3D Atmospheric Wisps (Fog Cards & VDB Cloud Wisps)
-- Đặt các **Fog Cards** (tấm plane mỏng hướng camera mang ảnh mây/sương alpha vẽ bằng **Nano Banana** hoặc procedural noise có falloff biên tròn mượt về `0`) hoặc khối **VDB Cloud Wisps** nhẹ vào **đúng các khe tách tầng đã nhìn thấy trên ảnh MIST**:
-  - Đặc biệt đặt 1 dải sương/mây mỏng **ngay sau lưng Hero** (tách hoàn toàn Hero khỏi vách núi/hậu cảnh phía sau) và vài dải sương thấp là là trên mặt nước/hẻm núi.
-  - **Bắt buộc tắt `visible_shadow = False`** trên mọi Fog Card để không đổ bóng đen giả xuống cảnh!
+### 4.1. View Layer Dữ Liệu Sạch (`VL_CleanPasses`)
+Bắt buộc tạo View Layer phụ đặt tên chính xác **`VL_CleanPasses`** độc lập với Volumetrics của Main View Layer:
+- **Samples:** `16 spp` (kiểm tra denoising riêng từng pass).
+- **Passes bắt buộc:** `Mist Pass` (`use_pass_mist = True`), `AO Pass` (`use_pass_ambient_occlusion = True`) và **Sky Mask độc lập** (bật `film_transparent = True` lấy `1 - Alpha`, hoặc `Environment` pass — **tuyệt đối không dùng Mist đơn thuần làm Sky Mask** vì Mist đo khoảng cách chứ không phân loại bầu trời).
+- **Collection Exclusion (chỉ exclude trong `VL_CleanPasses`, không xóa khỏi Scene):** `COL_Volumetrics`, `COL_FogCards`, `Assets_Source` (và VDB Cloud Wisps nếu có).
+- Kiểm tra `Mist` chuyển tiếp mượt & `AO` không black clipping/noise trước khi nối vào Compositor.
 
-### 4.2. Mạng Node Compositor Chuẩn Blender 5.3 (`scene.compositing_node_group`)
-> **Quy tắc tách View Layer `VL_CleanPasses` (Bắt buộc khi scene có `COL_Volumetrics` / God-Rays):** Trong Cycles, các khối `Volume Scatter` cục bộ sẽ chặn ngẫu nhiên tia `Mist` gây **đốm nhiễu đen (speckles)** lên toàn bộ vùng tia nắng trong `04_comp.png`, còn pass `AO` trả `0.0` ở nền trời. Luôn tạo một View Layer phụ **`VL_CleanPasses`** (`samples = 16`, tắt `COL_Volumetrics`, `COL_FogCards`, `Assets_Source`) chỉ để xuất `Mist` + `AO` sạch 100% (kèm sky-mask `Mist < 0.992` và blur nhẹ `1.5 px` cho AO) nối vào `scene.compositing_node_group` — giữ trọn **100% khả năng quay video 3D**!
+### 4.2. Atmospheric Elements (`COL_FogCards` — 2–4 Khe Phân Tầng Theo MIST)
+Đặt **Fog Cards** (hoặc VDB Cloud Wisps) trong `COL_FogCards` vào đúng **2–4 khe tách tầng** xác định từ `02_mist.png` (không phủ đồng đều toàn scene):
+- **Gap 01:** Tạo lớp sương phân tách tiền cảnh (FG).
+- **Gap 02:** Tách chủ thể Hero khỏi trung cảnh ngay sau lưng.
+- **Gap 03:** Tăng chiều sâu giữa các tầng hậu cảnh (MG-Back / Far-MG).
+- **Gap 04:** Bổ sung lớp khí quyển xa nếu cần.
+- **Kỹ thuật bắt buộc:** `visible_shadow = False` trên mọi Fog Card; density đủ thấp giữ độ trong hình ảnh; anisotropy khớp hướng sáng chính; không lộ mép mặt phẳng hay tạo vùng trắng giả che lỗi ánh sáng.
 
-Xây dựng chuỗi xử lý sạch, phi phá hủy từ `CompositorNodeRLayers` (Combined chính) + `VL_CleanPasses` (`Mist`, `AO`):
+### 4.3. Kiến Trúc 6 Module Compositor Blender 5.3 (`COMP_04_ATMOSPHERIC_MASTER`)
+Tất cả dựng trong `scene.compositing_node_group` (Blender 5.3 API, tạo Node Group bằng `bpy.data.node_groups.new(name, 'CompositorNodeTree')` và khai báo socket bằng `ng.interface.new_socket(...)`) gồm **6 module rõ ràng**:
 
-1. **Atmospheric Perspective từ `Mist` Pass (Linh hồn chiều sâu):**
-   - `Mist` → `Color Ramp` (khóa điểm đen để FG trong veo không đục, kéo điểm trắng kiểm soát cường độ mờ xa).
-   - **Tách màu & Giảm bão hòa theo chiều sâu:**
-     - Dùng `Mist (đã qua Ramp)` làm `Factor` của nhánh **Desaturation** (`Hue/Saturation/Value` giảm Saturation nhẹ `0.65–0.85` ở xa) + **Mist Color Tint** (`Mix` chế độ `Mix` hoặc `Screen` nhẹ ở `Fac 0.25–0.55` với màu khí quyển thật: xanh lam/cyan mát cho ban ngày, vàng cam dịu cho golden hour — **cấm dùng màu trắng thuần `#FFFFFF`**).
-   - *(Lưu ý Skybox)* Nếu dùng HDRI trời có mây đẹp, loại trừ vùng nền trống (`Mist >= 0.995` hoặc mask `Alpha`) để sương Mist không làm bạc bầu trời.
-2. **AO Subtle Contact Punch (Tùy chọn `8–15%`):**
-   - `AO` pass → `Mix (Multiply, Fac = 0.08–0.15)` giúp ghim chặt bóng tiếp xúc ở khe đá, chân cột, tán cây mà không làm tối đục ảnh.
-3. **Lighting Glow & Specular Bloom:**
-   - `CompositorNodeGlare` (`Type = 'Fog Glow'`, `Threshold = 1.0–1.3`, `Strength = 0.20–0.35`, `Size = 7–8`) tạo quầng sáng nắng mượt trên mặt nước lấp lánh, đỉnh mái/viền rim-light và khe mây nắng.
-4. **Cinematic Color Grading (`Color Balance` Lift/Gamma/Gain):**
-   - Thêm sắc xanh/teal rất nhẹ vào vùng bóng (**Lift**), giữ trung tính sạch (**Gamma**), nâng ấm nắng tinh tế ở vùng sáng (**Gain**) — luôn kiểm soát dưới **`AgX - Base Contrast` / `Medium High Contrast`**, không bệt đen vùng tối.
-5. **Optical Finishing tinh tế:**
-   - Vignette mềm (`Ellipse Mask → Blur → Mix Multiply` rất nhẹ ở 4 góc, không làm tối quá tay).
-   - `Lens Distortion` siêu nhẹ (`Dispersion = 0.002–0.004`) tạo cảm giác ống kính điện ảnh thật.
+1. **`GRP_01_MIST_GRADING` (Atmospheric Depth):**
+   - Dùng `Mist` từ `VL_CleanPasses` điều khiển độ mờ xa, giảm nhẹ tương phản & saturation hậu cảnh có kiểm soát, giữ nguyên độ nét tiền cảnh và silhouette Hero.
+   - Bảng màu khí quyển khởi điểm (tùy chỉnh theo môi trường & hướng sáng, **cấm `#FFFFFF`**): **Neutral Mist `#A9B9B5`** | **Cool Mist `#91A5B5`** | **Warm Mist `#B9AD98`**. Không color banding.
+2. **`GRP_02_SKY_MASK` (Tách bầu trời độc lập khỏi AO):**
+   - Tách sky region từ `Alpha` / `Environment` pass độc lập với Mist, làm mềm biên bằng `SKY_MASK_FEATHER` (`0.5–1.5 px`) để bầu trời có **`Sky Influence = 0%`** (không bị AO multiply tối), giữ nguyên AO tự nhiên trên địa hình/kiến trúc.
+3. **`GRP_03_AO_INTEGRATION` (Kiểm soát Ambient Occlusion):**
+   - `AO` (đã qua Sky Mask) nhân `Multiply` với `AO_STRENGTH` khởi điểm **`8–15%`** (mặc định **`10%`**), `Black Clipping = Disabled`, chuyển biên mềm, không tạo viền đen quanh vật thể.
+4. **`GRP_04_ATMOSPHERIC_GLOW` (Fog Glow & Speckles Prevention):**
+   - `CompositorNodeGlare` (`Type = 'Fog Glow'`, `Quality = 'HIGH'`, `Threshold` đủ cao tránh loang vùng trung tính, `Strength` nhẹ).
+   - **Speckles Prevention bắt buộc trước khi vào Glare:** Kiểm tra noise vùng volumetric, tăng sampling / chỉnh `volume_step_rate` / kiểm tra cường độ nguồn sáng — **cấm dùng Fog Glow hoặc Blur mạnh để che speckles hay thay thế god-rays 3D thật**.
+5. **`GRP_05_COLOR_BALANCE` (Cinematic Color Management):**
+   - `Lift / Gamma / Gain` giữ Shadows sạch (không bệt), Midtones bảo toàn màu vật liệu gốc, Highlights ấm nhẹ nếu hợp nguồn sáng, Background giảm saturation vừa phải dưới **`AgX - Base Contrast`**. **Cấm vintage, cấm film grain, cấm washed-out.**
+6. **`GRP_06_VIGNETTE_OUTPUT` (Controlled Optical Framing):**
+   - Tâm vignette đặt **theo vị trí Hero**, cường độ giảm sáng rất nhẹ, chuyển tiếp mềm, không viền đen góc ảnh. **KHÔNG dùng film grain, KHÔNG dùng chromatic aberration / lens dispersion mặc định** (đồng nhất với Rule #9).
 
-### 4.3. Tự động xuất đủ 4 Pass + Ảnh Breakdown 2×2
-Mỗi khi hoàn tất scene, xuất đầy đủ vào `01_Projects\<tên>\renders\`:
+### 4.4. Bảng Điều Khiển Phi Phá Hủy Tập Trung (14 Controls Thật — Cấm Dummy Socket)
+Mọi tham số phải nối trực tiếp vào node hoạt động thật:
+- **Thông số chỉnh:** `MIST_STRENGTH`, `MIST_COLOR`, `MIST_SATURATION`, `AO_STRENGTH`, `SKY_MASK_FEATHER`, `GLOW_STRENGTH`, `GLOW_THRESHOLD`, `CONTRAST`, `COLOR_BALANCE`, `VIGNETTE_STRENGTH`.
+- **Công tắc bật/tắt độc lập:** `ENABLE_MIST`, `ENABLE_AO`, `ENABLE_GLOW`, `ENABLE_VIGNETTE`.
+
+### 4.5. Tiêu Chuẩn Nghiệm Thu 4 Nhóm & Đầu Ra Bắt Buộc
+Kiểm định ở độ phân giải cuối trước khi xuất: **(A) Image Quality** (0 speckles, 0 vỡ hạt volumetric, 0 Mist banding, 0 viền đen/cháy highlight/black clipping), **(B) Atmospheric Quality** (phân tầng rõ, Mist màu thật, Fog Cards hòa nhập, không trắng đục), **(C) Color Quality** (nhất quán, không oversaturation/vintage/washed-out), **(D) Technical Quality** (6 module bật/tắt được, không đứt link, không lỗi Python API).
+
+Xuất đầy đủ vào `01_Projects\<tên>\renders\`:
 1. `01_clay.png`
 2. `02_mist.png`
 3. `03_raw.png`
 4. `04_comp.png` *(ảnh final chính thức)*
-5. `00_breakdown_4pass.png` *(lưới 2×2: trên-trái `CLAY`, trên-phải `MIST`, dưới-trái `RAW`, dưới-phải `COMP`, kèm nhãn sạch ở góc dưới-trái từng ô để đối chiếu toàn trình & làm portfolio)*.
+5. `00_breakdown_4pass.png` *(lưới 2×2: `CLAY | MIST | RAW | COMP`)*
+- *(Tùy chọn cho dự án production cần re-grade)*: `renders/passes/` (`clean_mist.exr`, `clean_ao.exr`, `sky_mask.exr`) + `04_comp_validation.txt`. File `.blend` chính lưu đủ `VL_CleanPasses` + `COMP_04_ATMOSPHERIC_MASTER` + 6 `GRP_*` sau khi `purge_orphans`.
