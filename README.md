@@ -6,28 +6,31 @@ Bộ **AI Agent Skills, Memory Rules & Auto-Router** cho quy trình dựng scene
 
 ## Tổng quan kiến trúc
 
-### 1. Chuỗi 5 Skill phối hợp theo 7 Pha (`AGENTS.md`)
+### 1. Chuỗi 6 Skill phối hợp theo 8 Pha (Pha 0–7) (`AGENTS.md`)
 
 | Pha | Skill | Bước 4-Pass | Mục tiêu chính |
 | :-: | :--- | :---: | :--- |
-| **1** | `scene-director` | Chuẩn bị | Phân tích ảnh tham chiếu, khóa Depth Ladder 4–5 bậc |
+| **0** | `scene-director` | Chuẩn hóa Ref | Chuẩn hóa 1 ảnh hoặc mix nhiều ảnh thành Master Reference `2.39:1` theo gu High-Contrast Soft Luminous, **Cổng duyệt #0 (`Reference Gate`)** |
+| **1** | `scene-director` | Chuẩn bị | Phân tích ảnh Master Reference, khóa Depth Ladder 5 bậc |
 | **2** | `asset-catalog` | Asset | Chọn model theo 4 cấp (Rule #1), nâng cấp đa lớp PBR, **Cổng duyệt #1 (Model Gate)** |
 | **3** | `blender-cinematography` + `blender-clay-mist` | `1. CLAY` (Blockout) | Khóa camera Cine `2.39:1`, tiêu cự, bố cục Macro/Meso & grounding `0.0mm` |
-| **4** | `scene-director` + `blender-clay-mist` | `1. CLAY` & `2. MIST` | Lắp đủ Macro/Meso/Micro + Scale Cues + `COL_VFX_Organic`; xuất `01_clay.png` & `02_mist.png`, **Cổng duyệt #2 (`CLAY + MIST Gate`)** |
-| **5** | `blender-lookdev` + `blender-clay-mist` | `3. RAW` → `4. COMP` | Bật full PBR + Max Hay Lighting → `03_raw.png`; Fog Cards + Blender 5.3 Compositor phi phá hủy → `04_comp.png` |
-| **6** | `scene-director` | Kiểm định | VLM Compare Loop (tối đa 2 chu kỳ × 3 vòng) đối chiếu ảnh gốc |
-| **7** | `scene-director` + `blender-lookdev` + `blender-clay-mist` | Xuất 4-Pass | Xuất đủ `01_clay`, `02_mist`, `03_raw`, `04_comp` và ghép `00_breakdown_4pass.png` (2×2) |
+| **4** | `scene-director` + `blender-clay-mist` | `1. CLAY` & `2. MIST` | **Bước 4A:** Tổ hợp kiến trúc 2–5 module + xếp chồng đa lớp + `COL_VFX_Organic`; xuất `01_clay.png` (kèm 3 góc cận Hero) & `02_mist.png` (5 bậc, 0 lọt trời), **Cổng duyệt #2 (`CLAY + MIST Gate`)** |
+| **5** | `blender-lookdev` + `blender-clay-mist` | `3. RAW` → `4. COMP` | Bật Multi-Texture PBR + High-Contrast Soft Luminous + Max Hay → `03_raw.png`; **`COMP_04_ATMOSPHERIC_MASTER`** (`VL_CleanPasses` + 2–4 khe Fog Cards + 6 `GRP_*` Node Groups + 14 controls) → `04_comp.png` |
+| **6** | `scene-director` *(+ `blender-swarm-orchestrator`)* | Kiểm định | VLM Compare Loop (tối đa 2 chu kỳ × 3 vòng, có Reset sạch) + tổ soi `@micro-inspector` (nếu chạy `/swarm`) |
+| **7** | `scene-director` + `blender-lookdev` + `blender-clay-mist` | Xuất 4-Pass & Chốt | Xuất đủ `01_clay`, `02_mist`, `03_raw`, `04_comp`, ghép `00_breakdown_4pass.png` (2×2) + dọn `.blend` (`purge_orphans`) |
 
 ### 2. Các quy tắc cốt lõi (`Memory/rules.md`)
 
 - **Rule #1:** Ưu tiên asset 4 cấp: Tái sử dụng `Model\_Asset_Catalog\` → Tải ngoài (Tầng 1: Fab & Poly Haven; Tầng 2: Sketchfab, BlenderKit & CC0 miễn phí) → Kitbash ghép nhiều model → Tự nặn là phương án cuối cùng + **Cổng duyệt #1 (Model Gate)**.
 - **Rule #2:** Khung hình điện ảnh **Cine `2.39:1`** mặc định.
 - **Rule #3:** Thư viện preview thống nhất `Model\_Asset_Catalog\` & tự động cập nhật khi có model mới.
-- **Rule #4:** Cấm tấm chắn phẳng cụt chiều sâu; ưu tiên lặp kiến trúc, không gian nối tiếp và god-rays cục bộ.
-- **Rule #5:** Phá cảm giác lắp ghép (`COL_VFX_Organic`) & bắt buộc **Multi-Material / Multi-Texture Layering** (2–4 lớp texture + mask AO/Pointiness/Normal.Z/Noise).
-- **Rule #6:** Quy trình **4-Pass (`CLAY → MIST → RAW → COMP`)**, trọng tâm cao nhất ở `CLAY` & `MIST`, bắt buộc **Cổng duyệt #2 (`CLAY + MIST Gate`)** và xuất Breakdown 2×2.
+- **Rule #4:** Cấm tấm chắn phẳng cụt chiều sâu & cấm nền trắng rỗng `#FFFFFF` (`1.000`) cắt cụt đường chân trời; ưu tiên lặp kiến trúc, không gian nối tiếp, 2–3 lớp silhouette chân trời và god-rays cục bộ.
+- **Rule #5:** Phá cảm giác lắp ghép (`COL_VFX_Organic`) & bắt buộc **Multi-Material / Multi-Texture Layering** (2–4 lớp texture + mask AO/Pointiness/Normal.Z/Noise) + Waterline Contact.
+- **Rule #6:** Quy trình **4-Pass (`CLAY → MIST → RAW → COMP`)**, trọng tâm cao nhất ở `CLAY` (Compound Assembly + Multi-Layer Depth) & `MIST` (5 bậc), bắt buộc **Cổng duyệt #2 (`CLAY + MIST Gate`)**, **`COMP_04_ATMOSPHERIC_MASTER`** (6 module phi phá hủy) và xuất Breakdown 2×2.
 - **Rule #7:** Fallback tạo ảnh qua **Antigravity Browser → Gemini Web** khi Nano Banana quá tải (`HTTP 503`), giữ lại ≥ 50% hạn mức ngày.
 - **Rule #8:** Đồng bộ mọi thay đổi `Memory/`, `.agents/skills/`, `AGENTS.md` lên repo này qua nhánh feature → cập nhật `CHANGELOG.md` → Pull Request → **Squash & merge**.
+- **Rule #9:** Pha 0 chuẩn hóa/mix Master Reference + **Cổng duyệt #0 (`Reference Gate`)** & gu ánh sáng mặc định **High-Contrast Soft Luminous & Crystal Clarity** (không film-look).
+- **Rule #10:** Tận dụng đúng **11 Blender 5.3.1 extensions** miễn phí đã cài sẵn theo từng pha (`A.N.T.Landscape`, `Archimesh`, `Extra Mesh Objects`, `Bagapie`, `Sapling Tree Gen`, `Bool Tool`, `LoopTools`, `EdgeFlow`, `Sun Position`, `Ucupaint`, `Node Wrangler`).
 
 ---
 
@@ -40,12 +43,12 @@ blender-cinematic-4pass-skills/
 ├── .gitignore                         # Bỏ qua file tạm / OS / editor
 ├── .github/
 │   └── pull_request_template.md       # Mẫu mô tả PR chuẩn
-├── AGENTS.md                          # Auto-Router 7 pha & thứ tự ưu tiên rules
+├── AGENTS.md                          # Auto-Router 8 pha & thứ tự ưu tiên rules
 ├── Memory/
 │   ├── README.md                      # Mục lục Memory
-│   ├── rules.md                       # Rule #1 – #8
-│   ├── reference-4pass.md             # Chuẩn kỹ thuật 4-Pass (CLAY/MIST/RAW/COMP)
-│   ├── reference-lighting.md          # Max Hay Lighting Playbook
+│   ├── rules.md                       # Rule #1 – #10
+│   ├── reference-4pass.md             # Chuẩn kỹ thuật 4-Pass (CLAY/MIST/RAW/COMP_04)
+│   ├── reference-lighting.md          # High-Contrast Soft Luminous + Max Hay Playbook
 │   ├── reference-models.md            # Chuẩn model, PBR & nguồn tải
 │   ├── reference-structure.md         # Chuẩn bố cục & chiều sâu tham chiếu
 │   └── style-lessons.md               # Bài học rút kinh nghiệm qua từng scene
@@ -55,6 +58,10 @@ blender-cinematic-4pass-skills/
         ├── blender-cinematography/SKILL.md
         ├── blender-clay-mist/SKILL.md
         ├── blender-lookdev/SKILL.md
+        ├── blender-swarm-orchestrator/
+        │   ├── SKILL.md
+        │   └── references/
+        │       └── swarm-roster.md
         └── scene-director/
             ├── SKILL.md
             └── references/
