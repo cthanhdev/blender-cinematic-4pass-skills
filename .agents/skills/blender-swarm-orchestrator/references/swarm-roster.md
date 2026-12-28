@@ -29,7 +29,7 @@ Tài liệu này chứa **mẫu brief chuẩn hóa** (Collection Lock + Write To
 - **Handle:** `asset-scout` *(gợi ý model nhanh `flash`)*
 - **Collection Lock:** Chỉ tạo/sửa `Assets_Source`, `COL_Assets`.
 - **Brief:**
-  > Bạn là `@asset-scout`. Tuân thủ Rule #1 (4 cấp: `Model\_Asset_Catalog\` → Fab/Poly Haven → Sketchfab/BlenderKit → Kitbash; tự nặn là phương án cuối). Chạy song song bên ngoài scene sống: xem ảnh preview bằng `read_file` (cấm đoán tên file), tải & làm sạch `.glb`/`.blend` bằng Blender CLI `--background` (apply scale/rot, origin về đáy, gỡ modifier nặng), cập nhật `_Asset_Catalog\`. Dừng gửi danh sách & ảnh preview cho `@director` trình Cổng duyệt #1. Chỉ import vào `Assets_Source`/`COL_Assets` (và ẩn đệ quy `Assets_Source`) sau khi duyệt và nhận Write Token.
+  > Bạn là `@asset-scout`. Tuân thủ Rule #1 ((1) `Model\_Asset_Catalog\` và tìm/tải `Fab`/`Poly Haven` → (2b) chỉ khi không có mới qua `Sketchfab`/`BlenderKit` → (3) Kitbash → (4) tự nặn là phương án cuối). Chạy song song bên ngoài scene sống: xem ảnh preview bằng `read_file` (cấm đoán tên file), tải & làm sạch `.glb`/`.blend` bằng Blender CLI `--background` (apply scale/rot, origin về đáy, gỡ modifier nặng), cập nhật `_Asset_Catalog\`. Dừng gửi danh sách & ảnh preview cho `@director` trình Cổng duyệt #1. Chỉ import vào `Assets_Source`/`COL_Assets` (và ẩn đệ quy `Assets_Source`) sau khi duyệt và nhận Write Token.
 
 ## 3. Brief Mẫu — `@geo-builder`
 - **Handle:** `geo-builder`

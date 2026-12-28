@@ -4,6 +4,14 @@ Mọi thay đổi đáng chú ý của bộ skill, memory và rules được ghi
 
 ---
 
+## [1.7.1] - 2026-12-28
+
+### Changed
+- **Cập nhật thứ tự ưu tiên Rule #1 đồng bộ toàn hệ thống:** **(1) Tái sử dụng `Model\_Asset_Catalog\` và Tìm & tải `Fab` / `Poly Haven`** → **(2b) chỉ khi không có mới qua `Sketchfab` / `BlenderKit` & nguồn miễn phí không login** → **(3) Kitbash ghép nhiều model sẵn có** → **(4) Tự nặn (phương án cuối cùng)**.
+  - Đồng bộ trên: `AGENTS.md`, `Memory/rules.md`, `Memory/README.md`, `Memory/reference-models.md`, `.agents/skills/asset-catalog/SKILL.md`, `.agents/skills/scene-director/SKILL.md`, `.agents/skills/blender-swarm-orchestrator/references/swarm-roster.md`.
+
+---
+
 ## [1.7.0] - 2026-12-28
 
 ### Added, Fixed & Changed

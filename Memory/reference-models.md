@@ -1,7 +1,7 @@
 # Chuẩn bám sát Model, Vật liệu & Thảm thực vật
 
 > Tuân thủ **Rule #1, #3, #5, #7** trong [rules.md](rules.md): **Thứ tự ưu tiên 4 cấp bắt buộc (tối thiểu hóa tuyệt đối việc tự nặn):**
-> **(1) Tìm & tái sử dụng tối đa `Model\_Asset_Catalog\`** (xem ảnh trực quan, tách ghép module sẵn có) → **(2) Tìm & tải model ngoài** (Tầng 1: `Fab`, `Poly Haven` → Tầng 2: `Sketchfab`, `BlenderKit` & nguồn miễn phí không login) → **(3) Kitbashing: kết hợp nhiều model sẵn có lại với nhau** để dựng vật thể/bối cảnh → **(4) Tự nặn CHỈ là phương án CUỐI CÙNG** khi cả 3 bước trên đều không khả thi. Mọi model đều bắt buộc **nâng cấp đa lớp PBR / nhiều loại texture** (dùng Nano Banana hoặc **Antigravity Browser → Gemini Web** khi quá tải 503, dừng ngay nếu hạn mức ngày còn ≤ 50%) → render preview cập nhật `_Asset_Catalog\` → **dừng chờ duyệt OK**.
+> **(1) Tái sử dụng `Model\_Asset_Catalog\` và Tìm & tải `Fab` / `Poly Haven`** (xem ảnh trực quan, tách ghép module sẵn có; tìm/tải ưu tiên chuẩn PBR cao nhất) → **(2b) Nếu (1) không có mới qua `Sketchfab`, `BlenderKit` & nguồn miễn phí không login** → **(3) Kitbashing: kết hợp nhiều model sẵn có lại với nhau** để dựng vật thể/bối cảnh → **(4) Tự nặn CHỈ là phương án CUỐI CÙNG** khi cả 3 bước trên đều không khả thi. Mọi model đều bắt buộc **nâng cấp đa lớp PBR / nhiều loại texture** (dùng Nano Banana hoặc **Antigravity Browser → Gemini Web** khi quá tải 503, dừng ngay nếu hạn mức ngày còn ≤ 50%) → render preview cập nhật `_Asset_Catalog\` → **dừng chờ duyệt OK**.
 
 ---
 
