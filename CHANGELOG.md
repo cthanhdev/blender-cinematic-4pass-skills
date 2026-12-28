@@ -4,6 +4,25 @@ Mọi thay đổi đáng chú ý của bộ skill, memory và rules được ghi
 
 ---
 
+## [1.7.0] - 2026-12-28
+
+### Added, Fixed & Changed
+- **Nâng cấp `scripts/blender_4pass_helpers.py` khớp 100% đặc tả `COMP_04_ATMOSPHERIC_MASTER` & vá 3 lỗi thực tế (đã kiểm chứng headless trên Blender 5.3.1):**
+  - **6 Module Node Group + 14 socket điều khiển thật (zero dummy sockets):** Triển khai đầy đủ `GRP_01_MIST_GRADING` (kèm desaturation theo `MIST_SATURATION`), `GRP_02_SKY_MASK` (`Env` độc lập + `SKY_MASK_FEATHER`), `GRP_03_AO_INTEGRATION` (`Sky Influence = 0%`), `GRP_04_ATMOSPHERIC_GLOW` (`Quality = 'High'`), `GRP_05_COLOR_BALANCE` (`CONTRAST` + `Type = 'Lift/Gamma/Gain'`), `GRP_06_VIGNETTE_OUTPUT` (đặt tâm theo `hero_center` + bán kính blur tỉ lệ theo độ rộng ảnh `max(16, w * 0.11)`), kèm 4 công tắc `ENABLE_MIST / ENABLE_AO / ENABLE_GLOW / ENABLE_VIGNETTE`.
+  - **CLAY override đệ quy xuyên `ShaderNodeGroup`:** `_material_has_alpha_cutout` và `_neutralize_shader_tree_recursive` duyệt đệ quy vào nhóm node lồng nhau (dành cho asset thực vật Poly Haven), clone tạm `node_tree` để **không sửa dữ liệu gốc**, giữ nguyên nhánh `Alpha`, khử sạch `Base Color`/`Diffuse`/`Subsurface`/`Translucent`/`Emission` và tự dọn toàn bộ datablock tạm khi thoát context.
+  - **Nhãn bitmap zero-dependency cho `compose_breakdown_2x2`:** Nhánh fallback `numpy` (khi thiếu Pillow) tự vẽ badge `CLAY | MIST | RAW | COMP` sắc nét trực tiếp bằng font bitmap `5×7`.
+- **Đồng bộ & tinh gọn tài liệu (Single Source of Truth):**
+  - Sửa enum `Quality = 'HIGH'` → `'High'` trong `Memory/reference-4pass.md`.
+  - Bổ sung ngoại lệ 1 dòng cho **Isometric / Diorama cô lập** trong Rule #4 (`Memory/rules.md` & `Memory/reference-4pass.md`).
+  - Rút gọn phần lặp nguyên văn tại Mục 3 của `AGENTS.md` để trỏ thẳng về `Memory/rules.md` (giảm token lặp cho `/swarm`).
+  - Ghi nhận bài học quản lý scene lớn theo Layer khóa chỉ đọc (`LAYER_STATE.md` + `STEPS_FLOW.md` từ `19_TwinArch_Cliff_Citadel`) vào `Memory/style-lessons.md`.
+  - Bổ sung `.gitattributes` chuẩn hóa `eol=lf` cho `*.py` và `*.md` trên repo đồng bộ để tránh diff CRLF/LF ảo.
+- **Kiểm toán `47` cảnh báo `MISSING_TEX` trong `Model\_Asset_Catalog\catalog.json`:**
+  - `20` mục `Rare_Coral_Pack_20` thực sự thiếu toàn bộ ảnh trên đĩa → gắn cờ **`SKIP_MISSING_TEX`** (`UNRESOLVED_MISSING_TEX`) để tránh chọn nhầm (không xóa file gốc).
+  - `23` mục `VEG_Meadow_And_Pine` (đã xác nhận **20/20** ảnh có sẵn trong `Poly Haven\`) và `4` mục còn lại → gắn cờ **`RECOVERABLE_TEX`** (`RECOVERABLE_PH_PATH` / `RECOVERABLE_LOCAL_TEX`).
+
+---
+
 ## [1.6.0] - 2026-12-28
 
 ### Added & Changed (Giữ nguyên 100% ánh sáng gốc `Memory/reference-lighting.md`)

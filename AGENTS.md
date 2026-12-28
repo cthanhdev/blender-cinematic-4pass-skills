@@ -30,31 +30,16 @@ Bất cứ khi nào người dùng gửi **ảnh tham chiếu** hoặc yêu cầ
 
 ---
 
-## 3. Quy tắc cốt lõi luôn áp dụng (kể cả ngoài luồng ảnh tham chiếu)
+## 3. Quy tắc cốt lõi (Single Source of Truth → `Memory/rules.md`)
 
-1. **Không đoán model qua tên file — bắt buộc xem ảnh trong `Model\_Asset_Catalog\`:**
-   - Lọc ứng viên trong `catalog.json` / `contact_sheets\` và dùng `read_file` mở xem trực tiếp ảnh preview để đánh giá dáng, PBR, kích thước `W×D×H`, số poly và cảnh báo `MISSING_TEX`.
-2. **Thứ tự ưu tiên Asset 4 cấp — Tối thiểu hóa tuyệt đối việc tự nặn (Rule #1):**
-   - **Cấp 1 (Ưu tiên cao nhất):** Tái sử dụng tối đa tài nguyên sẵn có trong `Model\_Asset_Catalog\` (xem ảnh trực quan, tách ghép module sạch từ pack có sẵn).
-   - **Cấp 2:** Tìm & tải model có sẵn trên web (**Tầng 1:** `Fab` & `Poly Haven` → **Tầng 2:** `Sketchfab`, `BlenderKit` & nguồn miễn phí khác; gặp login/paywall/CAPTCHA thì báo người dùng hoặc đổi nguồn miễn phí không cần login).
-   - **Cấp 3 (Bắt buộc thử trước khi nghĩ đến nặn):** **Kitbashing — kết hợp / ghép nhiều model sẵn có lại với nhau** để dựng ra vật thể hoặc bối cảnh mong muốn.
-   - **Cấp 4 (Phương án CUỐI CÙNG — tránh tối đa nhất có thể):** Chỉ tự nặn khi cả 3 bước trên đều không làm được nữa, và phải chú trọng tạo hình sắc nét.
-   - Sau khi lấy/ghép model, **luôn tinh chỉnh đa lớp PBR/texture** (nhiều chất liệu + pha trộn nhiều texture) cho nổi khối & hợp mood dự án.
-3. **Tự động render preview mỗi khi có model mới vào `Model\`:**
-   - Mọi model/pack/vật liệu mới thêm vào `Model\` mặc định render preview cất vào `Model\_Asset_Catalog\previews\<nhóm>\` và cập nhật `catalog.json`, `index.html`, `contact_sheets\`.
-4. **Ba Cổng duyệt bắt buộc (Approval Gates):**
-   - **Cổng duyệt #0 (`Reference Gate` — Rule #9):** Sau khi chuẩn hóa (từ 1 ảnh) hoặc mix (từ nhiều ảnh) thành ảnh Master Reference, **bắt buộc dừng gửi ảnh chờ người dùng xác nhận OK** trước khi vào Pha 1 phân tích & dựng Blender.
-   - **Cổng duyệt #1 (Model Gate — Rule #1):** Sau khi chọn/tải/nâng cấp PBR/tự nặn model, **bắt buộc dừng gửi preview chờ người dùng xác nhận OK** trước khi dựng scene.
-   - **Cổng duyệt #2 (`CLAY + MIST Gate` — Rule #6):** Sau khi hoàn thiện hình khối 3 tầng (Macro/Meso/Micro) & thang chiều sâu 4–5 bậc, **bắt buộc dừng gửi song song `01_clay.png` và `02_mist.png` chờ người dùng duyệt OK** trước khi bước sang **RAW** & **COMP**.
-5. **Không kết thúc chiều sâu bằng tấm chắn phẳng hay nền trắng rỗng (Rule #4):**
-   - Hành lang, hai góc bên, mép nước và ô cửa trước camera phải kết thúc bằng lặp kiến trúc (cột/vòm/kệ sách), không gian nối tiếp hoặc **cảnh quan & đường chân trời nhiều tầng (`Mist ~0.78–0.94`)** — cấm tường phẳng, tấm phát sáng trống hoặc **mảng trắng rỗng `#FFFFFF` (`1.000`) cắt cụt sau lưng Hero/mép nước**; ưu tiên khói/bụi procedural & tia nắng god-rays xiên nền thay vì sương mù đồng nhất làm mờ đục.
-6. **Phá cảm giác lắp ghép & Bắt buộc Multi-Material / Multi-Texture Layering (Rule #5):**
-   - **Cấm gán duy nhất 1 chất liệu/texture đơn điệu** lên vật thể Hero, công trình lớn hay địa hình (dễ bị nhìn "tù", giả nhựa). Bắt buộc tách đa material slot + **kết hợp nhiều bộ texture PBR (2–4 lớp)** qua mask vật lý (`Ambient Occlusion` khe bẩn/rêu, `Pointiness` mòn cạnh, `Normal.Z`/chiều cao ẩm mốc, `Object Info → Random` biến thiên sắc độ, đa tầng Bump/Roughness) để vật thể nổi khối sâu ngay từ bước **RAW**.
-   - Bổ sung lớp kết nối hữu cơ trong `COL_VFX_Organic` (rễ/dây leo ôm lan can–cột, đá vụn, vũng nước phản chiếu, prop kể chuyện), chủ động vẽ texture phẳng orthographic cho bề mặt đồ họa đặc thù, và kết hợp khối tia sáng cục bộ (`VOL_*Beam`) + hạt bay + Compositor `Fog Glow` dịu.
-7. **Quy trình 4-Pass chiều sâu tối đa (`CLAY → MIST → RAW → COMP`) & xuất Breakdown 2×2 (Rule #6):**
-   - **CLAY & MIST là trọng tâm cao nhất:** Ở Pha 4, **không đặt model đơn lẻ kiểu "place-and-done"** cho khối chính — bắt buộc thực hiện **Compound Architecture Kitbashing (tổ hợp 2–5 module thành kiến trúc mới) + Multi-Layer Depth Orchestration (xếp chồng sub-layer so le trái–phải, framing-within-framing)**, giữ lưới liền khối (cấm cắt rời chi/vai rồi vá tạm, kiểm tra 3 góc cận cảnh Hero + `0` pixel lọt trời flood-fill trên MIST, cấm đẩy lỗi lưới sang Pha 5); CLAY phải bảo toàn Alpha lá cây/kính (ghi đè sạch nhánh màu `Subsurface`/`Translucent` sang xám trung tính), có AO khe hở, đủ 3 tầng Macro/Meso/Micro & Scale Cues; MIST phải đạt `≥4–5` bậc xám tách bạch (`INVERSE_QUADRATIC` cho ngoại cảnh sâu `>150 m`, **cấm nền trắng rỗng `1.000` cắt cụt đường chân trời**).
-   - **COMP (`COMP_04_ATMOSPHERIC_MASTER` — 100% Blender 3D + Compositor phi phá hủy):** Dùng View Layer phụ **`VL_CleanPasses`** (`16 spp`, loại `COL_Volumetrics`/`COL_FogCards`/`Assets_Source`, tách **Sky Mask độc lập** không phụ thuộc Mist) + **2–4 khe Fog Cards / VDB cloud wisps** (`visible_shadow = False`) + **6 module Node Group (`GRP_01`→`GRP_06`)** kèm 14 tham số điều khiển độc lập (KHÔNG film grain/vintage/chromatic aberration), bảo toàn 100% khả năng quay video 3D.
-   - **Đầu ra bắt buộc:** Luôn xuất đủ `01_clay.png`, `02_mist.png`, `03_raw.png`, `04_comp.png` và tự động ghép `00_breakdown_4pass.png` (2×2) vào `01_Projects\<tên>\renders\` (tùy chọn xuất `passes/*.exr` khi cần re-grade), kèm dọn file `.blend` sạch cuối Pha 7.
-8. **Fallback tạo ảnh qua Antigravity Browser → Gemini Web & Giới hạn Quota ≤ 50% (Rule #7):**
-   - Khi `image-generator` (Nano Banana) bị quá tải (`HTTP 503` / `UNAVAILABLE`), chuyển sang mở **Antigravity Browser** (subagent `browser`) → truy cập **Gemini Web** (`https://gemini.google.com`) dùng chế độ tạo ảnh ở **chất lượng ổn/cao nhất** để sinh ảnh tham chiếu góc độ bổ sung hoặc texture PBR.
-   - **Cấm tạo thêm khi hạn mức trong ngày chỉ còn ≤ 50% (một nửa):** Phải dừng tạo ảnh trên Gemini Web ngay khi chạm ngưỡng sử dụng 50% hạn mức ngày để chừa phần còn lại cho người dùng, chuyển sang tận dụng kho PBR local trong `Model\`.
+> Chi tiết đầy đủ, thông số và ngoại lệ chỉ lưu duy nhất tại **`Memory/rules.md`** (tránh lặp & lệch phiên bản). Tóm tắt bắt buộc luôn áp dụng:
+
+- **Rule #1 & #3 (Asset 4 cấp + Catalog):** Xem ảnh preview trực tiếp trong `Model\_Asset_Catalog\` (`read_file`, tránh cờ `SKIP_MISSING_TEX` / relink `RECOVERABLE_TEX`). Ưu tiên: (1) Tái sử dụng `Model\` → (2) Tải (`Fab`/`Poly Haven` → `Sketchfab`/`BlenderKit`) → (3) Kitbash ghép nhiều model → (4) Tự nặn cuối cùng. Luôn tự động cập nhật preview vào `_Asset_Catalog\` khi có model mới.
+- **Rule #2 (Cine `2.39:1`):** Mặc định khung ngang `1434×600` (preview) / `1920×804` (final) / `3840×1608` (4K), `sensor_width=36.0`.
+- **3 Cổng duyệt bắt buộc:** **#0 `Reference Gate`** (Rule #9) → **#1 `Model Gate`** (Rule #1) → **#2 `CLAY + MIST Gate`** (Rule #6).
+- **Rule #4 (No Dead-End / White-Void):** Cấm tường cụt hoặc nền trắng `1.000` cắt đường chân trời *(ngoại lệ: diorama/isometric cô lập)*.
+- **Rule #5 (Anti-Kitbash & Multi-Layer PBR):** Cấm 1 chất liệu đơn điệu; dùng 2–4 lớp texture qua `AO`/`Pointiness`/`Normal.Z`/`mask_seam` + `COL_VFX_Organic`.
+- **Rule #6 (4-Pass & `COMP_04`):** Trọng tâm cao nhất vào `CLAY` (bảo toàn Alpha cả bên trong `ShaderNodeGroup`) & `MIST` (`4–5` bậc). `COMP_04_ATMOSPHERIC_MASTER` dùng `VL_CleanPasses` + 6 `GRP_01..GRP_06` + 14 socket thật qua `scripts/blender_4pass_helpers.py`. Đầu ra đủ 5 file (`01_clay`, `02_mist`, `03_raw`, `04_comp`, `00_breakdown_4pass.png`).
+- **Rule #7 (Image Fallback & Quota ≤50%):** Khi Nano Banana `503` → Antigravity Browser → Gemini Web; dừng ngay khi hạn mức ngày còn `≤ 50%`.
+- **Rule #8 (GitHub Sync):** Đồng bộ mọi thay đổi `Memory/`, `.agents/skills/`, `AGENTS.md`, `scripts/` lên `cthanhdev/blender-cinematic-4pass-skills` qua nhánh feature → `CHANGELOG.md` → PR → Squash & merge.
+- **Rule #9 & #10:** Gu sáng mặc định *High-Contrast Soft Luminous / Crystal Clarity* (phi-film) và ưu tiên 4 module `scripts/` + 11 extension Blender 5.3.1 theo pha.
