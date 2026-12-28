@@ -34,6 +34,22 @@ Bộ **AI Agent Skills, Memory Rules & Auto-Router** cho quy trình dựng scene
 
 ---
 
+## Kết quả kiểm chứng trực quan (`v1.6.0` — `JadeCanal_Sanctuary`)
+
+> Giữ nguyên 100% ánh sáng gốc (`Memory/reference-lighting.md`, `LGT_*`, HDRI, Fog Cards, `SCENE_COMP_ROOT`), chỉ áp dụng 4 module mới trong `scripts/` lên bản sao thử nghiệm.
+
+### So sánh Trước (trên) vs Sau (dưới) — `04_comp.png`
+![Before vs After JadeCanal v1.6.0](docs/releases/v1.6.0/compare_before_after_comp.jpg)
+
+### Breakdown 4-Pass (`CLAY | MIST | RAW | COMP`)
+![4-Pass Breakdown v1.6.0](docs/releases/v1.6.0/00_breakdown_4pass.jpg)
+
+| Cận cảnh Multi-UV Karst (đá vôi + rêu + World Displace) | Cận cảnh bờ kênh FG (Mix 3 tầng + rễ bẻ khớp + `mask_seam`) |
+| :---: | :---: |
+| ![Karst Multi-UV](docs/releases/v1.6.0/closeup_karst_multi_uv.jpg) | ![FG Surface Mix and Articulation](docs/releases/v1.6.0/closeup_fg_mix_and_joints.jpg) |
+
+---
+
 ## Cấu trúc thư mục
 
 ```text
@@ -44,6 +60,13 @@ blender-cinematic-4pass-skills/
 ├── .github/
 │   └── pull_request_template.md       # Mẫu mô tả PR chuẩn
 ├── AGENTS.md                          # Auto-Router 8 pha & thứ tự ưu tiên rules
+├── scripts/                           # Thư viện Python thực thi chuẩn Blender 5.3.1 (v1.6.0)
+│   ├── blender_model_mixer.py         # Mix model 3 tầng bề mặt, Organic Variance, ray_cast, mask_seam
+│   ├── blender_model_articulation.py  # Armature multi-joint, Lattice FFD, Curve deform, World Displace
+│   ├── blender_multi_uv_shader.py     # Dual-Space Multi-UV, NG_MultiUV_Layered_Master, Foliage Translucent
+│   └── blender_4pass_helpers.py       # Alpha-preserving CLAY, MIST, VL_CleanPasses, COMP_04, Breakdown 2×2
+├── docs/
+│   └── releases/v1.6.0/               # Ảnh minh họa Trước/Sau & cận cảnh bản v1.6.0
 ├── Memory/
 │   ├── README.md                      # Mục lục Memory
 │   ├── rules.md                       # Rule #1 – #10
@@ -73,7 +96,7 @@ blender-cinematic-4pass-skills/
 
 ## Cách sử dụng
 
-Sao chép `AGENTS.md`, `Memory/` và `.agents/skills/` vào thư mục gốc của workspace Blender của bạn (yêu cầu Antigravity / agent tương thích kèm **Blender Lab MCP** `blender_blender`).
+Sao chép `AGENTS.md`, `scripts/`, `Memory/` và `.agents/skills/` vào thư mục gốc của workspace Blender của bạn (yêu cầu Antigravity / agent tương thích kèm **Blender Lab MCP** `blender_blender` và **Blender 5.3.1**).
 
 ---
 

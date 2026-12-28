@@ -32,9 +32,12 @@
   - Nếu cần sinh/nâng cấp map PBR hoặc góc nhìn tham chiếu → dùng `image-generator` (Nano Banana), hoặc **Fallback qua Antigravity Browser → Gemini Web** (theo **Rule #7**, giữ hạn mức ngày > 50%).
   - Hoàn tất tải & tinh chỉnh PBR → **mặc định render ảnh preview lưu vào `Model\_Asset_Catalog\` + cập nhật `catalog.json` / `index.html`** (xem **Rule #3**).
 
-### Bước 3 (Ưu tiên #3 — BẮT BUỘC THỬ TRƯỚC KHI NGHĨ ĐẾN TỰ NẶN): Kitbashing — Kết hợp nhiều model sẵn có lại với nhau
-- Khi không tìm được một model đơn lẻ khớp 100% ảnh tham chiếu, **KHÔNG nhảy ngay sang tự nặn**: bắt buộc **kết hợp / ghép nối nhiều model sẵn có** (từ `Model\` và/hoặc model vừa tải) để tạo thành vật thể, công trình hoặc bối cảnh mong muốn (ví dụ: ghép thân đá + tượng + cột + mái ngói + rễ cây từ nhiều asset thực tế có độ chi tiết cao).
-- Xử lý đường tiếp giáp bằng **đa lớp texture PBR** + **`COL_VFX_Organic`** (rêu, dây leo, đá vụn, bụi khe AO) để hòa khớp tự nhiên như một thể thống nhất, không lộ vết ghép.
+### Bước 3 (Ưu tiên #3 — BẮT BUỘC THỬ TRƯỚC KHI NGHĨ ĐẾN TỰ NẶN): Kitbashing & Kết Hợp / Mix Model Thành Lớp Bề Mặt Thống Nhất
+- **Hiểu đúng bản chất "Kết hợp / Mix model" (`scripts/blender_model_mixer.py`):**
+  - Khi có nhiều file model `.blend`/`.glb` (ví dụ: **hoa + cỏ + lá rụng + rêu + đá sỏi**), **"mix/kết hợp"** KHÔNG phải là đặt từng cụm rời cạnh nhau, mà là **trộn đan xen chúng thành MỘT lớp phủ bề mặt 3D đa tầng (`NG_Composite_Surface_Mix`)**: **Tầng nền (60–70% cỏ/rêu/đá chính) + Tầng đan xen cụm theo Noise/Slope (20–30% hoa/dương xỉ/bụi trung) + Tầng chuyển tiếp vi mô (10–15% lá rụng/cánh hoa/đá dăm quanh chân vật thể)**.
+  - Với công trình/Hero không có model đơn lẻ khớp 100%, bắt buộc **tổ hợp 2–5 model/module sẵn có** (thân đá + tượng + cột + mái ngói + rễ cây) và hòa khớp khe nối bằng `Geometry Proximity` (`mask_seam`) + đa lớp texture PBR + `COL_VFX_Organic`.
+- **Không chỉ xoay cứng theo trục X/Y/Z (`scripts/blender_model_articulation.py`):** Với thân cây/cành, rễ, dây leo, cờ, cầu, tường cong, tượng/thú cần tạo dáng đa góc, bắt buộc dùng **thêm khớp xương chuỗi (`Armature` nhiều đốt + smooth weights)**, **lồng uốn mềm (`Lattice` FFD)**, **uốn theo đường cong (`Curve`)** hoặc **biến hình vi mô (`World Displace`)** thay vì chỉ xoay cứng cả khối quanh X/Y/Z.
+- **Độ sai lệch tự nhiên (`Organic Variance`):** Mọi yếu tố bối cảnh (đá, bậc thang, cột cổ, thực vật) phải có **cao–thấp, chôn chân địa hình (`ray_cast`), nghiêng đa hướng và nhịp cụm Big–Med–Small** (`apply_organic_variance`) để tạo chiều sâu thay vì sắp đều tăm tắp.
 
 ### Bước 4 (Ưu tiên #4 — PHƯƠNG ÁN CUỐI CÙNG, TRÁNH DÙNG TỐI ĐA): Tự nặn / build 3D
 - **Giảm thiểu tối đa, tránh tự nặn nhất có thể.** Chỉ được phép chuyển sang tự nặn (sculpt / box-model / procedural) khi **TẤT CẢ 3 bước trên** (1. Tái sử dụng `Model\` → 2. Tìm & tải nguồn ngoài → 3. Kitbash ghép nhiều model) đều **không thực hiện được nữa**.
@@ -83,14 +86,13 @@
 ---
 
 ## Rule #5 — Phá Cảm Giác Lắp Ghép & Bắt Buộc Đa Tầng Chất Liệu (Multi-Material / Multi-Texture Layering)
-- **CẤM dùng 1 chất liệu/texture đơn điệu cho vật thể lớn hoặc Hero (Chống nhìn "tù" & giả):**
-  - Mọi vật thể quan trọng, công trình kiến trúc và địa hình **không được chỉ phủ 1 shader/1 loại texture phẳng đều**.
-  - Bắt buộc kết hợp **nhiều material slot** theo đúng cấu tạo thực (đá gốc, gỗ mục, ngói ẩm, rêu, kim loại gỉ, vải sờn...) VÀ **pha trộn tối thiểu 2–4 bộ texture PBR** trên cùng vật liệu bằng các lớp mask vật lý:
-    1. **`Ambient Occlusion` mask:** Đổ bụi bẩn, rêu mốc, muội khói vào khe hở và chân tiếp xúc.
-    2. **`Geometry → Pointiness` mask:** Tạo mài mòn, tróc sơn hoặc ánh kim dịu trên gờ/cạnh sắc nổi khối.
-    3. **Chiều cao `Z` & Hướng mặt `Normal.Z`:** Tạo bùn/ẩm rêu ở chân tường, ẩm bóng trên mặt hướng trời, khô/xước khác biệt ở mặt đứng.
-    4. **Macro Noise + `Object Info → Random`:** Biến thiên sắc độ, độ cũ, mảng vá & vệt loang mưa giữa các vật thể lặp lại để không có 2 khối nào trông giống hệt nhau.
-    5. **Đa tầng Bump/Normal + Roughness biến thiên:** Pha Macro bump (lồi lõm cấu trúc) + Micro normal (thớ gỗ/hạt đá) + tương phản Roughness rõ (vùng ướt bóng ↔ vùng bụi nhám) để bề mặt nổi khối sâu ngay từ bước **RAW**.
+- **CẤM dùng 1 chất liệu/texture đơn điệu hoặc kéo giãn 1 UV duy nhất (`scripts/blender_multi_uv_shader.py`):**
+  - Mọi vật thể quan trọng, công trình kiến trúc và địa hình **không được chỉ kéo giãn 1 UV map đơn lẻ hay phủ 1 texture phẳng đều** (luôn `Apply Scale (1,1,1)` bằng Data API trước khi gán shader/modifier).
+  - Bắt buộc kết hợp **Multi-UV (Dual-Space: `UVMap` gốc giữ chi tiết bake/hoa văn + `World-Space BOX` Triplanar hoặc `UV_Detail` chống giãn 0%)** VÀ **pha trộn 3–4 tầng texture PBR (`NG_MultiUV_Layered_Master`)** qua các lớp mask vật lý:
+    1. **`Named Attribute` (`mask_seam` / `mask_moss` / `mask_dirt`) & `Ambient Occlusion`:** Đổ bụi bẩn, rêu mốc, muội khói ngay tại khe nối giữa 2 model (`Geometry Proximity`) và khe hở tiếp xúc.
+    2. **`Geometry → Pointiness` & Độ dốc `Normal.Z` / Chiều cao `World Z`:** Tạo mài mòn cạnh, phủ rêu/cỏ theo độ dốc kết hợp Noise phá biên thẳng, và bùn/ẩm bóng ở `Low Zone` (chân tường / mép nước).
+    3. **Macro + Micro Noise & `Object Info → Random`:** Biến thiên sắc độ, độ cũ, chống lặp tile khi nhìn xa mà vẫn sắc nét khi nhìn gần.
+    4. **Đa tầng Bump/Normal + Roughness biến thiên:** Map dữ liệu (`Roughness`/`Normal`/`AO`) bắt buộc `Non-Color`, trộn nhiều Normal Map bằng **Vector Normalize sau `ShaderNodeNormalMap`** (cấm trộn thô 2 ảnh normal khác hệ UV).
 - **Tự nặn lớp hữu cơ kết nối (`COL_VFX_Organic`) & Tiếp xúc mặt nước (Waterline Contact):**
   - Không dừng lại ở việc ghép khối thẳng và đặt asset sẵn; luôn bổ sung các chi tiết cầu nối hữu cơ có **liên kết sinh học thật**: dây leo/rễ cây trên cao **bắt buộc có thân gỗ/rễ chính bám dọc vết nứt kết cấu từ dưới lên** (cấm dán cụm lá rời rạc kiểu floating scatter); đá vụn/xà bần đổ nát trên từng tầng sàn; dây cáp treo phải có độ chùng bất đối xứng + ngàm/móc sắt gỉ ở 2 đầu neo + 1–2 sợi mảnh đứt bay gió.
   - **Chống "Waterline Contact sạch bong" (dấu hiệu số 1 làm lộ ảnh 3D):** Mọi vật thể cắm xuống nước (tượng, cột, monolith, bậc thang, nhân vật) **bắt buộc** có: (1) **wetness gradient** thấm ngược (sẫm màu + giảm Roughness dọc mép nước), (2) rêu mốc bám vạch nước, (3) **gợn sóng nhỏ quanh chân** (và bậc thang/đá chìm mờ dưới làn nước khúc xạ), (4) nhân vật đứng trên nước phải có **tảng bê tông vỡ/bậc đá chìm nửa nước + 1–2 vòng gợn sóng mảnh** dưới chân (không đứng trần trên mặt gương như "đi trên nước").
@@ -196,15 +198,15 @@ Trừ khi người dùng yêu cầu riêng mood khác, mọi ảnh Master Refere
 
 ---
 
-## Rule #10 — Tận Dụng Bộ Extension Miễn Phí Đã Cài Sẵn Trong Blender 5.3.1 Theo Đúng Pha (Tool-to-Phase Routing)
+## Rule #10 — Tận Dụng Bộ Extension Miễn Phí & Thư Viện Python `scripts/` Chuẩn Blender 5.3.1 Theo Đúng Pha
 
-Workspace đã cài sẵn & kích hoạt vĩnh viễn **11 extension / add-on chính chủ** trong Blender 5.3.1 (`bl_ext.blender_org.*` + `node_wrangler`). Khi vào đúng pha tương ứng, **bắt buộc ưu tiên tận dụng đúng tool thay vì viết script dựng tay từ khối cơ bản (primitive)** để tăng tốc độ, giữ lưới sạch và nhẹ VRAM 4 GB *(nhưng vẫn tuân thủ **Rule #1**: luôn ưu tiên model scan thật từ `Model\_Asset_Catalog\` / Fab / Poly Haven cho Hero & asset chính trước)*:
+Workspace có sẵn **11 extension Blender 5.3.1** và **4 module Python chuẩn (`scripts/`)** chạy 100% Data API (không phụ thuộc thao tác chuột UI qua MCP). Khi chạy qua MCP headless, **ưu tiên gọi trực tiếp 4 module `scripts/`** kết hợp extension phù hợp theo đúng pha *(vẫn tuân thủ Rule #1 ưu tiên model scan thật từ `Model\_Asset_Catalog\` / Fab / Poly Haven trước)*:
 
-| Pha / Skill kích hoạt | Extension đã cài (`module`) | Khi nào bắt buộc tận dụng |
+| Pha / Skill kích hoạt | Module `scripts/` (Ưu tiên qua MCP) & Extension | Khi nào bắt buộc tận dụng |
 | :--- | :--- | :--- |
-| **Pha 3 — CLAY Blockout** (`blender-cinematography` + `blender-clay-mist`) | **`A.N.T.Landscape`** (`antlandscape`), **`Archimesh`** (`archimesh`), **`Extra Mesh Objects`** (`extra_mesh_objects`) | Dựng nhanh địa hình Macro & dãy núi/đồi viễn cảnh **Bậc 4–5 Horizon** (chống tường cụt/nền trắng rỗng Rule #4); dựng cột/vòm/cầu thang đúng tỷ lệ người `1.75 m`; sinh đá tảng FG & đá chìm mặt nước bằng `Rock Generator`. |
-| **Pha 4 — Kitbash, CLAY & MIST + `COL_VFX_Organic`** (`blender-clay-mist` + `scene-director`) | **`Bagapie`** (`Bagapie`), **`Sapling Tree Gen`** (`sapling_tree_gen`), **`Bool Tool`** (`bool_tool`), **`LoopTools`** (`looptools`), **`EdgeFlow`** (`EdgeFlow`) | Dùng **Bagapie** (Geometry Nodes) để scatter đá vụn/cỏ nhẹ VRAM và sinh dây leo bám kết cấu (**Ivy**) cho `COL_VFX_Organic` (Rule #5); dùng **Sapling Tree Gen** khi thiếu dáng cây Framing đặc thù; dùng **Bool Tool + LoopTools + EdgeFlow** để cắt ghép Boolean phi phá hủy, nối mượt topology khi kitbash nhiều model (đảm bảo Zero-Tear Rule). |
-| **Pha 5 — RAW Lighting & Multi-Layer PBR** (`blender-lookdev`) | **`Sun Position`** (`sun_position`), **`Ucupaint`** (`ucupaint`), **`Node Wrangler`** (`node_wrangler`) | Dùng **Sun Position** khóa chính xác góc `azimuth/elevation` và **đồng bộ đèn `SUN` khớp 100% hướng nắng HDRI**; dùng **Ucupaint** xếp nhiều lớp texture PBR phi phá hủy (rêu, wetness gradient mép nước, bẩn khe AO, mòn cạnh Pointiness — Rule #5); dùng **Node Wrangler** tối ưu quản lý node shader. |
+| **Pha 3 — CLAY Blockout** (`blender-cinematography` + `blender-clay-mist`) | **`scripts/blender_model_mixer.py`** (`apply_scale_all_visible`, `ground_object_raycast`, `apply_organic_variance`) + `A.N.T.Landscape`, `Archimesh`, `Extra Mesh Objects` | Dựng địa hình & dãy núi Horizon Bậc 4–5; tiếp đất chuẩn `0.0mm` bằng `ray_cast`; áp dụng độ sai lệch cao–thấp–nghiêng cho đá/bối cảnh; `Apply Scale (1,1,1)` sạch. |
+| **Pha 4 — Model Mixing, Articulation, CLAY & MIST** (`blender-clay-mist` + `scene-director`) | **`scripts/blender_model_mixer.py`** (`mix_models_as_surface_layer`, `add_proximity_seam_mask`), **`scripts/blender_model_articulation.py`** (`add_joint_chain_rig`, `add_lattice_deform`, `deform_along_curve`, `add_rock_shape_variation`), **`scripts/blender_4pass_helpers.py`** + `Bagapie`, `Sapling Tree Gen` | Trộn nhiều model `.blend`/`.glb` (hoa + cỏ + lá rụng + đá vụn) thành **1 lớp phủ bề mặt 3D**; gắn khớp xương/Lattice/Curve để bẻ model đa góc thay vì chỉ xoay X/Y/Z; ghi `mask_seam` tại khe nối; xuất CLAY (bảo toàn Alpha) & MIST 4–5 bậc. |
+| **Pha 5 — RAW Lighting, Multi-UV PBR & COMP** (`blender-lookdev` + `blender-clay-mist`) | **`scripts/blender_multi_uv_shader.py`** (`NG_MultiUV_Layered_Master`, `ensure_secondary_uv_channel`, `create_foliage_translucent_material`), **`scripts/blender_4pass_helpers.py`** (`setup_comp_04_master`, `compose_breakdown_2x2`) + `Sun Position`, `Node Wrangler` | Dựng Multi-UV (`UVMap` + `World BOX` 0% giãn) & 4 lớp texture PBR đọc `mask_seam`; giữ nguyên ánh sáng chuẩn `Memory/reference-lighting.md` (đồng bộ `Sun Position`); dựng `VL_CleanPasses` + `COMP_04_ATMOSPHERIC_MASTER` chuẩn API Blender 5.3.1 và ghép `00_breakdown_4pass.png`. |
 
 ---
 

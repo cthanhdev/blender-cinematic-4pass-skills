@@ -4,6 +4,27 @@ Mọi thay đổi đáng chú ý của bộ skill, memory và rules được ghi
 
 ---
 
+## [1.6.0] - 2026-12-28
+
+### Added & Changed (Giữ nguyên 100% ánh sáng gốc `Memory/reference-lighting.md`)
+- **Bổ sung thư viện 4 module Python thực thi chuẩn Blender 5.3.1 trong `scripts/`:**
+  1. `scripts/blender_model_mixer.py`: Chuẩn hóa khái niệm **Kết hợp / Mix Model thành 1 lớp phủ bề mặt 3D đa tầng** (`NG_Composite_Surface_Mix` — trộn hoa + cỏ + lá rụng + đá vụn theo Noise/Slope/Proximity), **Organic Variance Profiles** (`ROCK`, `ARCH_AGED`, `FOLIAGE`, `DEBRIS`), `ground_object_raycast` (world-space), `apply_scale_mesh_data` / `apply_scale_all_visible`, và `add_proximity_seam_mask` ghi `Named Attribute` (`mask_seam`/`mask_moss`/`mask_dirt`).
+  2. `scripts/blender_model_articulation.py`: Chấm dứt kiểu chỉ xoay X/Y/Z cứng — bổ sung **thêm khớp xương chuỗi (`add_joint_chain_rig` + `pose_joint_chain`)** với smooth VertexGroup weights thuần Python, **lồng uốn mềm (`add_lattice_deform`)**, **uốn theo đường cong (`deform_along_curve`)**, và **biến hình đá theo World `DISPLACE` (`add_rock_shape_variation`)**.
+  3. `scripts/blender_multi_uv_shader.py`: Hệ thống **Multi-UV + 4-Layer Texture (`NG_MultiUV_Layered_Master`)** kết hợp `UVMap` gốc + `World-Space BOX` / `UV_Detail` (0% kéo giãn UV), pha trộn Slope/Height/Noise + Low-Zone Contact/Waterline + Seam `Named Attribute` + Macro/Micro breakup + Vector Normal Combine + `Non-Color`, cùng `create_foliage_translucent_material` (không nhân đôi Alpha).
+  4. `scripts/blender_4pass_helpers.py`: Thực thi 100% đúng Rule #6 trên API Blender 5.3.1 (`apply_clay_override_context` bảo toàn Alpha, `configure_mist_pass`, `VL_CleanPasses`, `COMP_04_ATMOSPHERIC_MASTER` với `Quality='High'`, `'Lift/Gamma/Gain'` RGBA sockets & `Env` Sky Mask độc lập, `compose_breakdown_2x2`).
+- **Cập nhật có chọn lọc `Memory/rules.md`, `Memory/reference-structure.md`, `AGENTS.md`, `blender-clay-mist/SKILL.md`, `scene-director/SKILL.md` và `blender-swarm-orchestrator`:**
+  - Nêu rõ bản chất **Mix Model = Layered Surface Composition**, **Articulation/Joints**, **Organic Variance Profiles**, **Multi-UV Layering**; mở luồng `Named Attribute` từ `@geo-builder` sang `@lookdev-shader`; sửa 2 lỗi enum Blender 5.3.1 (`'HIGH' → 'High'`, `'LIFT_GAMMA_GAIN' → 'Lift/Gamma/Gain'`).
+  - **Không sửa `Memory/reference-lighting.md`** (giữ nguyên hoàn toàn chuẩn ánh sáng hiện có).
+- **Sửa lỗi thực tế phát hiện qua test `JadeCanal_Sanctuary`:**
+  - `blender_4pass_helpers.py → apply_clay_override_context`: tự động ẩn/bỏ qua `COL_Volumetrics`, `COL_FogCards` và material chỉ xuất `Volume` để hộp volumetric god-ray không bị biến thành khối trắng đặc trên `01_clay.png`.
+- **Ảnh minh họa kiểm chứng `v1.6.0` (test trên bản sao `JadeCanal_Sanctuary_v16_test.blend`, giữ nguyên ánh sáng gốc):**
+  - ![Before vs After COMP](docs/releases/v1.6.0/compare_before_after_comp.jpg)
+  - ![4-Pass Breakdown 2x2](docs/releases/v1.6.0/00_breakdown_4pass.jpg)
+  - ![Karst Multi-UV Close-up](docs/releases/v1.6.0/closeup_karst_multi_uv.jpg)
+  - ![FG Mix and Articulated Roots Close-up](docs/releases/v1.6.0/closeup_fg_mix_and_joints.jpg)
+
+---
+
 ## [1.5.0] - 2026-12-26
 
 ### Added & Changed
