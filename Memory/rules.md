@@ -2,28 +2,28 @@
 
 ---
 
-## Rule #1 — Quy trình 4 cấp (Tái sử dụng → Tải → Kitbash ghép model → Tự nặn là phương án CUỐI CÙNG) & Cổng duyệt #1
+## Rule #1 — Quy trình 4 cấp (Tái sử dụng `Model\` & Tìm/tải `Fab`/`Poly Haven` → `2b` `Sketchfab`/`BlenderKit` → Kitbash → Tự nặn cuối cùng) & Cổng duyệt #1
 
-Áp dụng cho **mọi model / asset** cần cho scene tham chiếu từ ảnh — **trọng tâm CAO NHẤT là tìm & tái sử dụng toàn bộ tài nguyên sẵn có, tránh tối đa nhất có thể việc tự nặn**:
+Áp dụng cho **mọi model / asset** cần cho scene tham chiếu từ ảnh — **ưu tiên #1 là tái sử dụng `Model\` và tìm/tải từ `Fab` & `Poly Haven`; chỉ khi KHÔNG có mới sang `2b` (`Sketchfab` / `BlenderKit`), tránh tối đa nhất có thể việc tự nặn**:
 
-### Bước 1 (Ưu tiên #1 — CAO NHẤT): Kiểm tra & tái sử dụng tối đa thư viện `Model\_Asset_Catalog\`
-- **KHÔNG chỉ đọc tên file để đoán model.** Bắt buộc tra cứu trong **`C:\Users\CThanhDev\Documents\03-Creative\Blender\Model\_Asset_Catalog\`** (`catalog.json` + `contact_sheets\` + ảnh trong `previews\` hoặc `index.html`):
-  - Lọc ứng viên theo từ khóa / danh mục / kích thước / poly count trong `catalog.json`.
-  - Dùng `read_file` **mở xem trực tiếp ảnh preview** để so sánh dáng (silhouette), chất lượng bề mặt/PBR, hướng mặt trước/sau và độ phù hợp với **góc máy & ảnh tham chiếu**.
-  - **Tận dụng tối đa tái sử dụng:** Không chỉ dùng nguyên bộ model mà chủ động tách lấy các bộ phận/module chất lượng cao từ các pack `.blend`/`.glb` có sẵn (mái ngói, cột, lan can, đá tảng, thân cây, đèn, đạo cụ) để tái dùng triệt để.
-  - Đảm bảo không chọn nhầm asset gắn cờ **`SKIP_MISSING_TEX`** (`tex_audit_status = UNRESOLVED_MISSING_TEX`, ví dụ 20 model `Rare_Coral_Pack_20` thiếu toàn bộ texture trên đĩa); với nhóm `RECOVERABLE_TEX` (`VEG_Meadow_And_Pine`, `flower_gazania`, `leipoldtia_schultzei`, `crow_animated_ostapenko`), relink texture có sẵn trong `Model\` trước khi dùng.
-  - Kiểm tra cờ cảnh báo (`MISSING_TEX`, `SKIP_MISSING_TEX`, lỗi tỷ lệ, trùng lặp LOD) trước khi quyết định lấy model.
-- *(Nếu `_Asset_Catalog\` chưa được khởi tạo cho một model cũ/mới, bắt buộc render preview theo **Rule #3** trước khi đưa vào scene.)*
+### Bước 1 (Ưu tiên #1 — CAO NHẤT): Tái sử dụng `Model\_Asset_Catalog\` **và** Tìm & tải ưu tiên `Fab` / `Poly Haven`
+- **A. Kiểm tra & tái sử dụng tối đa thư viện `Model\_Asset_Catalog\`:**
+  - **KHÔNG chỉ đọc tên file để đoán model.** Bắt buộc tra cứu trong **`C:\Users\CThanhDev\Documents\03-Creative\Blender\Model\_Asset_Catalog\`** (`catalog.json` + `contact_sheets\` + ảnh trong `previews\` hoặc `index.html`):
+    - Lọc ứng viên theo từ khóa / danh mục / kích thước / poly count trong `catalog.json`.
+    - Dùng `read_file` **mở xem trực tiếp ảnh preview** để so sánh dáng (silhouette), chất lượng bề mặt/PBR, hướng mặt trước/sau và độ phù hợp với **góc máy & ảnh tham chiếu**.
+    - **Tận dụng tối đa tái sử dụng:** Không chỉ dùng nguyên bộ model mà chủ động tách lấy các bộ phận/module chất lượng cao từ các pack `.blend`/`.glb` có sẵn (mái ngói, cột, lan can, đá tảng, thân cây, đèn, đạo cụ) để tái dùng triệt để.
+    - Đảm bảo không chọn nhầm asset gắn cờ **`SKIP_MISSING_TEX`** (`tex_audit_status = UNRESOLVED_MISSING_TEX`, ví dụ 20 model `Rare_Coral_Pack_20` thiếu toàn bộ texture trên đĩa); với nhóm `RECOVERABLE_TEX` (`VEG_Meadow_And_Pine`, `flower_gazania`, `leipoldtia_schultzei`, `crow_animated_ostapenko`), relink texture có sẵn trong `Model\` trước khi dùng.
+    - Kiểm tra cờ cảnh báo (`MISSING_TEX`, `SKIP_MISSING_TEX`, lỗi tỷ lệ, trùng lặp LOD) trước khi quyết định lấy model.
+  - *(Nếu `_Asset_Catalog\` chưa được khởi tạo cho một model cũ/mới, bắt buộc render preview theo **Rule #3** trước khi đưa vào scene.)*
+- **B. Song song ưu tiên #1 khi cần tìm & tải model mới (chuẩn PBR cao nhất):**
+  1. **[Fab — Quixel Megascans & Megaplants](https://www.fab.com/)** (photogrammetry tả thực, cây Megaplants, decal/môi trường; giấy phép Fab Standard).
+  2. **[Poly Haven](https://polyhaven.com/)** (CC0 100%, texture đồng đều 4K–8K, topology & UV sạch).
 
-### Bước 2 (Ưu tiên #2): Nếu `Model\` không có → mở Browser tìm & tải model có sẵn, tinh chỉnh đa lớp PBR & render preview
-- Nếu thư viện local không có model phù hợp (hoặc xem ảnh preview thấy dáng lệch so với ảnh gốc), **phải mở browser** tìm model 3D theo đúng **thứ tự ưu tiên 2 tầng** (xem chi tiết ưu điểm & giấy phép tại [reference-models.md](reference-models.md)):
-  - **Tầng 1 — Ưu tiên số 1 (chuẩn PBR cao nhất):**
-    1. **[Fab — Quixel Megascans & Megaplants](https://www.fab.com/)** (photogrammetry tả thực, cây Megaplants, decal/môi trường; giấy phép Fab Standard).
-    2. **[Poly Haven](https://polyhaven.com/)** (CC0 100%, texture đồng đều 4K–8K, topology & UV sạch).
-  - **Tầng 2 — Khi Tầng 1 KHÔNG có model phù hợp (hoặc bị chặn login khi đang chạy tự động):**
-    3. **[Sketchfab](https://sketchfab.com/)** (mạnh về di tích, đồ cổ, đạo cụ Nhật/châu Á, nhân vật cách điệu; xoay soi wireframe & texture trước khi tải; kiểm tra giấy phép CC0/CC-BY/cá nhân).
-    4. **[BlenderKit](https://www.blenderkit.com/)** (tiện kéo-thả qua add-on, ưu tiên asset gói free chất lượng tốt).
-    5. **Nguồn miễn phí/CC0 trực tiếp khác không yêu cầu đăng nhập** (ví dụ `AmbientCG`, `Smithsonian 3D`, `Quaternius`, `Poly Pizza`, `CGTrader Free` không login...) khi các trang trên yêu cầu đăng nhập trong chế độ tự động.
+### Bước 2b (Fallback — CHỈ khi Bước 1 không có `Model\` lẫn `Fab`/`Poly Haven`, hoặc bị chặn login khi chạy tự động)
+- Mở browser tìm & tải tại (xem chi tiết ưu điểm & giấy phép tại [reference-models.md](reference-models.md)):
+  3. **[Sketchfab](https://sketchfab.com/)** (mạnh về di tích, đồ cổ, đạo cụ Nhật/châu Á, nhân vật cách điệu; xoay soi wireframe & texture trước khi tải; kiểm tra giấy phép CC0/CC-BY/cá nhân).
+  4. **[BlenderKit](https://www.blenderkit.com/)** (tiện kéo-thả qua add-on, ưu tiên asset gói free chất lượng tốt).
+  5. **Nguồn miễn phí/CC0 trực tiếp khác không yêu cầu đăng nhập** (ví dụ `AmbientCG`, `Smithsonian 3D`, `Quaternius`, `Poly Pizza`, `CGTrader Free` không login...) khi các trang trên yêu cầu đăng nhập trong chế độ tự động.
 - **Tiêu chí chọn chất lượng:** **Realistic nhất, high-poly nhất, silhouette & UV sạch**, ưu tiên định dạng `.blend`, `.glb`, `.gltf`, `.fbx` kèm texture PBR (2K–4K+).
 - **Quy tắc tải & dừng an toàn:**
   - Nếu trang web **tải trực tiếp miễn phí** (không đăng nhập / paywall / CAPTCHA) → tải về, giải nén gọn gàng, **sắp xếp đúng phân mục trong `Model\`** (xem bảng phân loại trong [reference-models.md](reference-models.md)).

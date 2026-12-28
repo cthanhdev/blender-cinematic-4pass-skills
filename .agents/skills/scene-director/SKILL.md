@@ -46,8 +46,8 @@ Luôn dùng đúng tool của **Blender Lab MCP chính chủ** (tuyệt đối k
 
 ### Pha 2 — Asset Selection, Kitbashing & Multi-Texture PBR Prep (kích hoạt `asset-catalog`)
 - Thực hiện đúng **Rule #1 (4 cấp độ — tối thiểu hóa tối đa tự nặn), Rule #3, Rule #5 & Rule #7**:
-  1. **Cấp 1 (Ưu tiên cao nhất):** Tra ảnh trong `Model\_Asset_Catalog\` (`contact_sheets\` + `catalog.json` + `read_file` mở ảnh preview) và **tái sử dụng tối đa** (kể cả tách module từ pack có sẵn) — **cấm đoán qua tên file**.
-  2. **Cấp 2:** Thiếu model → tìm tải theo thứ tự **Tầng 1: `Fab` & `Poly Haven`** → **Tầng 2: `Sketchfab`, `BlenderKit` & nguồn miễn phí không login** (gặp login/paywall/CAPTCHA thì báo người dùng hoặc đổi nguồn miễn phí ở chế độ tự động).
+  1. **Cấp 1 (Ưu tiên cao nhất):** Tra ảnh trong `Model\_Asset_Catalog\` (`contact_sheets\` + `catalog.json` + `read_file` mở ảnh preview) và **tái sử dụng tối đa** (kể cả tách module từ pack có sẵn) **cùng ưu tiên tìm & tải từ `Fab` & `Poly Haven`** — **cấm đoán qua tên file**.
+  2. **Cấp 2b (CHỈ khi Cấp 1 không có):** Tìm tải tại **`Sketchfab`, `BlenderKit` & nguồn miễn phí không login** (gặp login/paywall/CAPTCHA thì báo người dùng hoặc đổi nguồn miễn phí ở chế độ tự động).
   3. **Cấp 3 (Bắt buộc trước khi nghĩ đến tự nặn):** **Kitbashing — kết hợp / ghép nhiều model sẵn có lại với nhau** để tạo ra vật thể hoặc bối cảnh mong muốn.
   4. **Cấp 4 (Phương án CUỐI CÙNG — tránh tối đa nhất có thể):** Chỉ tự nặn khi cả 3 bước trên hoàn toàn không khả thi, và phải đầu tư sắc nét vào tạo hình.
   5. Nâng cấp **Đa Lớp Chất Liệu / Multi-Texture PBR** (cấm 1 chất liệu đơn điệu). Nếu cần tạo ảnh/texture mà `image-generator` quá tải (`503`) → **Fallback qua Antigravity Browser → Gemini Web** (chất lượng ổn nhất, **dừng ngay nếu hạn mức ngày còn ≤ 50%**).

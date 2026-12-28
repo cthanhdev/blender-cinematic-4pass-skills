@@ -73,10 +73,11 @@ Bất cứ khi nào có model/pack/bộ vật liệu mới được thêm vào `
 
 Tuân thủ tuyệt đối **thứ tự 4 cấp (Rule #1) — Tối thiểu hóa việc tự nặn nhất có thể** (chi tiết xem `Memory/reference-models.md`):
 
-1. **Tận dụng tối đa tái sử dụng & tách module từ `Model\` trước:** Kiểm tra xem có thể tách mái, cột, đá, thân cây, đèn, tường từ các pack `.blend`/`.glb` có sẵn trong `Model\` để dùng lại không.
-2. **Tìm & tải model có sẵn trên Browser theo thứ tự ưu tiên:**
-   - **Tầng 1 (Ưu tiên #1 — chuẩn PBR cao nhất):** **Fab (Quixel Megascans & Megaplants)** (`https://www.fab.com/`) & **Poly Haven** (`https://polyhaven.com/`).
-   - **Tầng 2 (Fallback):** **Sketchfab** (`https://sketchfab.com/`), **BlenderKit** (`https://www.blenderkit.com/`), và các nguồn CC0/miễn phí không login khác (`AmbientCG`, `Smithsonian 3D`, `Quaternius`, `Poly Pizza`) khi nguồn trên bị chặn đăng nhập ở chế độ tự động.
+1. **Ưu tiên #1 — Tái sử dụng `Model\` và Tìm & tải `Fab` / `Poly Haven`:**
+   - Kiểm tra & tái sử dụng tối đa từ `Model\_Asset_Catalog\` (kể cả tách mái, cột, đá, thân cây, đèn, tường từ các pack `.blend`/`.glb` có sẵn).
+   - Đồng thời ưu tiên tìm & tải model chuẩn PBR cao nhất tại **`Fab` (Quixel Megascans & Megaplants)** (`https://www.fab.com/`) & **`Poly Haven`** (`https://polyhaven.com/`).
+2. **Bước 2b — Fallback (`Sketchfab` / `BlenderKit` — CHỈ khi Bước 1 không có):**
+   - Chỉ chuyển sang **Sketchfab** (`https://sketchfab.com/`), **BlenderKit** (`https://www.blenderkit.com/`), và các nguồn CC0/miễn phí không login khác (`AmbientCG`, `Smithsonian 3D`, `Quaternius`, `Poly Pizza`) khi `Model\`, `Fab` và `Poly Haven` đều không có model phù hợp (hoặc bị chặn đăng nhập ở chế độ tự động).
    - **Cổng an toàn web:** Nếu trang yêu cầu đăng nhập, trả phí hoặc CAPTCHA → ở chế độ bình thường **dừng báo người dùng**; ở chế độ tự động **chuyển ngay sang nguồn miễn phí không yêu cầu login**.
 3. **Kitbashing — Kết hợp nhiều model sẵn có lại với nhau (BẮT BUỘC thử trước khi nghĩ đến tự nặn!):**
    - Nếu không tìm được 1 model nguyên chiếc khớp 100%, **ghép nhiều model có sẵn lại với nhau** để tạo ra vật thể hoặc bối cảnh mong muốn, kết hợp `COL_VFX_Organic` và đa lớp texture PBR để hòa khớp liền mạch.
