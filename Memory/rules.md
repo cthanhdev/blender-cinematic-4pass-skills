@@ -15,12 +15,13 @@
     - Đảm bảo không chọn nhầm asset gắn cờ **`SKIP_MISSING_TEX`** (`tex_audit_status = UNRESOLVED_MISSING_TEX`, ví dụ 20 model `Rare_Coral_Pack_20` thiếu toàn bộ texture trên đĩa); với nhóm `RECOVERABLE_TEX` (`VEG_Meadow_And_Pine`, `flower_gazania`, `leipoldtia_schultzei`, `crow_animated_ostapenko`), relink texture có sẵn trong `Model\` trước khi dùng.
     - Kiểm tra cờ cảnh báo (`MISSING_TEX`, `SKIP_MISSING_TEX`, lỗi tỷ lệ, trùng lặp LOD) trước khi quyết định lấy model.
   - *(Nếu `_Asset_Catalog\` chưa được khởi tạo cho một model cũ/mới, bắt buộc render preview theo **Rule #3** trước khi đưa vào scene.)*
-- **B. Song song ưu tiên #1 khi cần tìm & tải model mới (chuẩn PBR cao nhất):**
+- **B. Song song ưu tiên #1 khi cần tìm & tải model mới (chuẩn PBR cao nhất — BẮT BUỘC dùng subagent `browser` / `/browser`):**
+  - **Cấm dùng API thô / `curl` / script Python HTTP để tìm hoặc tải model trên web:** phải luôn delegate cho **subagent `browser` (`/browser`)** vì **phiên trình duyệt của người dùng đã đăng nhập sẵn** (`Fab`, `Sketchfab`, `BlenderKit`, `Poly Haven`), còn gọi API sẽ không có session đăng nhập.
   1. **[Fab — Quixel Megascans & Megaplants](https://www.fab.com/)** (photogrammetry tả thực, cây Megaplants, decal/môi trường; giấy phép Fab Standard).
   2. **[Poly Haven](https://polyhaven.com/)** (CC0 100%, texture đồng đều 4K–8K, topology & UV sạch).
 
 ### Bước 2b (Fallback — CHỈ khi Bước 1 không có `Model\` lẫn `Fab`/`Poly Haven`, hoặc bị chặn login khi chạy tự động)
-- Mở browser tìm & tải tại (xem chi tiết ưu điểm & giấy phép tại [reference-models.md](reference-models.md)):
+- Mở **subagent `browser` (`/browser`, tận dụng phiên đã login sẵn — không gọi API thô)** để tìm & tải tại (xem chi tiết ưu điểm & giấy phép tại [reference-models.md](reference-models.md)):
   3. **[Sketchfab](https://sketchfab.com/)** (mạnh về di tích, đồ cổ, đạo cụ Nhật/châu Á, nhân vật cách điệu; xoay soi wireframe & texture trước khi tải; kiểm tra giấy phép CC0/CC-BY/cá nhân).
   4. **[BlenderKit](https://www.blenderkit.com/)** (tiện kéo-thả qua add-on, ưu tiên asset gói free chất lượng tốt).
   5. **Nguồn miễn phí/CC0 trực tiếp khác không yêu cầu đăng nhập** (ví dụ `AmbientCG`, `Smithsonian 3D`, `Quaternius`, `Poly Pizza`, `CGTrader Free` không login...) khi các trang trên yêu cầu đăng nhập trong chế độ tự động.

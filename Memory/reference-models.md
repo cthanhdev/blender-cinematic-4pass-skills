@@ -27,6 +27,8 @@ Mọi file tải về phải giải nén gọn (bỏ file nén `.zip`/`.rar` th�
 
 ## Thứ tự ưu tiên nguồn tải model & giấy phép
 
+> **Bắt buộc dùng subagent `browser` (`/browser`) khi tìm & tải model trên web:** Trình duyệt đã có sẵn **phiên đăng nhập của người dùng** (`Fab`, `Sketchfab`, `BlenderKit`...). **KHÔNG** dùng HTTP API thô, `curl` hoặc script Python tải trực tiếp (vì không có session login và dễ bị chặn/thiếu file).
+
 Chỉ tìm trên browser sau khi đã kiểm tra ảnh trong `Model\_Asset_Catalog\` mà chưa có model đạt yêu cầu:
 
 | Tầng | Nguồn | URL | Điểm mạnh & Lưu ý giấy phép |
