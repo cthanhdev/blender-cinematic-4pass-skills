@@ -4,6 +4,13 @@ Mọi thay đổi đáng chú ý của bộ skill, memory và rules được ghi
 
 ---
 
+## [1.7.3] - 2026-12-28
+
+### Removed & Changed
+- **Gỡ ghi chú quy trình tách Layer tham chiếu (`STEPS_FLOW.md` + `LAYER_STATE.md` / `L0 → L6`) khỏi `Memory/style-lessons.md`:** Quay lại hoàn toàn quy trình **8 pha (Pha 0–7) + 3 Wave Swarm (`Wave 1 → Gate #1 → Wave 2 → Gate #2 → Wave 3`)** theo đúng `AGENTS.md` và `blender-swarm-orchestrator/SKILL.md`.
+
+---
+
 ## [1.7.2] - 2026-12-28
 
 ### Changed & Fixed

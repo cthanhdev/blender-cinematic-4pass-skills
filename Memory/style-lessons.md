@@ -116,11 +116,3 @@ Ghi ngắn gọn những điểm người dùng thích nhất, những lỗi t�
 9. **Cứu Crushed Blacks ở đá FG:** Không để khối đá FG chiếm 1/5 khung thành mảng đen đặc chết — nâng nhẹ black point hoặc thêm Sky Fill / Rim Light lạnh cực nhẹ giữ nổi thớ đá.
 10. **Tiểu tiết bố cục "đắt tiền":** Xử lý **Edge Tension** góc trên-trái (không cắt lửng lơ nhà hiện đại sát mép khung); gom **đàn chim thành 1–2 cụm có hướng bay rõ** dẫn mắt về Hero (tránh rải đều confetti hay dính viền vòm/ngọn cây); **dây cáp treo** phải chùng bất đối xứng + có ngàm/móc sắt gỉ ở 2 đầu neo + 1–2 sợi mảnh đứt bay gió.
 
----
-
-## Mẫu Quản Lý Scene Lớn Theo Layer Khóa Chỉ Đọc (từ `19_TwinArch_Cliff_Citadel`, 2026-12-28)
-
-- **Cấu trúc `STEPS_FLOW.md` + `LAYER_STATE.md`:** Tách scene quy mô lớn thành chuỗi Layer độc lập (`L0_anchor` → `L1_hero` → `L2_mg` → `L3_bg` → `L4_fg` → `L5_vfx_organic` [Gate #2] → `L6_lookdev_atmo_comp`), mỗi Layer gắn 1 ảnh tham chiếu riêng & 1 Collection khóa quyền.
-- **Read-Only Lock sau khi duyệt:** Layer đạt `DONE` được khóa chỉ đọc (chỉ dùng làm mốc `ray_cast` và `mask_seam`, tuyệt đối không dời/sửa lại geometry cũ), và **giữ riêng toàn bộ ánh sáng / HDRI / volumetric / `COMP_04` sang `L6`** để tránh nhiễu đánh giá hình khối.
-- **Swarm Gọn 4 vai hiệu quả nhất:** `@director` (chỉ đọc, cấp Write Token) + `@scene-builder` (1 Collection/lượt) + `@visual-critic` (render + cắt lưới `2×3`) + `@micro-inspector` (chỉ `read_file` ảnh, báo `[Critical/Major/Minor]`).
-
