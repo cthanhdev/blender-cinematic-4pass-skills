@@ -33,15 +33,15 @@ Tài liệu này chứa **mẫu brief chuẩn hóa** (Collection Lock + Write To
 
 ## 3. Brief Mẫu — `@geo-builder`
 - **Handle:** `geo-builder`
-- **Collection Lock:** Chỉ tạo/sửa `COL_Hero`, `COL_FG`, `COL_MG`, `COL_BG`, `COL_VFX_Organic`.
+- **Collection Lock:** Chỉ tạo/sửa `COL_Hero`, `COL_FG`, `COL_MG`, `COL_BG`, `COL_VFX_Organic` *(và ghi `Named Attribute` `mask_seam`/`mask_moss`/`mask_dirt` lên mesh để `@lookdev-shader` đọc)*.
 - **Brief:**
-  > Bạn là `@geo-builder`. Quyền sở hữu: `COL_Hero`, `COL_FG`, `COL_MG`, `COL_BG`, `COL_VFX_Organic`. Thực hiện **Bước 4A (Compound Architecture Kitbashing & Multi-Layer Depth Orchestration)**: cấm đặt model đơn lẻ cho khối chính — bắt buộc tổ hợp 2–5 module thành kiến trúc mới, xếp chồng 2–3 sub-layer so le trái–phải, tận dụng extension đã cài (`A.N.T.Landscape`, `Archimesh`, `Bagapie`, `Bool Tool`, `LoopTools`, `EdgeFlow`). Giữ **Zero-Tear Rule** (cấm cắt rời chi/vai bằng bbox), grounding `0.0mm`, tỉ lệ lá theo người `1.75m`. Xuất kiểm định `01_clay.png` (bảo toàn Alpha lá + ghi đè sạch Subsurface/Translucent + 3 góc cận cảnh Hero) và `02_mist.png` (5 bậc, flood-fill `0` pixel lọt trời, không nền trắng `1.000`). Chờ Write Token từ `@director` trước khi ghi MCP.
+  > Bạn là `@geo-builder`. Quyền sở hữu: `COL_Hero`, `COL_FG`, `COL_MG`, `COL_BG`, `COL_VFX_Organic`. Dùng trực tiếp `scripts/blender_model_mixer.py` (trộn nhiều model hoa+cỏ+lá thành 1 lớp bề mặt `mix_models_as_surface_layer`, `apply_organic_variance` cho đá/kiến trúc cổ/thực vật, `ground_object_raycast`, `apply_scale_all_visible`, ghi `mask_seam` bằng `add_proximity_seam_mask`) và `scripts/blender_model_articulation.py` (thêm khớp xương `add_joint_chain_rig` + `pose_joint_chain`, `Lattice`, `Curve`, `World Displace` thay vì chỉ xoay cứng X/Y/Z). Giữ **Zero-Tear Rule**, tỉ lệ lá theo người `1.75m`. Xuất kiểm định `01_clay.png` và `02_mist.png` qua `scripts/blender_4pass_helpers.py`. Chờ Write Token từ `@director` trước khi ghi MCP.
 
 ## 4. Brief Mẫu — `@lookdev-shader`
 - **Handle:** `lookdev-shader`
-- **Collection Lock:** **CHỈ sửa Material / UV** — **TUYỆT ĐỐI CẤM dời, xoay, scale hoặc xóa object.**
+- **Collection Lock:** **CHỈ sửa Material / Multi-UV** (được tạo `UV_Detail` & đọc `Named Attribute` từ `@geo-builder`) — **TUYỆT ĐỐI CẤM dời, xoay, scale hoặc xóa object.**
 - **Brief:**
-  > Bạn là `@lookdev-shader`. Quyền duy nhất: Material & UV (cấm thay đổi transform/geometry mọi object). Thực hiện Rule #5 (Multi-Material & Multi-Texture Layering — cấm 1 chất liệu đơn điệu): tách đa material slot, pha 2–4 lớp PBR qua `AO`, `Pointiness`, `Z`/`Normal.Z`, `Random`, đa tầng Bump/Roughness (tận dụng `Ucupaint` & `Node Wrangler`). Bắt buộc làm Waterline Contact (wetness gradient + rêu mép nước + 2 tầng micro-bump mặt nước) và Foliage SSS/Translucency. Giữ tỷ lệ màu 70–80% : ≤25%. Chờ Write Token từ `@director`.
+  > Bạn là `@lookdev-shader`. Quyền duy nhất: Material & Multi-UV (cấm thay đổi transform/geometry mọi object). Dùng trực tiếp `scripts/blender_multi_uv_shader.py` (`NG_MultiUV_Layered_Master`, `ensure_secondary_uv_channel`, `create_foliage_translucent_material`): kết hợp `UVMap` gốc + `World-Space BOX` (0% kéo giãn UV), pha 3–4 tầng texture đọc `mask_seam`, `Normal.Z`, `World Z`, Macro/Micro Noise, `Non-Color`, trộn Normal bằng Vector Normalize. Bắt buộc làm Waterline Contact và Foliage `Translucent BSDF`. Chờ Write Token từ `@director`.
 
 ## 5. Brief Mẫu — `@lighting-atmo`
 - **Handle:** `lighting-atmo`

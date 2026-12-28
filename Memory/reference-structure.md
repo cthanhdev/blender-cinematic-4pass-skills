@@ -24,6 +24,19 @@ Tài liệu này giúp khóa bố cục 3D sát với ảnh gốc **trước khi
 
 ---
 
+## Chuẩn Độ Sai Lệch Tự Nhiên (`Organic Variance Profiles`) & Kết Hợp Lớp Bề Mặt
+
+Để bối cảnh có chiều sâu thực sự (không đều tăm tắp, không lộ cảm giác lắp ghép hay chỉ xoay X/Y/Z cứng), bắt buộc áp dụng các hồ sơ sai lệch trong `scripts/blender_model_mixer.py` và khớp biến dạng trong `scripts/blender_model_articulation.py`:
+
+| Nhóm vật thể | Profile | Chôn chân (`embed_ratio`) | Nghiêng (`Pitch/Roll`) | Xoay (`Yaw`) | Nhịp cụm & Biến dạng |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Đá / Vách / Phế tích** | `ROCK` | `15%–45%` chiều cao | `±6°–18°` | `0°–360°` | Cụm **1 Lớn + 2–3 Trung + 5–8 Nhỏ** + `add_rock_shape_variation` (World `DISPLACE`) |
+| **Kiến trúc cổ / Bậc thang / Cột** | `ARCH_AGED` | `0%–3%` (lún nhẹ `1–4 cm`) | `±0.8°–2.5°` | `±1°–3.5°` | Giữ vững kết cấu, dùng `Lattice` uốn võng mái/tường cổ nếu cần |
+| **Thực vật (Cây / Hoa / Cỏ / Rễ)** | `FOLIAGE` | `2%–8%` | `±5°–14°` | `0°–360°` | Trộn hoa+cỏ+lá thành **1 lớp phủ 3D (`NG_Composite_Surface_Mix`)**; dùng **khớp xương `Armature`** / **`Curve`** bẻ cành & rễ đa góc |
+| **Xà bần / Đá dăm / Lá rụng** | `DEBRIS` | `10%–35%` | `±15°–35°` | `0°–360°` | Tập trung ở biên tiếp giáp chân tường/đá (`Geometry Proximity`) |
+
+---
+
 ## Quy trình khóa bố cục & Kiểm chứng CLAY + MIST bắt buộc (Rule #6)
 - **Giai đoạn 1 (Layout):** Dựng blockout địa hình + Hero + Camera → render test góc máy mẫu (`preview_01_layout.png`) đối chiếu ngay với ảnh tham chiếu.
 - **Giai đoạn 2 (CLAY + MIST Mastery — Trọng tâm cao nhất):**

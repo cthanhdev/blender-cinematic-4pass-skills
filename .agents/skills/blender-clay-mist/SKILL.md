@@ -20,7 +20,12 @@ description: >-
 
 ### 1.1. Bước 4A Bắt Buộc — Compound Architecture Kitbashing & Multi-Layer Depth Orchestration
 Trước khi xuất `01_clay.png`, **tuyệt đối KHÔNG chỉ lấy model đơn lẻ rồi sắp chỗ ("place-and-done")** — cách làm đó khiến bố cục mỏng và đơn điệu:
-- **Tổ hợp kiến trúc đa model (Compound Assembly):** Với mỗi công trình Hero hoặc cụm Midground chính, kết hợp **2–5 model/module khác nhau** (bệ đá + cột/vòm + cầu thang + mái + tường vỡ + tượng) để định hình kiến trúc/landmark mới độc bản, có nhịp điệu, hốc sáng tối (negative space) và độ dày khối thực.
+- **Tổ hợp kiến trúc đa model & Trộn lớp bề mặt 3D (`scripts/blender_model_mixer.py`):**
+  - Với mỗi công trình Hero hoặc cụm Midground chính, kết hợp **2–5 model/module khác nhau** (bệ đá + cột/vòm + cầu thang + mái + tường vỡ + tượng) để tạo kiến trúc độc bản có độ dày khối thực và ghi `Named Attribute` (`mask_seam`, `mask_moss`) tại khe nối qua `add_proximity_seam_mask`.
+  - Với thảm thực vật / mặt đất từ nhiều file `.blend`/`.glb` (hoa + cỏ + lá rụng + đá sỏi), **trộn chúng thành MỘT lớp phủ bề mặt 3D đa tầng** bằng `mix_models_as_surface_layer` (`NG_Composite_Surface_Mix`) thay vì đặt từng cụm rời.
+- **Thêm khớp & biến dạng phi tuyến thay vì chỉ xoay X/Y/Z (`scripts/blender_model_articulation.py`):**
+  - Bẻ góc nhiều khớp cho thân cây/cành, rễ, dây leo, cờ, đuôi/cổ tượng bằng `add_joint_chain_rig` + `pose_joint_chain` (`Armature` nhiều đốt + smooth weights); uốn mềm mái/tường/tượng bằng `add_lattice_deform` (`Lattice` FFD); uốn cầu/tường/rễ theo địa hình bằng `deform_along_curve`; tạo dáng đá khác biệt thật giữa các bản sao bằng `add_rock_shape_variation` (`World DISPLACE`).
+- **Độ sai lệch tự nhiên (`apply_organic_variance`):** Đá phải có cục cao–cục thấp, chôn chân `15–45%`, nghiêng đa hướng theo nhịp cụm Big–Med–Small; kiến trúc cổ có độ lún/nghiêng tinh tế; mọi object bám đất bằng `ground_object_raycast` và `apply_scale_all_visible`.
 - **Xếp chồng đa lớp & Điều phối khe sâu (Multi-Layer Stacking):** Trong từng tầng (đặc biệt MG & BG), xếp chồng **2–3 sub-layer so le trái–phải, cao–thấp (overlapping planes)** và **lồng khung trong khung (framing-within-framing)**; chủ động chừa **khe không gian vật lý rõ rệt** giữa các lớp để `02_mist.png` tách bậc `≥ +0.15` và đặt vừa **2–4 Fog Cards** ở bước COMP.
 - **Tỷ lệ nhịp điệu khối (Silhouette Rhythm):** Đảm bảo tỷ lệ Big (~60%) / Medium (~30%) / Small (~10%) đọc rõ ngay ở kích thước thumbnail.
 
@@ -168,10 +173,10 @@ Bắt buộc tạo View Layer phụ đặt tên chính xác **`VL_CleanPasses`**
 3. **`GRP_03_AO_INTEGRATION` (Kiểm soát Ambient Occlusion):**
    - `AO` (đã qua Sky Mask) → `Mix (MULTIPLY)` với `AO_STRENGTH = 8–15%` (mặc định **`10%`**), `Black Clipping = Disabled`, chuyển biên mềm, không tạo viền đen quanh vật thể.
 4. **`GRP_04_ATMOSPHERIC_GLOW` (Fog Glow & Speckles Prevention):**
-   - `CompositorNodeGlare` (`inputs["Type"].default_value = 'Fog Glow'`, `Quality = 'HIGH'`, `Threshold` đủ cao tránh loang vùng trung tính, `Strength` nhẹ).
+   - `CompositorNodeGlare` (`inputs["Type"].default_value = 'Fog Glow'`, `Quality = 'High'` *(Blender 5.3.1 dùng Title Case `'High'`, không dùng `'HIGH'`)*, `Threshold` đủ cao tránh loang vùng trung tính, `Strength` nhẹ).
    - **Speckles Prevention trước khi vào Glare:** Kiểm tra noise vùng volumetric, tăng sampling / chỉnh `volume_step_rate` / kiểm tra cường độ nguồn sáng — **cấm dùng Glare hoặc Blur mạnh để che speckles hay thay thế god-rays 3D thật**.
 5. **`GRP_05_COLOR_BALANCE` (Cinematic Color Management):**
-   - `CompositorNodeColorBalance` (`LIFT_GAMMA_GAIN`): giữ Shadows sạch không bệt, Midtones bảo toàn màu vật liệu gốc, Highlights ấm nhẹ nếu hợp nguồn sáng, dưới `AgX - Base Contrast`. **Cấm vintage, cấm film grain, cấm washed-out.**
+   - `CompositorNodeColorBalance` (`inputs["Type"].default_value = 'Lift/Gamma/Gain'` *(Blender 5.3.1 dùng Title Case và lọc socket `type == 'RGBA'` cho `Lift`/`Gamma`/`Gain`)* — xem code chuẩn tại `scripts/blender_4pass_helpers.py`): giữ Shadows sạch không bệt, Midtones bảo toàn màu vật liệu gốc, Highlights ấm nhẹ nếu hợp nguồn sáng, dưới `AgX - Base Contrast`. **Cấm vintage, cấm film grain, cấm washed-out.**
 6. **`GRP_06_VIGNETTE_OUTPUT` (Controlled Optical Framing):**
    - Tâm vignette đặt **theo vị trí Hero**, giảm sáng rất nhẹ, chuyển tiếp mềm, không tạo viền đen góc ảnh. **KHÔNG dùng film grain, KHÔNG dùng chromatic aberration / lens dispersion mặc định** (đồng nhất Rule #9).
 
