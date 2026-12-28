@@ -1,17 +1,23 @@
 """Blender 5.3.1 4-Pass Pipeline Helpers (CLAY -> MIST -> RAW -> COMP + Breakdown 2x2).
 
-Implements the repository's original Rule #6 & `blender-clay-mist` architecture
+Implements the repository's Rule #6 & `blender-clay-mist` architecture
 100% natively on Blender 5.3.1 (WITHOUT altering the repository's lighting rules):
-- Alpha-preserving CLAY override (`get_or_create_clay_mat`, `apply_clay_override_context`)
-  that neutralizes `Subsurface`/`Translucent` tint while preserving leaf/grass Alpha.
-- MIST 4-5 tier depth configuration (`configure_mist_pass`) with `INVERSE_QUADRATIC`
-  support for deep exteriors and `transparent_max_bounces >= 16`.
-- `VL_CleanPasses` View Layer setup + `COMP_04_ATMOSPHERIC_MASTER` 6-module
-  Compositor using verified Blender 5.3.1 APIs:
+- Recursive Alpha-preserving CLAY override (`get_or_create_clay_mat`,
+  `apply_clay_override_context`) that traverses nested `ShaderNodeGroup` trees
+  (e.g. Poly Haven vegetation assets) via safe temporary group clones,
+  neutralizing `Base Color`/`Subsurface`/`Translucent`/`Emission` while
+  preserving exact leaf/grass Alpha silhouettes and cleaning up all temp data.
+- MIST 4-5 tier depth configuration (`configure_mist_pass`) with
+  `INVERSE_QUADRATIC` support for deep exteriors and `transparent_max_bounces >= 16`.
+- `VL_CleanPasses` View Layer setup + full 6-module `COMP_04_ATMOSPHERIC_MASTER`
+  (`GRP_01_MIST_GRADING` -> `GRP_06_VIGNETTE_OUTPUT`) with 14 real wired
+  control sockets (zero dummy sockets), verified Blender 5.3.1 APIs:
   - `CompositorNodeGlare` `Quality = 'High'` (Title Case)
   - `CompositorNodeColorBalance` `Type = 'Lift/Gamma/Gain'` via RGBA sockets
-  - Independent `Env` Sky Mask (NEVER raw Mist)
-- Automatic 2x2 Breakdown composer (`compose_breakdown_2x2` -> `00_breakdown_4pass.png`).
+  - Independent `Env` Sky Mask (NEVER raw Mist) with `SKY_MASK_FEATHER`
+  - Resolution-relative Vignette blur centered on `hero_center`.
+- Automatic 2x2 Breakdown composer (`compose_breakdown_2x2` -> `00_breakdown_4pass.png`)
+  with crisp labels in both Pillow AND zero-dependency `numpy` fallback modes.
 """
 
 from __future__ import annotations
@@ -24,7 +30,7 @@ import bpy
 
 
 # ---------------------------------------------------------------------------
-# 1. Alpha-Preserving CLAY Override
+# 1. Recursive Alpha-Preserving CLAY Override
 # ---------------------------------------------------------------------------
 
 def get_or_create_clay_mat(
@@ -67,31 +73,47 @@ def get_or_create_clay_mat(
     return mat
 
 
-def _material_has_alpha_cutout(mat: bpy.types.Material) -> bool:
-    if not mat or not mat.use_nodes or not mat.node_tree:
+def _tree_has_alpha_cutout(
+    nt: bpy.types.NodeTree | None,
+    visited: set[int],
+) -> bool:
+    """Recursively detect alpha-cutout or Transparent BSDF nodes in a shader tree."""
+    if nt is None:
         return False
-    for node in mat.node_tree.nodes:
+    tid = nt.as_pointer()
+    if tid in visited:
+        return False
+    visited.add(tid)
+
+    for node in nt.nodes:
         if node.type == "BSDF_TRANSPARENT":
             return True
         if node.type == "BSDF_PRINCIPLED":
             a_inp = node.inputs.get("Alpha")
             if a_inp and (a_inp.is_linked or a_inp.default_value < 0.99):
                 return True
+        elif node.type == "GROUP" and node.node_tree is not None:
+            if _tree_has_alpha_cutout(node.node_tree, visited):
+                return True
     return False
 
 
-def _make_alpha_preserving_clay_clone(mat: bpy.types.Material) -> bpy.types.Material:
-    """Clone an alpha-cutout material into a temporary CLAY version that keeps
-    its exact Alpha/Transparent silhouette while neutralizing Base Color,
-    Translucent, Subsurface, and Emission to neutral clay grey.
-    """
-    clone = mat.copy()
-    clone.name = f"TMP_CLAY_{mat.name}"
-    nt = clone.node_tree
-    if not nt:
-        return clone
+def _material_has_alpha_cutout(mat: bpy.types.Material | None) -> bool:
+    if not mat or not mat.use_nodes or not mat.node_tree:
+        return False
+    return _tree_has_alpha_cutout(mat.node_tree, set())
 
-    grey = (0.48, 0.48, 0.48, 1.0)
+
+def _neutralize_shader_tree_recursive(
+    nt: bpy.types.NodeTree,
+    group_cache: dict[int, bpy.types.NodeTree],
+    grey: tuple[float, float, float, float] = (0.48, 0.48, 0.48, 1.0),
+) -> None:
+    """Neutralize color/scatter/emission branches in `nt` while preserving Alpha.
+
+    Clones any nested `ShaderNodeGroup.node_tree` into `group_cache` so original
+    shared asset node groups are never mutated.
+    """
     for node in nt.nodes:
         if node.type == "BSDF_PRINCIPLED":
             bc = node.inputs.get("Base Color")
@@ -106,22 +128,58 @@ def _make_alpha_preserving_clay_clone(mat: bpy.types.Material) -> bpy.types.Mate
                 em.default_value = (0.0, 0.0, 0.0, 1.0)
             em_s = node.inputs.get("Emission Strength")
             if em_s:
+                for lk in list(em_s.links):
+                    nt.links.remove(lk)
                 em_s.default_value = 0.0
             rgh = node.inputs.get("Roughness")
             if rgh:
                 for lk in list(rgh.links):
                     nt.links.remove(lk)
                 rgh.default_value = 0.65
+            # Zero out subsurface tint leakage while keeping clay clean
+            for ss_name in ("Subsurface Weight", "Subsurface"):
+                ss = node.inputs.get(ss_name)
+                if ss and not ss.is_linked:
+                    ss.default_value = 0.0
         elif node.type in ("BSDF_TRANSLUCENT", "SUBSURFACE_SCATTERING", "EMISSION"):
             col = node.inputs.get("Color")
             if col:
                 for lk in list(col.links):
                     nt.links.remove(lk)
                 col.default_value = grey
+        elif node.type == "BSDF_DIFFUSE":
+            col = node.inputs.get("Color")
+            if col:
+                for lk in list(col.links):
+                    nt.links.remove(lk)
+                col.default_value = grey
+        elif node.type == "GROUP" and node.node_tree is not None:
+            orig_ng = node.node_tree
+            oid = orig_ng.as_pointer()
+            if oid not in group_cache:
+                ng_clone = orig_ng.copy()
+                ng_clone.name = f"TMP_CLAY_NG_{orig_ng.name}"
+                group_cache[oid] = ng_clone
+                _neutralize_shader_tree_recursive(ng_clone, group_cache, grey=grey)
+            node.node_tree = group_cache[oid]
+
+
+def _make_alpha_preserving_clay_clone(
+    mat: bpy.types.Material,
+    group_cache: dict[int, bpy.types.NodeTree],
+) -> bpy.types.Material:
+    """Clone an alpha-cutout material into a temporary CLAY version that keeps
+    its exact Alpha/Transparent silhouette (even across nested Node Groups)
+    while neutralizing Base Color, Diffuse, Translucent, Subsurface, and Emission.
+    """
+    clone = mat.copy()
+    clone.name = f"TMP_CLAY_{mat.name}"
+    if clone.node_tree:
+        _neutralize_shader_tree_recursive(clone.node_tree, group_cache)
     return clone
 
 
-def _material_is_volume_only(mat: bpy.types.Material) -> bool:
+def _material_is_volume_only(mat: bpy.types.Material | None) -> bool:
     """Return True if material outputs solely to Volume (god-ray beams, fog wisps)."""
     if not mat or not mat.use_nodes or not mat.node_tree:
         return False
@@ -163,9 +221,10 @@ def apply_clay_override_context(
     exclude_collections: tuple[str, ...] = ("COL_Volumetrics", "COL_FogCards", "Assets_Source"),
 ) -> Iterator[None]:
     """Context manager that temporarily swaps scene materials to Alpha-preserving
-    CLAY and guarantees 100% restoration on exit.
+    CLAY (recursively traversing nested ShaderNodeGroups) and guarantees 100%
+    restoration and temp datablock cleanup on exit.
 
-    Automatically hides/skips volumetric helper bounds (`COL_Volumetrics`,
+    Automatically hides volumetric helper bounds (`COL_Volumetrics`,
     `COL_FogCards`, and volume-only materials) so god-ray cubes never turn into
     giant solid white boxes on `01_clay.png`.
     """
@@ -173,6 +232,7 @@ def apply_clay_override_context(
     snapshot: list[tuple[bpy.types.Object, list[bpy.types.Material | None]]] = []
     hidden_helpers: list[tuple[bpy.types.Object, bool]] = []
     alpha_clones: dict[int, bpy.types.Material] = {}
+    group_cache: dict[int, bpy.types.NodeTree] = {}
     exclude_set = set(exclude_collections)
 
     try:
@@ -197,7 +257,7 @@ def apply_clay_override_context(
                 elif _material_has_alpha_cutout(mat):
                     mid = mat.as_pointer()
                     if mid not in alpha_clones:
-                        alpha_clones[mid] = _make_alpha_preserving_clay_clone(mat)
+                        alpha_clones[mid] = _make_alpha_preserving_clay_clone(mat, group_cache)
                     obj.material_slots[idx].material = alpha_clones[mid]
                 else:
                     obj.material_slots[idx].material = clay_mat
@@ -215,6 +275,16 @@ def apply_clay_override_context(
         for clone in alpha_clones.values():
             if clone.users == 0:
                 bpy.data.materials.remove(clone)
+        # Remove cloned nested node groups (multiple passes if nested inside each other)
+        for _ in range(4):
+            removed_any = False
+            for oid, ng_clone in list(group_cache.items()):
+                if ng_clone.name in bpy.data.node_groups and ng_clone.users == 0:
+                    bpy.data.node_groups.remove(ng_clone)
+                    group_cache.pop(oid, None)
+                    removed_any = True
+            if not removed_any:
+                break
 
 
 # ---------------------------------------------------------------------------
@@ -262,7 +332,7 @@ def configure_mist_pass(
 
 
 # ---------------------------------------------------------------------------
-# 3. VL_CleanPasses + COMP_04_ATMOSPHERIC_MASTER (Blender 5.3.1 Verified API)
+# 3. VL_CleanPasses + 6-Module COMP_04_ATMOSPHERIC_MASTER (Blender 5.3.1 API)
 # ---------------------------------------------------------------------------
 
 def ensure_clean_passes_view_layer(
@@ -297,21 +367,365 @@ def _find_rgba_socket(node: bpy.types.Node, name: str):
     return node.inputs.get(name)
 
 
+def _fresh_comp_group(name: str) -> bpy.types.NodeTree:
+    old = bpy.data.node_groups.get(name)
+    if old is not None:
+        bpy.data.node_groups.remove(old)
+    return bpy.data.node_groups.new(name, "CompositorNodeTree")
+
+
+def _build_grp_01_mist_grading() -> bpy.types.NodeTree:
+    ng = _fresh_comp_group("GRP_01_MIST_GRADING")
+    iface = ng.interface
+    iface.new_socket("Image", in_out="INPUT", socket_type="NodeSocketColor")
+    iface.new_socket("Mist", in_out="INPUT", socket_type="NodeSocketFloat")
+    iface.new_socket("Geo_Mask", in_out="INPUT", socket_type="NodeSocketFloat")
+    s = iface.new_socket("MIST_STRENGTH", in_out="INPUT", socket_type="NodeSocketFloat")
+    s.default_value = 0.25
+    s = iface.new_socket("MIST_COLOR", in_out="INPUT", socket_type="NodeSocketColor")
+    s.default_value = (0.663, 0.725, 0.710, 1.0)
+    s = iface.new_socket("MIST_SATURATION", in_out="INPUT", socket_type="NodeSocketFloat")
+    s.default_value = 0.85
+    s = iface.new_socket("ENABLE_MIST", in_out="INPUT", socket_type="NodeSocketFloat")
+    s.default_value = 1.0
+    iface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+
+    nodes, links = ng.nodes, ng.links
+    n_in = nodes.new("NodeGroupInput")
+    n_in.location = (-800, 0)
+    n_out = nodes.new("NodeGroupOutput")
+    n_out.location = (620, 0)
+
+    # Effective factor = Mist * Geo_Mask * MIST_STRENGTH * ENABLE_MIST
+    n_m1 = nodes.new("ShaderNodeMath")
+    n_m1.operation = "MULTIPLY"
+    n_m1.use_clamp = True
+    n_m1.location = (-520, -140)
+    links.new(n_in.outputs["Mist"], n_m1.inputs[0])
+    links.new(n_in.outputs["Geo_Mask"], n_m1.inputs[1])
+
+    n_m2 = nodes.new("ShaderNodeMath")
+    n_m2.operation = "MULTIPLY"
+    n_m2.use_clamp = True
+    n_m2.location = (-340, -140)
+    links.new(n_m1.outputs["Value"], n_m2.inputs[0])
+    links.new(n_in.outputs["MIST_STRENGTH"], n_m2.inputs[1])
+
+    n_m3 = nodes.new("ShaderNodeMath")
+    n_m3.operation = "MULTIPLY"
+    n_m3.use_clamp = True
+    n_m3.location = (-160, -140)
+    links.new(n_m2.outputs["Value"], n_m3.inputs[0])
+    links.new(n_in.outputs["ENABLE_MIST"], n_m3.inputs[1])
+
+    # Controlled far desaturation driven by MIST_SATURATION
+    n_sat_mix = nodes.new("ShaderNodeMix")
+    n_sat_mix.data_type = "FLOAT"
+    n_sat_mix.clamp_factor = True
+    n_sat_mix.location = (-120, 120)
+    links.new(n_m3.outputs["Value"], n_sat_mix.inputs["Factor"])
+    n_sat_mix.inputs["A"].default_value = 1.0
+    links.new(n_in.outputs["MIST_SATURATION"], n_sat_mix.inputs["B"])
+
+    n_hsv = nodes.new("CompositorNodeHueSat")
+    n_hsv.location = (120, 160)
+    links.new(n_in.outputs["Image"], n_hsv.inputs["Image"])
+    links.new(n_sat_mix.outputs["Result"], n_hsv.inputs["Saturation"])
+
+    # Atmospheric mist tint mix (never #FFFFFF)
+    n_mix = nodes.new("ShaderNodeMix")
+    n_mix.data_type = "RGBA"
+    n_mix.clamp_factor = True
+    n_mix.location = (380, 60)
+    links.new(n_m3.outputs["Value"], n_mix.inputs["Factor"])
+    links.new(n_hsv.outputs["Image"], n_mix.inputs["A"])
+    links.new(n_in.outputs["MIST_COLOR"], n_mix.inputs["B"])
+    links.new(n_mix.outputs["Result"], n_out.inputs["Image"])
+    return ng
+
+
+def _build_grp_02_sky_mask(has_env_pass: bool) -> bpy.types.NodeTree:
+    ng = _fresh_comp_group("GRP_02_SKY_MASK")
+    iface = ng.interface
+    iface.new_socket("Env", in_out="INPUT", socket_type="NodeSocketColor")
+    iface.new_socket("Alpha", in_out="INPUT", socket_type="NodeSocketFloat")
+    s = iface.new_socket("SKY_MASK_FEATHER", in_out="INPUT", socket_type="NodeSocketFloat")
+    s.default_value = 1.0
+    iface.new_socket("Sky_Mask", in_out="OUTPUT", socket_type="NodeSocketFloat")
+    iface.new_socket("Geo_Mask", in_out="OUTPUT", socket_type="NodeSocketFloat")
+
+    nodes, links = ng.nodes, ng.links
+    n_in = nodes.new("NodeGroupInput")
+    n_in.location = (-760, 0)
+    n_out = nodes.new("NodeGroupOutput")
+    n_out.location = (480, 0)
+
+    if has_env_pass:
+        n_env_bw = nodes.new("CompositorNodeRGBToBW")
+        n_env_bw.location = (-520, 80)
+        links.new(n_in.outputs["Env"], n_env_bw.inputs["Image"])
+
+        n_sky_gt = nodes.new("ShaderNodeMath")
+        n_sky_gt.operation = "GREATER_THAN"
+        n_sky_gt.location = (-320, 80)
+        links.new(n_env_bw.outputs["Val"], n_sky_gt.inputs[0])
+        n_sky_gt.inputs[1].default_value = 0.001
+        raw_sky_out = n_sky_gt.outputs["Value"]
+    else:
+        n_sky_inv = nodes.new("ShaderNodeMath")
+        n_sky_inv.operation = "SUBTRACT"
+        n_sky_inv.use_clamp = True
+        n_sky_inv.location = (-320, 80)
+        n_sky_inv.inputs[0].default_value = 1.0
+        links.new(n_in.outputs["Alpha"], n_sky_inv.inputs[1])
+        raw_sky_out = n_sky_inv.outputs["Value"]
+
+    # Feather sky boundary by SKY_MASK_FEATHER px (0.5 - 1.5 px recommended)
+    n_comb = nodes.new("ShaderNodeCombineXYZ")
+    n_comb.location = (-320, -140)
+    links.new(n_in.outputs["SKY_MASK_FEATHER"], n_comb.inputs["X"])
+    links.new(n_in.outputs["SKY_MASK_FEATHER"], n_comb.inputs["Y"])
+
+    n_blur = nodes.new("CompositorNodeBlur")
+    n_blur.location = (-60, 40)
+    links.new(raw_sky_out, n_blur.inputs["Image"])
+    if "Size" in n_blur.inputs:
+        try:
+            links.new(n_comb.outputs["Vector"], n_blur.inputs["Size"])
+        except Exception:
+            n_blur.inputs["Size"].default_value = (1.0, 1.0)
+
+    n_geo = nodes.new("ShaderNodeMath")
+    n_geo.operation = "SUBTRACT"
+    n_geo.use_clamp = True
+    n_geo.location = (220, -80)
+    n_geo.inputs[0].default_value = 1.0
+    links.new(n_blur.outputs["Image"], n_geo.inputs[1])
+
+    links.new(n_blur.outputs["Image"], n_out.inputs["Sky_Mask"])
+    links.new(n_geo.outputs["Value"], n_out.inputs["Geo_Mask"])
+    return ng
+
+
+def _build_grp_03_ao_integration() -> bpy.types.NodeTree:
+    ng = _fresh_comp_group("GRP_03_AO_INTEGRATION")
+    iface = ng.interface
+    iface.new_socket("Image", in_out="INPUT", socket_type="NodeSocketColor")
+    iface.new_socket("AO", in_out="INPUT", socket_type="NodeSocketColor")
+    iface.new_socket("Geo_Mask", in_out="INPUT", socket_type="NodeSocketFloat")
+    s = iface.new_socket("AO_STRENGTH", in_out="INPUT", socket_type="NodeSocketFloat")
+    s.default_value = 0.10
+    s = iface.new_socket("ENABLE_AO", in_out="INPUT", socket_type="NodeSocketFloat")
+    s.default_value = 1.0
+    iface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+
+    nodes, links = ng.nodes, ng.links
+    n_in = nodes.new("NodeGroupInput")
+    n_in.location = (-620, 0)
+    n_out = nodes.new("NodeGroupOutput")
+    n_out.location = (420, 0)
+
+    # Sky Influence = 0% because factor multiplies Geo_Mask
+    n_m1 = nodes.new("ShaderNodeMath")
+    n_m1.operation = "MULTIPLY"
+    n_m1.use_clamp = True
+    n_m1.location = (-320, -140)
+    links.new(n_in.outputs["Geo_Mask"], n_m1.inputs[0])
+    links.new(n_in.outputs["AO_STRENGTH"], n_m1.inputs[1])
+
+    n_m2 = nodes.new("ShaderNodeMath")
+    n_m2.operation = "MULTIPLY"
+    n_m2.use_clamp = True
+    n_m2.location = (-100, -140)
+    links.new(n_m1.outputs["Value"], n_m2.inputs[0])
+    links.new(n_in.outputs["ENABLE_AO"], n_m2.inputs[1])
+
+    n_mix = nodes.new("ShaderNodeMix")
+    n_mix.data_type = "RGBA"
+    n_mix.blend_type = "MULTIPLY"
+    n_mix.clamp_factor = True
+    n_mix.location = (180, 40)
+    links.new(n_m2.outputs["Value"], n_mix.inputs["Factor"])
+    links.new(n_in.outputs["Image"], n_mix.inputs["A"])
+    links.new(n_in.outputs["AO"], n_mix.inputs["B"])
+    links.new(n_mix.outputs["Result"], n_out.inputs["Image"])
+    return ng
+
+
+def _build_grp_04_atmospheric_glow() -> bpy.types.NodeTree:
+    ng = _fresh_comp_group("GRP_04_ATMOSPHERIC_GLOW")
+    iface = ng.interface
+    iface.new_socket("Image", in_out="INPUT", socket_type="NodeSocketColor")
+    s = iface.new_socket("GLOW_STRENGTH", in_out="INPUT", socket_type="NodeSocketFloat")
+    s.default_value = 0.20
+    s = iface.new_socket("GLOW_THRESHOLD", in_out="INPUT", socket_type="NodeSocketFloat")
+    s.default_value = 1.4
+    s = iface.new_socket("ENABLE_GLOW", in_out="INPUT", socket_type="NodeSocketFloat")
+    s.default_value = 1.0
+    iface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+
+    nodes, links = ng.nodes, ng.links
+    n_in = nodes.new("NodeGroupInput")
+    n_in.location = (-560, 0)
+    n_out = nodes.new("NodeGroupOutput")
+    n_out.location = (440, 0)
+
+    n_glare = nodes.new("CompositorNodeGlare")
+    n_glare.location = (-160, 80)
+    if "Type" in n_glare.inputs:
+        n_glare.inputs["Type"].default_value = "Fog Glow"
+    if "Quality" in n_glare.inputs:
+        n_glare.inputs["Quality"].default_value = "High"
+    links.new(n_in.outputs["Image"], n_glare.inputs["Image"])
+    if "Threshold" in n_glare.inputs:
+        links.new(n_in.outputs["GLOW_THRESHOLD"], n_glare.inputs["Threshold"])
+    if "Strength" in n_glare.inputs:
+        links.new(n_in.outputs["GLOW_STRENGTH"], n_glare.inputs["Strength"])
+
+    n_mix = nodes.new("ShaderNodeMix")
+    n_mix.data_type = "RGBA"
+    n_mix.clamp_factor = True
+    n_mix.location = (200, 40)
+    links.new(n_in.outputs["ENABLE_GLOW"], n_mix.inputs["Factor"])
+    links.new(n_in.outputs["Image"], n_mix.inputs["A"])
+    links.new(n_glare.outputs["Image"], n_mix.inputs["B"])
+    links.new(n_mix.outputs["Result"], n_out.inputs["Image"])
+    return ng
+
+
+def _build_grp_05_color_balance() -> bpy.types.NodeTree:
+    ng = _fresh_comp_group("GRP_05_COLOR_BALANCE")
+    iface = ng.interface
+    iface.new_socket("Image", in_out="INPUT", socket_type="NodeSocketColor")
+    s = iface.new_socket("CONTRAST", in_out="INPUT", socket_type="NodeSocketFloat")
+    s.default_value = 0.0
+    s = iface.new_socket("COLOR_BALANCE", in_out="INPUT", socket_type="NodeSocketColor")
+    s.default_value = (1.0, 1.0, 1.0, 1.0)
+    iface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+
+    nodes, links = ng.nodes, ng.links
+    n_in = nodes.new("NodeGroupInput")
+    n_in.location = (-560, 0)
+    n_out = nodes.new("NodeGroupOutput")
+    n_out.location = (480, 0)
+
+    n_bc = nodes.new("CompositorNodeBrightContrast")
+    n_bc.location = (-200, 60)
+    links.new(n_in.outputs["Image"], n_bc.inputs["Image"])
+    if "Contrast" in n_bc.inputs:
+        links.new(n_in.outputs["CONTRAST"], n_bc.inputs["Contrast"])
+
+    n_cb = nodes.new("CompositorNodeColorBalance")
+    n_cb.location = (160, 60)
+    if "Type" in n_cb.inputs:
+        n_cb.inputs["Type"].default_value = "Lift/Gamma/Gain"
+    lift_sock = _find_rgba_socket(n_cb, "Lift")
+    gamma_sock = _find_rgba_socket(n_cb, "Gamma")
+    gain_sock = _find_rgba_socket(n_cb, "Gain")
+    if lift_sock is not None:
+        lift_sock.default_value = (1.0, 1.0, 1.0, 1.0)
+    if gamma_sock is not None:
+        gamma_sock.default_value = (1.0, 1.0, 1.0, 1.0)
+    if gain_sock is not None:
+        links.new(n_in.outputs["COLOR_BALANCE"], gain_sock)
+    links.new(n_bc.outputs["Image"], n_cb.inputs["Image"])
+    links.new(n_cb.outputs["Image"], n_out.inputs["Image"])
+    return ng
+
+
+def _build_grp_06_vignette_output(
+    hero_center: tuple[float, float] = (0.5, 0.5),
+    blur_px: float = 211.0,
+) -> bpy.types.NodeTree:
+    ng = _fresh_comp_group("GRP_06_VIGNETTE_OUTPUT")
+    iface = ng.interface
+    iface.new_socket("Image", in_out="INPUT", socket_type="NodeSocketColor")
+    s = iface.new_socket("VIGNETTE_STRENGTH", in_out="INPUT", socket_type="NodeSocketFloat")
+    s.default_value = 0.03
+    s = iface.new_socket("ENABLE_VIGNETTE", in_out="INPUT", socket_type="NodeSocketFloat")
+    s.default_value = 1.0
+    iface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+
+    nodes, links = ng.nodes, ng.links
+    n_in = nodes.new("NodeGroupInput")
+    n_in.location = (-740, 0)
+    n_out = nodes.new("NodeGroupOutput")
+    n_out.location = (560, 0)
+
+    n_ell = nodes.new("CompositorNodeEllipseMask")
+    n_ell.location = (-520, -140)
+    if "Position" in n_ell.inputs:
+        n_ell.inputs["Position"].default_value = (float(hero_center[0]), float(hero_center[1]))
+    if "Size" in n_ell.inputs:
+        n_ell.inputs["Size"].default_value = (0.85, 0.85)
+
+    n_blur = nodes.new("CompositorNodeBlur")
+    n_blur.location = (-280, -140)
+    if "Size" in n_blur.inputs:
+        n_blur.inputs["Size"].default_value = (float(blur_px), float(blur_px))
+    links.new(n_ell.outputs["Mask"], n_blur.inputs["Image"])
+
+    n_inv = nodes.new("ShaderNodeMath")
+    n_inv.operation = "SUBTRACT"
+    n_inv.use_clamp = True
+    n_inv.location = (-60, -140)
+    n_inv.inputs[0].default_value = 1.0
+    links.new(n_blur.outputs["Image"], n_inv.inputs[1])
+
+    n_str = nodes.new("ShaderNodeMath")
+    n_str.operation = "MULTIPLY"
+    n_str.use_clamp = True
+    n_str.location = (100, -140)
+    links.new(n_inv.outputs["Value"], n_str.inputs[0])
+    links.new(n_in.outputs["VIGNETTE_STRENGTH"], n_str.inputs[1])
+
+    n_en = nodes.new("ShaderNodeMath")
+    n_en.operation = "MULTIPLY"
+    n_en.use_clamp = True
+    n_en.location = (240, -140)
+    links.new(n_str.outputs["Value"], n_en.inputs[0])
+    links.new(n_in.outputs["ENABLE_VIGNETTE"], n_en.inputs[1])
+
+    n_mix = nodes.new("ShaderNodeMix")
+    n_mix.data_type = "RGBA"
+    n_mix.blend_type = "MULTIPLY"
+    n_mix.clamp_factor = True
+    n_mix.location = (380, 60)
+    links.new(n_en.outputs["Value"], n_mix.inputs["Factor"])
+    links.new(n_in.outputs["Image"], n_mix.inputs["A"])
+    n_mix.inputs["B"].default_value = (0.25, 0.25, 0.28, 1.0)
+    links.new(n_mix.outputs["Result"], n_out.inputs["Image"])
+    return ng
+
+
 def setup_comp_04_master(
     scene: bpy.types.Scene,
     mist_color: tuple[float, float, float, float] = (0.663, 0.725, 0.710, 1.0),
     mist_strength: float = 0.25,
+    mist_saturation: float = 0.85,
     ao_strength: float = 0.10,
+    sky_mask_feather: float = 1.0,
     glow_strength: float = 0.20,
     glow_threshold: float = 1.4,
+    contrast: float = 0.0,
+    color_balance: tuple[float, float, float, float] = (1.0, 1.0, 1.0, 1.0),
     vignette_strength: float = 0.03,
+    hero_center: tuple[float, float] = (0.5, 0.5),
+    enable_mist: bool = True,
+    enable_ao: bool = True,
+    enable_glow: bool = True,
+    enable_vignette: bool = True,
 ) -> bpy.types.NodeTree:
-    """Build Blender 5.3.1-safe `COMP_04_ATMOSPHERIC_MASTER` on
-    `scene.compositing_node_group` with:
-    - Independent `Env` Sky Mask (never raw Mist)
-    - `CompositorNodeGlare` `Quality = 'High'`
-    - `CompositorNodeColorBalance` `Type = 'Lift/Gamma/Gain'` via RGBA sockets
-    - Gentle non-crushing defaults preserving `03_raw.png` clarity.
+    """Build full 6-module Blender 5.3.1 `COMP_04_ATMOSPHERIC_MASTER` with
+    14 real wired control sockets (zero dummy sockets):
+
+    Modules:
+      1. `GRP_01_MIST_GRADING`
+      2. `GRP_02_SKY_MASK` (independent `Env` pass + `SKY_MASK_FEATHER`)
+      3. `GRP_03_AO_INTEGRATION` (`Sky Influence = 0%`)
+      4. `GRP_04_ATMOSPHERIC_GLOW` (`Quality='High'`)
+      5. `GRP_05_COLOR_BALANCE` (`Type='Lift/Gamma/Gain'`)
+      6. `GRP_06_VIGNETTE_OUTPUT` (centered at `hero_center`, resolution-scaled blur)
     """
     ensure_clean_passes_view_layer(scene)
 
@@ -324,167 +738,195 @@ def setup_comp_04_master(
     main_vl.use_pass_environment = True
 
     ng_name = "COMP_04_ATMOSPHERIC_MASTER"
-    nt = bpy.data.node_groups.get(ng_name)
-    if nt is not None:
-        bpy.data.node_groups.remove(nt)
-    nt = bpy.data.node_groups.new(ng_name, "CompositorNodeTree")
-    nt.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    nt = _fresh_comp_group(ng_name)
+    iface = nt.interface
+
+    # 14 centralized real control sockets (zero dummy sockets)
+    def _in_float(name: str, default: float, min_v: float = 0.0, max_v: float = 1.0):
+        s = iface.new_socket(name, in_out="INPUT", socket_type="NodeSocketFloat")
+        s.default_value = float(default)
+        s.min_value = float(min_v)
+        s.max_value = float(max_v)
+        return s
+
+    def _in_color(name: str, default: tuple[float, float, float, float]):
+        s = iface.new_socket(name, in_out="INPUT", socket_type="NodeSocketColor")
+        s.default_value = default
+        return s
+
+    _in_float("MIST_STRENGTH", mist_strength, 0.0, 1.0)
+    _in_color("MIST_COLOR", mist_color)
+    _in_float("MIST_SATURATION", mist_saturation, 0.0, 1.5)
+    _in_float("AO_STRENGTH", ao_strength, 0.0, 0.5)
+    _in_float("SKY_MASK_FEATHER", sky_mask_feather, 0.0, 5.0)
+    _in_float("GLOW_STRENGTH", glow_strength, 0.0, 1.0)
+    _in_float("GLOW_THRESHOLD", glow_threshold, 0.1, 10.0)
+    _in_float("CONTRAST", contrast, -50.0, 50.0)
+    _in_color("COLOR_BALANCE", color_balance)
+    _in_float("VIGNETTE_STRENGTH", max(0.0, min(0.08, vignette_strength)), 0.0, 0.08)
+    _in_float("ENABLE_MIST", 1.0 if enable_mist else 0.0, 0.0, 1.0)
+    _in_float("ENABLE_AO", 1.0 if enable_ao else 0.0, 0.0, 1.0)
+    _in_float("ENABLE_GLOW", 1.0 if enable_glow else 0.0, 0.0, 1.0)
+    _in_float("ENABLE_VIGNETTE", 1.0 if enable_vignette else 0.0, 0.0, 1.0)
+
+    iface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
     scene.compositing_node_group = nt
 
-    nodes = nt.nodes
-    links = nt.links
+    nodes, links = nt.nodes, nt.links
+
+    n_in = nodes.new("NodeGroupInput")
+    n_in.location = (-1320, -40)
 
     rl_main = nodes.new("CompositorNodeRLayers")
     rl_main.scene = scene
     rl_main.layer = main_vl.name
-    rl_main.location = (-1000, 260)
+    rl_main.location = (-1040, 280)
 
     rl_clean = nodes.new("CompositorNodeRLayers")
     rl_clean.scene = scene
     rl_clean.layer = "VL_CleanPasses"
-    rl_clean.location = (-1000, -140)
+    rl_clean.location = (-1040, -180)
 
-    # 1. Independent Sky Mask from Env/Environment pass (fallback to Alpha if needed; NEVER raw Mist)
     env_sock = rl_clean.outputs.get("Env") or rl_clean.outputs.get("Environment")
-    if env_sock is not None:
-        n_env_bw = nodes.new("CompositorNodeRGBToBW")
-        n_env_bw.location = (-720, -260)
-        links.new(env_sock, n_env_bw.inputs["Image"])
-
-        n_sky_gt = nodes.new("ShaderNodeMath")
-        n_sky_gt.operation = "GREATER_THAN"
-        n_sky_gt.location = (-520, -260)
-        links.new(n_env_bw.outputs["Val"], n_sky_gt.inputs[0])
-        n_sky_gt.inputs[1].default_value = 0.001
-
-        # Invert Sky Mask -> Geo Mask (1 on geometry, 0 on sky so Sky AO Influence = 0%)
-        n_geo_mask = nodes.new("ShaderNodeMath")
-        n_geo_mask.operation = "SUBTRACT"
-        n_geo_mask.use_clamp = True
-        n_geo_mask.location = (-320, -260)
-        n_geo_mask.inputs[0].default_value = 1.0
-        links.new(n_sky_gt.outputs["Value"], n_geo_mask.inputs[1])
-        geo_mask_out = n_geo_mask.outputs["Value"]
-    else:
-        geo_mask_out = rl_clean.outputs["Alpha"]
-
-    # 2. Mist Grading (masked to geometry, never #FFFFFF)
-    n_mist_fac = nodes.new("ShaderNodeMath")
-    n_mist_fac.operation = "MULTIPLY"
-    n_mist_fac.use_clamp = True
-    n_mist_fac.location = (-320, 40)
-    links.new(rl_clean.outputs["Mist"], n_mist_fac.inputs[0])
-    n_mist_fac.inputs[1].default_value = float(mist_strength)
-
-    n_mist_geo = nodes.new("ShaderNodeMath")
-    n_mist_geo.operation = "MULTIPLY"
-    n_mist_geo.use_clamp = True
-    n_mist_geo.location = (-120, 40)
-    links.new(n_mist_fac.outputs["Value"], n_mist_geo.inputs[0])
-    links.new(geo_mask_out, n_mist_geo.inputs[1])
-
-    n_mist_mix = nodes.new("ShaderNodeMix")
-    n_mist_mix.data_type = "RGBA"
-    n_mist_mix.clamp_factor = True
-    n_mist_mix.location = (80, 220)
-    links.new(n_mist_geo.outputs["Value"], n_mist_mix.inputs["Factor"])
-    links.new(rl_main.outputs["Image"], n_mist_mix.inputs["A"])
-    n_mist_mix.inputs["B"].default_value = mist_color
-
-    # 3. AO Integration (Sky Influence = 0%)
-    n_ao_fac = nodes.new("ShaderNodeMath")
-    n_ao_fac.operation = "MULTIPLY"
-    n_ao_fac.use_clamp = True
-    n_ao_fac.location = (80, -140)
-    links.new(geo_mask_out, n_ao_fac.inputs[0])
-    n_ao_fac.inputs[1].default_value = float(ao_strength)
-
     ao_sock = rl_clean.outputs.get("Ambient Occlusion") or rl_clean.outputs.get("AO")
-    n_ao_mix = nodes.new("ShaderNodeMix")
-    n_ao_mix.data_type = "RGBA"
-    n_ao_mix.blend_type = "MULTIPLY"
-    n_ao_mix.clamp_factor = True
-    n_ao_mix.location = (300, 220)
-    links.new(n_ao_fac.outputs["Value"], n_ao_mix.inputs["Factor"])
-    links.new(n_mist_mix.outputs["Result"], n_ao_mix.inputs["A"])
+    blur_px = max(16.0, float(scene.render.resolution_x) * 0.11)
+
+    # Instantiate the 6 modular Node Groups
+    g02 = nodes.new("CompositorNodeGroup")
+    g02.name = "GRP_02_SKY_MASK"
+    g02.node_tree = _build_grp_02_sky_mask(has_env_pass=env_sock is not None)
+    g02.location = (-620, -180)
+    if env_sock is not None:
+        links.new(env_sock, g02.inputs["Env"])
+    links.new(rl_clean.outputs["Alpha"], g02.inputs["Alpha"])
+    links.new(n_in.outputs["SKY_MASK_FEATHER"], g02.inputs["SKY_MASK_FEATHER"])
+
+    g01 = nodes.new("CompositorNodeGroup")
+    g01.name = "GRP_01_MIST_GRADING"
+    g01.node_tree = _build_grp_01_mist_grading()
+    g01.location = (-320, 220)
+    links.new(rl_main.outputs["Image"], g01.inputs["Image"])
+    links.new(rl_clean.outputs["Mist"], g01.inputs["Mist"])
+    links.new(g02.outputs["Geo_Mask"], g01.inputs["Geo_Mask"])
+    links.new(n_in.outputs["MIST_STRENGTH"], g01.inputs["MIST_STRENGTH"])
+    links.new(n_in.outputs["MIST_COLOR"], g01.inputs["MIST_COLOR"])
+    links.new(n_in.outputs["MIST_SATURATION"], g01.inputs["MIST_SATURATION"])
+    links.new(n_in.outputs["ENABLE_MIST"], g01.inputs["ENABLE_MIST"])
+
+    g03 = nodes.new("CompositorNodeGroup")
+    g03.name = "GRP_03_AO_INTEGRATION"
+    g03.node_tree = _build_grp_03_ao_integration()
+    g03.location = (-20, 220)
+    links.new(g01.outputs["Image"], g03.inputs["Image"])
     if ao_sock is not None:
-        links.new(ao_sock, n_ao_mix.inputs["B"])
+        links.new(ao_sock, g03.inputs["AO"])
     else:
-        n_ao_mix.inputs["B"].default_value = (1.0, 1.0, 1.0, 1.0)
+        g03.inputs["AO"].default_value = (1.0, 1.0, 1.0, 1.0)
+    links.new(g02.outputs["Geo_Mask"], g03.inputs["Geo_Mask"])
+    links.new(n_in.outputs["AO_STRENGTH"], g03.inputs["AO_STRENGTH"])
+    links.new(n_in.outputs["ENABLE_AO"], g03.inputs["ENABLE_AO"])
 
-    # 4. Atmospheric Fog Glow (Blender 5.3.1: Quality='High')
-    n_glare = nodes.new("CompositorNodeGlare")
-    n_glare.location = (520, 220)
-    if "Type" in n_glare.inputs:
-        n_glare.inputs["Type"].default_value = "Fog Glow"
-    if "Quality" in n_glare.inputs:
-        n_glare.inputs["Quality"].default_value = "High"
-    if "Threshold" in n_glare.inputs:
-        n_glare.inputs["Threshold"].default_value = float(glow_threshold)
-    if "Strength" in n_glare.inputs:
-        n_glare.inputs["Strength"].default_value = float(glow_strength)
-    links.new(n_ao_mix.outputs["Result"], n_glare.inputs["Image"])
+    g04 = nodes.new("CompositorNodeGroup")
+    g04.name = "GRP_04_ATMOSPHERIC_GLOW"
+    g04.node_tree = _build_grp_04_atmospheric_glow()
+    g04.location = (280, 220)
+    links.new(g03.outputs["Image"], g04.inputs["Image"])
+    links.new(n_in.outputs["GLOW_STRENGTH"], g04.inputs["GLOW_STRENGTH"])
+    links.new(n_in.outputs["GLOW_THRESHOLD"], g04.inputs["GLOW_THRESHOLD"])
+    links.new(n_in.outputs["ENABLE_GLOW"], g04.inputs["ENABLE_GLOW"])
 
-    # 5. Clean Color Balance (Blender 5.3.1: Type='Lift/Gamma/Gain', RGBA sockets)
-    n_cb = nodes.new("CompositorNodeColorBalance")
-    n_cb.location = (740, 220)
-    if "Type" in n_cb.inputs:
-        n_cb.inputs["Type"].default_value = "Lift/Gamma/Gain"
-    lift_sock = _find_rgba_socket(n_cb, "Lift")
-    gamma_sock = _find_rgba_socket(n_cb, "Gamma")
-    gain_sock = _find_rgba_socket(n_cb, "Gain")
-    if lift_sock is not None:
-        lift_sock.default_value = (1.0, 1.0, 1.0, 1.0)
-    if gamma_sock is not None:
-        gamma_sock.default_value = (1.0, 1.0, 1.0, 1.0)
-    if gain_sock is not None:
-        gain_sock.default_value = (1.0, 1.0, 1.0, 1.0)
-    links.new(n_glare.outputs["Image"], n_cb.inputs["Image"])
+    g05 = nodes.new("CompositorNodeGroup")
+    g05.name = "GRP_05_COLOR_BALANCE"
+    g05.node_tree = _build_grp_05_color_balance()
+    g05.location = (580, 220)
+    links.new(g04.outputs["Image"], g05.inputs["Image"])
+    links.new(n_in.outputs["CONTRAST"], g05.inputs["CONTRAST"])
+    links.new(n_in.outputs["COLOR_BALANCE"], g05.inputs["COLOR_BALANCE"])
 
-    # 6. Subtle Vignette (clamped gentle <= 0.05) + Group Output
-    vig_clamped = max(0.0, min(0.05, float(vignette_strength)))
-    n_ell = nodes.new("CompositorNodeEllipseMask")
-    n_ell.location = (520, -140)
-    if "Size" in n_ell.inputs:
-        n_ell.inputs["Size"].default_value = (0.85, 0.85)
-    n_blur = nodes.new("CompositorNodeBlur")
-    n_blur.location = (740, -140)
-    if "Size" in n_blur.inputs:
-        n_blur.inputs["Size"].default_value = (220.0, 220.0)
-    links.new(n_ell.outputs["Mask"], n_blur.inputs["Image"])
-
-    n_inv_vig = nodes.new("ShaderNodeMath")
-    n_inv_vig.operation = "SUBTRACT"
-    n_inv_vig.use_clamp = True
-    n_inv_vig.location = (940, -140)
-    n_inv_vig.inputs[0].default_value = 1.0
-    links.new(n_blur.outputs["Image"], n_inv_vig.inputs[1])
-
-    n_vig_fac = nodes.new("ShaderNodeMath")
-    n_vig_fac.operation = "MULTIPLY"
-    n_vig_fac.use_clamp = True
-    n_vig_fac.location = (1120, -140)
-    links.new(n_inv_vig.outputs["Value"], n_vig_fac.inputs[0])
-    n_vig_fac.inputs[1].default_value = vig_clamped
-
-    n_vig_mix = nodes.new("ShaderNodeMix")
-    n_vig_mix.data_type = "RGBA"
-    n_vig_mix.blend_type = "MULTIPLY"
-    n_vig_mix.clamp_factor = True
-    n_vig_mix.location = (1120, 220)
-    links.new(n_vig_fac.outputs["Value"], n_vig_mix.inputs["Factor"])
-    links.new(n_cb.outputs["Image"], n_vig_mix.inputs["A"])
-    n_vig_mix.inputs["B"].default_value = (0.25, 0.25, 0.28, 1.0)
+    g06 = nodes.new("CompositorNodeGroup")
+    g06.name = "GRP_06_VIGNETTE_OUTPUT"
+    g06.node_tree = _build_grp_06_vignette_output(hero_center=hero_center, blur_px=blur_px)
+    g06.location = (880, 220)
+    links.new(g05.outputs["Image"], g06.inputs["Image"])
+    links.new(n_in.outputs["VIGNETTE_STRENGTH"], g06.inputs["VIGNETTE_STRENGTH"])
+    links.new(n_in.outputs["ENABLE_VIGNETTE"], g06.inputs["ENABLE_VIGNETTE"])
 
     n_out = nodes.new("NodeGroupOutput")
-    n_out.location = (1360, 220)
-    links.new(n_vig_mix.outputs["Result"], n_out.inputs["Image"])
+    n_out.location = (1180, 220)
+    links.new(g06.outputs["Image"], n_out.inputs["Image"])
     return nt
 
 
 # ---------------------------------------------------------------------------
 # 4. Automatic 2x2 Breakdown Composer (`00_breakdown_4pass.png`)
 # ---------------------------------------------------------------------------
+
+# Minimal 5x7 bitmap glyphs (zero-dependency fallback labels for CLAY/MIST/RAW/COMP)
+_BITMAP_5X7: dict[str, tuple[str, ...]] = {
+    "A": (".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"),
+    "C": (".####", "#....", "#....", "#....", "#....", "#....", ".####"),
+    "I": ("#####", "..#..", "..#..", "..#..", "..#..", "..#..", "#####"),
+    "L": ("#....", "#....", "#....", "#....", "#....", "#....", "#####"),
+    "M": ("#...#", "##.##", "#.#.#", "#...#", "#...#", "#...#", "#...#"),
+    "O": (".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."),
+    "P": ("####.", "#...#", "#...#", "####.", "#....", "#....", "#...."),
+    "R": ("####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"),
+    "S": (".####", "#....", "#....", ".###.", "....#", "....#", "####."),
+    "T": ("#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."),
+    "W": ("#...#", "#...#", "#...#", "#...#", "#.#.#", "##.##", "#...#"),
+    "Y": ("#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."),
+    " ": (".....", ".....", ".....", ".....", ".....", ".....", "....."),
+}
+
+
+def _stamp_label_bottom_up(
+    canvas,
+    text: str,
+    x0: int,
+    y_top_from_bottom: int,
+    scale: int = 3,
+    fg=(0.96, 0.96, 0.96, 1.0),
+    bg=(0.05, 0.05, 0.06, 0.85),
+) -> None:
+    """Stamp a crisp dark badge + bitmap text onto a bottom-up float RGBA array."""
+    ch_h, ch_w = canvas.shape[0], canvas.shape[1]
+    label = text.upper()
+    text_w = len(label) * 6 * scale - scale
+    text_h = 7 * scale
+    pad_x = 4 * scale
+    pad_y = 3 * scale
+
+    bx0 = max(0, x0 - pad_x)
+    bx1 = min(ch_w, x0 + text_w + pad_x)
+    by1 = min(ch_h, y_top_from_bottom + pad_y)
+    by0 = max(0, y_top_from_bottom - text_h - pad_y)
+
+    # Alpha-blend dark badge
+    alpha = bg[3]
+    for c in range(3):
+        canvas[by0:by1, bx0:bx1, c] = (
+            canvas[by0:by1, bx0:bx1, c] * (1.0 - alpha) + bg[c] * alpha
+        )
+    canvas[by0:by1, bx0:bx1, 3] = 1.0
+
+    cursor_x = x0
+    for ch in label:
+        glyph = _BITMAP_5X7.get(ch, _BITMAP_5X7[" "])
+        for row_idx, row_str in enumerate(glyph):
+            # Convert top-down glyph row to bottom-up numpy index
+            py_end = y_top_from_bottom - row_idx * scale
+            py_start = py_end - scale
+            if py_start < 0 or py_end > ch_h:
+                continue
+            for col_idx, px_char in enumerate(row_str):
+                if px_char == "#":
+                    px_start = cursor_x + col_idx * scale
+                    px_end = px_start + scale
+                    if px_start >= 0 and px_end <= ch_w:
+                        canvas[py_start:py_end, px_start:px_end, :3] = fg[:3]
+                        canvas[py_start:py_end, px_start:px_end, 3] = 1.0
+        cursor_x += 6 * scale
+
 
 def compose_breakdown_2x2(
     clay_path: str,
@@ -493,10 +935,11 @@ def compose_breakdown_2x2(
     comp_path: str,
     output_path: str,
 ) -> str:
-    """Compose a 2x2 `00_breakdown_4pass.png` grid from the 4 pass PNGs.
+    """Compose a labeled 2x2 `00_breakdown_4pass.png` grid from the 4 pass PNGs.
 
-    Uses Pillow if installed for crisp text labels, and automatically falls back
-    to 100% built-in Blender `bpy.data.images` + `numpy` (zero external deps).
+    Uses Pillow if installed for anti-aliased text labels, and automatically
+    falls back to 100% built-in Blender `bpy.data.images` + `numpy` with a
+    crisp built-in bitmap badge renderer (zero external deps).
     """
     out_abs = os.path.abspath(bpy.path.abspath(output_path))
     os.makedirs(os.path.dirname(out_abs), exist_ok=True)
@@ -543,12 +986,20 @@ def compose_breakdown_2x2(
                 arrs.append(buf.reshape((h, w, 4)))
 
             # Top row = CLAY (left) | MIST (right), Bottom row = RAW (left) | COMP (right)
-            # In bottom-up coordinates, row 0 is bottom (RAW | COMP), row h is top (CLAY | MIST)
             canvas = np.zeros((h * 2, w * 2, 4), dtype=np.float32)
             canvas[h:2 * h, 0:w, :] = arrs[0]       # CLAY (top-left)
             canvas[h:2 * h, w:2 * w, :] = arrs[1]   # MIST (top-right)
             canvas[0:h, 0:w, :] = arrs[2]           # RAW  (bottom-left)
             canvas[0:h, w:2 * w, :] = arrs[3]       # COMP (bottom-right)
+
+            # Stamp crisp corner badges (top-left of each quadrant in bottom-up coords)
+            scale = max(2, min(6, w // 420))
+            pad_edge = 14 * scale // 2
+            top_pad = 12 * scale // 2
+            _stamp_label_bottom_up(canvas, "CLAY", pad_edge, 2 * h - top_pad, scale=scale)
+            _stamp_label_bottom_up(canvas, "MIST", w + pad_edge, 2 * h - top_pad, scale=scale)
+            _stamp_label_bottom_up(canvas, "RAW", pad_edge, h - top_pad, scale=scale)
+            _stamp_label_bottom_up(canvas, "COMP", w + pad_edge, h - top_pad, scale=scale)
 
             out_img = bpy.data.images.new("TMP_Breakdown_2x2", width=w * 2, height=h * 2, alpha=False)
             out_img.pixels.foreach_set(canvas.ravel())

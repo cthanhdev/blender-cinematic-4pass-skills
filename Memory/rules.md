@@ -11,7 +11,8 @@
   - Lọc ứng viên theo từ khóa / danh mục / kích thước / poly count trong `catalog.json`.
   - Dùng `read_file` **mở xem trực tiếp ảnh preview** để so sánh dáng (silhouette), chất lượng bề mặt/PBR, hướng mặt trước/sau và độ phù hợp với **góc máy & ảnh tham chiếu**.
   - **Tận dụng tối đa tái sử dụng:** Không chỉ dùng nguyên bộ model mà chủ động tách lấy các bộ phận/module chất lượng cao từ các pack `.blend`/`.glb` có sẵn (mái ngói, cột, lan can, đá tảng, thân cây, đèn, đạo cụ) để tái dùng triệt để.
-  - Kiểm tra cờ cảnh báo (`MISSING_TEX`, lỗi tỷ lệ, trùng lặp LOD) trước khi quyết định lấy model.
+  - Đảm bảo không chọn nhầm asset gắn cờ **`SKIP_MISSING_TEX`** (`tex_audit_status = UNRESOLVED_MISSING_TEX`, ví dụ 20 model `Rare_Coral_Pack_20` thiếu toàn bộ texture trên đĩa); với nhóm `RECOVERABLE_TEX` (`VEG_Meadow_And_Pine`, `flower_gazania`, `leipoldtia_schultzei`, `crow_animated_ostapenko`), relink texture có sẵn trong `Model\` trước khi dùng.
+  - Kiểm tra cờ cảnh báo (`MISSING_TEX`, `SKIP_MISSING_TEX`, lỗi tỷ lệ, trùng lặp LOD) trước khi quyết định lấy model.
 - *(Nếu `_Asset_Catalog\` chưa được khởi tạo cho một model cũ/mới, bắt buộc render preview theo **Rule #3** trước khi đưa vào scene.)*
 
 ### Bước 2 (Ưu tiên #2): Nếu `Model\` không có → mở Browser tìm & tải model có sẵn, tinh chỉnh đa lớp PBR & render preview
@@ -82,6 +83,7 @@
   2. **Không gian nối tiếp (Connected Depth):** Dựng phòng/hành lang tầng trên phía sau cửa hoặc đỉnh cầu thang thay vì dán tấm sáng phẳng.
   3. **Cảnh quan & Đường chân trời nhiều tầng (Layered Exterior & Horizon Silhouette):** Đặt **2–3 lớp silhouette cực mờ ở xa** (dãy đồi thấp, núi sương, cầu cạn đổ nát hoặc cụm cao ốc hoang phế chỉ còn bóng xám nhạt **`Mist ~0.80–0.95`**) phủ kín **suốt dải đường chân trời** phía sau khe hở & mặt nước — **tuyệt đối không để đường nước/sàn rơi thẳng vào khoảng trắng `1.000`** (tránh hiệu ứng "sa bàn/diorama trôi nổi"); sắc `1.000` chỉ được phép xuất hiện ở vùng trời mở phía trên đỉnh núi/kiến trúc xa (và phải có mây/gradient dịu trong RAW/COMP, không trắng bệt mất chi tiết).
 - **Ánh sáng qua cửa sổ / giếng trời:** Ưu tiên **sương/khói không khí không đồng nhất (procedural noise/mist cục bộ) + hạt bụi + tia nắng xiên chéo xuống nền (god-rays)** thay vì lớp sương dày đồng nhất làm mờ đục và mất tương phản chiều sâu giữa các vật thể.
+- **Ngoại lệ Isometric / Diorama cô lập:** Với dự án dạng sa bàn/isometric đặt trong không gian studio trống (không phải ngoại cảnh đường chân trời, ví dụ `18_YinYang_Demon_Arena_Diorama`), mảng nền trắng `1.000` bao quanh khối diorama trên `02_mist.png` là hợp lệ.
 
 ---
 
@@ -125,7 +127,7 @@
 - **Bước 4 — COMP (`04_comp.png` — `COMP_04_ATMOSPHERIC_MASTER`, 100% Blender 3D Non-destructive):**
   - **View Layer dữ liệu sạch (`VL_CleanPasses`):** Tạo View Layer phụ `VL_CleanPasses` (`16 spp`, loại trừ `COL_Volumetrics`, `COL_FogCards`, `Assets_Source`) cấp `Mist` + `AO` + **Sky Mask độc lập** (không dùng Mist đơn thuần làm Sky Mask — dùng `Alpha` invert khi bật `film_transparent` hoặc `Environment` pass kèm `SKY_MASK_FEATHER`) triệt tiêu 100% speckles đốm đen.
   - **Atmospheric Elements (`COL_FogCards`):** Đặt **Fog Cards / VDB cloud wisps** (`visible_shadow = False`, density thấp, không lộ mặt phẳng) vào đúng **2–4 khe tách tầng** nhìn thấy trên `02_mist.png` (Gap 01 FG, Gap 02 Hero/MG, Gap 03 BG layers, Gap 04 Far atmo).
-  - **Kiến trúc 6 Module Compositor Blender 5.3 (`scene.compositing_node_group`):** Đóng gói thành 6 Node Group (`GRP_01_MIST_GRADING`, `GRP_02_SKY_MASK`, `GRP_03_AO_INTEGRATION`, `GRP_04_ATMOSPHERIC_GLOW`, `GRP_05_COLOR_BALANCE`, `GRP_06_VIGNETTE_OUTPUT`) với **14 tham số điều khiển thật tập trung** (gồm 4 công tắc `ENABLE_MIST / ENABLE_AO / ENABLE_GLOW / ENABLE_VIGNETTE`, cấm socket giả): Mist màu khí quyển thực (Neutral `#A9B9B5`, Cool `#91A5B5`, Warm `#B9AD98`, cấm `#FFFFFF`), `AO_STRENGTH` `8–15%` (`Sky Influence = 0%`), `Fog Glow` tinh tế sau kiểm tra chống speckles, `Color Balance` sạch, Vignette tâm đặt theo Hero cực nhẹ — **KHÔNG film grain, KHÔNG vintage, KHÔNG chromatic aberration mặc định**. Bảo toàn **100% khả năng quay video 3D**.
+  - **Kiến trúc 6 Module Compositor Blender 5.3 (`scene.compositing_node_group`):** Đóng gói qua `scripts/blender_4pass_helpers.py` (`setup_comp_04_master`) thành 6 Node Group (`GRP_01_MIST_GRADING`, `GRP_02_SKY_MASK`, `GRP_03_AO_INTEGRATION`, `GRP_04_ATMOSPHERIC_GLOW`, `GRP_05_COLOR_BALANCE`, `GRP_06_VIGNETTE_OUTPUT`) với **14 tham số điều khiển thật tập trung** (gồm 4 công tắc `ENABLE_MIST / ENABLE_AO / ENABLE_GLOW / ENABLE_VIGNETTE`, cấm socket giả): Mist màu khí quyển thực (Neutral `#A9B9B5`, Cool `#91A5B5`, Warm `#B9AD98`, cấm `#FFFFFF`), `AO_STRENGTH` `8–15%` (`Sky Influence = 0%`), `Fog Glow` (`Quality='High'`) tinh tế sau kiểm tra chống speckles, `Color Balance` (`Type='Lift/Gamma/Gain'`) sạch, Vignette tâm đặt theo `hero_center` với bán kính blur tỉ lệ theo độ rộng khung hình cực nhẹ — **KHÔNG film grain, KHÔNG vintage, KHÔNG chromatic aberration mặc định**. Bảo toàn **100% khả năng quay video 3D**.
 
 ### 3. Đầu ra bắt buộc cuối mỗi dự án (4 Pass + Breakdown 2×2 + Dọn File)
 - Khi chốt bản Final, bắt buộc lưu đủ **5 file** vào `01_Projects\<tên_dự_án>\renders\`:

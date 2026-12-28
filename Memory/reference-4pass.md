@@ -145,12 +145,16 @@ Tất cả dựng trong `scene.compositing_node_group` (Blender 5.3 API, tạo N
 3. **`GRP_03_AO_INTEGRATION` (Kiểm soát Ambient Occlusion):**
    - `AO` (đã qua Sky Mask) nhân `Multiply` với `AO_STRENGTH` khởi điểm **`8–15%`** (mặc định **`10%`**), `Black Clipping = Disabled`, chuyển biên mềm, không tạo viền đen quanh vật thể.
 4. **`GRP_04_ATMOSPHERIC_GLOW` (Fog Glow & Speckles Prevention):**
-   - `CompositorNodeGlare` (`Type = 'Fog Glow'`, `Quality = 'HIGH'`, `Threshold` đủ cao tránh loang vùng trung tính, `Strength` nhẹ).
+   - `CompositorNodeGlare` (`Type = 'Fog Glow'`, `Quality = 'High'` *(Blender 5.3.1 dùng Title Case `'High'`, không dùng `'HIGH'`)*, `Threshold` đủ cao tránh loang vùng trung tính, `Strength` nhẹ).
    - **Speckles Prevention bắt buộc trước khi vào Glare:** Kiểm tra noise vùng volumetric, tăng sampling / chỉnh `volume_step_rate` / kiểm tra cường độ nguồn sáng — **cấm dùng Fog Glow hoặc Blur mạnh để che speckles hay thay thế god-rays 3D thật**.
 5. **`GRP_05_COLOR_BALANCE` (Cinematic Color Management):**
    - `Lift / Gamma / Gain` giữ Shadows sạch (không bệt), Midtones bảo toàn màu vật liệu gốc, Highlights ấm nhẹ nếu hợp nguồn sáng, Background giảm saturation vừa phải dưới **`AgX - Base Contrast`**. **Cấm vintage, cấm film grain, cấm washed-out.**
 6. **`GRP_06_VIGNETTE_OUTPUT` (Controlled Optical Framing):**
    - Tâm vignette đặt **theo vị trí Hero**, cường độ giảm sáng rất nhẹ, chuyển tiếp mềm, không viền đen góc ảnh. **KHÔNG dùng film grain, KHÔNG dùng chromatic aberration / lens dispersion mặc định** (đồng nhất với Rule #9).
+
+> **Ngoại lệ Isometric Diorama:** Với scene dạng sa bàn/diorama cô lập (như `18_YinYang_Demon_Arena_Diorama`), nền trắng `1.000` bao quanh khối diorama trên `02_mist.png` là hợp lệ.
+>
+> **Triển khai tự động:** Dùng `scripts/blender_4pass_helpers.py` (`setup_comp_04_master` dựng đủ 6 Node Group `GRP_01..GRP_06` + 14 socket thật; `apply_clay_override_context` đệ quy xuyên `ShaderNodeGroup`; `compose_breakdown_2x2` hỗ trợ nhãn cả trên Pillow lẫn `numpy`).
 
 ### 4.4. Bảng Điều Khiển Phi Phá Hủy Tập Trung (14 Controls Thật — Cấm Dummy Socket)
 Mọi tham số phải nối trực tiếp vào node hoạt động thật:
