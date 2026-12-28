@@ -4,6 +4,14 @@ Mọi thay đổi đáng chú ý của bộ skill, memory và rules được ghi
 
 ---
 
+## [1.7.4] - 2026-12-28
+
+### Changed
+- **Bổ sung quy tắc bắt buộc dùng subagent `browser` (`/browser`) khi tìm & tải model trên web (Rule #1):** Tận dụng phiên trình duyệt đã đăng nhập sẵn của người dùng (`Fab`, `Poly Haven`, `Sketchfab`, `BlenderKit`), cấm gọi HTTP API thô/`curl`/script không có session login.
+  - Đồng bộ trên: `AGENTS.md`, `Memory/rules.md`, `Memory/reference-models.md`, `.agents/skills/asset-catalog/SKILL.md`, `.agents/skills/scene-director/SKILL.md`, `.agents/skills/blender-swarm-orchestrator/references/swarm-roster.md`.
+
+---
+
 ## [1.7.3] - 2026-12-28
 
 ### Removed & Changed
