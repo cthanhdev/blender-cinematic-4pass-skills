@@ -4,6 +4,19 @@ Mọi thay đổi đáng chú ý của bộ skill, memory và rules được ghi
 
 ---
 
+## [1.7.2] - 2026-12-28
+
+### Changed & Fixed
+- **Nâng cấp `Memory/reference-lighting.md` lên bản `v2.1` (Trong trẻo, mềm, có chiều sâu, KHÔNG film look) — đã kiểm chứng trực tiếp trên API Blender 5.3.1:**
+  - Sửa hướng dẫn `volume_step_rate` / `volume_max_steps`: **chỉ có tác dụng khi bật `scene.cycles.volume_biased = True`** (`Render → Volume → Biased`; mặc định `False` là *null scattering*).
+  - Sửa `Image-plane sky`: dùng **`Emission` thuần** (không cắm `Base Color`), tắt `Shadow` + `Diffuse` Ray Visibility (giữ `Glossy`/`Transmission` nếu muốn phản xạ trời).
+  - Xác nhận & ghi rõ API **White Balance gốc Blender 5.3.1** (`use_white_balance`, `white_balance_temperature=6500`, `white_balance_tint=0`), **`Khronos PBR Neutral`**, **`Thin Film`**, **`object.light_linking`**, **`filter_width=1.2–1.4`**.
+  - Kiểm tra thực tế 6 slug HDRI Poly Haven (`puresky`): **cả 6/6 đều đã có bản `1k` local** trong `Model\Packs_Libraries\Poly Haven\` (dùng test nhanh, tải `4K/8K` khi cần bản final).
+  - Giải quyết xung đột với **Rule #5 / #6 (`COMP_04_ATMOSPHERIC_MASTER`)**: tách rõ màu Mist (`#A9B9B5`/`#91A5B5`/`#B9AD98`) khỏi tint toàn khung, mặc định tắt Vignette hậu kỳ (ưu tiên 3D shadow blocker), bổ sung quy tắc Alpha-cutout cho lá `Translucent`, hướng `sun_dir` world-space cho rim shader, và bảng ngưỡng `density` theo khoảng cách $T = e^{-\text{density} \times d} > 0.95$.
+  - Giữ lại bảng **10 video nguồn Max Hay** có URL đầy đủ.
+
+---
+
 ## [1.7.1] - 2026-12-28
 
 ### Changed
