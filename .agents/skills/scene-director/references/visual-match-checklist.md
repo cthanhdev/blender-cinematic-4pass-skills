@@ -30,7 +30,7 @@ Chạy checklist này ở **Pha 4 (trước Cổng duyệt #2 CLAY + MIST)**, **
 - [ ] Tán lá cây, mái công trình và vật thể bay (chim) sắc nét trong MIST (`transparent_max_bounces >= 32`), không lỗi viền hay mảng đen Alpha
 - [ ] Đã qua **Cổng duyệt #2 (`CLAY + MIST Gate`)** được người dùng xác nhận OK trước khi sang RAW & COMP
 
-## 4. RAW — Đa Lớp PBR (Multi-Texture), Bảng Màu & Ánh Sáng (`reference-lighting.md v2.3`)
+## 4. RAW — Đa Lớp PBR (Multi-Texture), Bảng Màu & Ánh Sáng (`reference-lighting.md v3.0`)
 - [ ] **Đa tầng chất liệu/texture (Rule #5):** Vật thể Hero, công trình chính & địa hình KHÔNG bị phủ 1 chất liệu đơn điệu nhìn "tù"; đã tách đa material slot & pha trộn nhiều lớp PBR (`AO` bụi/rêu khe, `Pointiness` mòn cạnh, `Z`/`Normal.Z` ẩm mốc, `Random` biến thiên sắc độ, đa tầng Bump/Roughness)
 - [ ] Giữ đúng tỷ lệ màu **70–80% màu chủ đạo : ≤25% màu nhấn** (không tranh chấp 50/50); không thiếu texture (màu hồng) hay lá cây lỗi alpha
 - [ ] Bề mặt PBR hợp lý (roughness không bóng nhựa giả, kim loại/kính/nước/lá cây đọc đúng chất liệu); không gán emission nhầm vào vật liệu kết cấu
@@ -41,7 +41,7 @@ Chạy checklist này ở **Pha 4 (trước Cổng duyệt #2 CLAY + MIST)**, **
 ## 5. COMP (`COMP_04_ATMOSPHERIC_MASTER`) — Khí Quyển Phi Phá Hủy, 4 Nhóm QC & Bộ 4-Pass Breakdown
 - [ ] **Clean Passes (`VL_CleanPasses`, 32–64 spp):** Tách `Mist`, `AO` và **Sky Mask độc lập** (không dùng Mist làm Sky Mask; `Sky Influence = 0%` với AO), loại trừ `COL_Volumetrics`/`COL_FogCards`/`Assets_Source`
 - [ ] **2–4 Khe Fog Cards / VDB cloud wisps (`COL_FogCards`, `visible_shadow = False`):** Đặt đúng khe tách tầng theo MIST, density thấp hòa nhập tự nhiên, không lộ mặt phẳng hay che silhouette Hero
-- [ ] **6 Module Compositor (`GRP_01`→`GRP_06`) & 19 Controls thật (`clean` / `cinematic_backlit`):** Mist màu khí quyển thật chỉ áp `Mist > 0.25` (cấm `#FFFFFF`, 0 banding), AO `8–15%` mềm không viền đen, `Fog Glow` dịu sau kiểm tra chống speckles, `Color Balance` sạch dưới `AgX - Base Contrast`, nếu bật `cinematic_backlit` thì `Streaks`/`Sun-Wash Blur`/`SCREEN` Flare phải mờ ảo tự nhiên (không cục sticker gắt, không làm nhòa Hero), **`ENABLE_VIGNETTE=0`** — **0 film grain, 0 vintage, 0 chromatic aberration**
+- [ ] **6 Module Compositor (`GRP_01`→`GRP_06`) & 19 Controls thật (mặc định `cinematic_backlit`):** **`ENABLE_MIST=0` & `ENABLE_AO=0` khi có 3D `VOL_Atmosphere_Box` (chống double fog!)**, `Streaks` → `Fog Glow` → `Sun-Wash Blur` → `SCREEN` bokeh flare mờ (TRƯỚC Color Filter sạch `Lift/Gamma/Gain` dưới `AgX - Base Contrast`), **`ENABLE_VIGNETTE=0`** — **0 film grain, 0 vintage, 0 chromatic aberration**
 - [ ] **Output QC (4 nhóm A/B/C/D):** `0` speckles đen, `0` vỡ hạt volumetric, `0` cháy highlight/black clipping, tất cả 6 module bật/tắt độc lập hoạt động ổn định
 - [ ] Đã xuất đủ **5 file** vào `01_Projects\<tên>\renders\`: `01_clay.png`, `02_mist.png`, `03_raw.png`, `04_comp.png` và ảnh ghép 2×2 **`00_breakdown_4pass.png`** (kèm dọn `.blend` sạch `purge_orphans` cuối Pha 7)
 

@@ -10,7 +10,7 @@
 | :-: | :--- | :--- | :--- | :--- |
 | **1** | **CLAY** *(Ưu tiên CAO NHẤT)* | Định hình khối thuần túy, mật độ chi tiết 3 tầng (Macro/Meso/Micro), tỷ lệ thật & cấu trúc sáng–tối không bị texture đánh lừa | Silhouette sắc nét, đường dẫn mắt, Scale Cues, AO khe hở, grounding `0.0mm` | `01_clay.png` |
 | **2** | **MIST** *(Ưu tiên CAO NHẤT)* | Xây dựng & kiểm chứng **thang chiều sâu 4–5 bậc** tách bạch hoàn toàn từng lớp không gian | Phân tách `0.0` (đen) → xám nhiều tầng → `1.0` (trắng), không dính lớp, không tường cụt | `02_mist.png` |
-| **3** | **RAW** | Render thô PBR + Ánh sáng `v2.3` sạch (Rule #9 + Backlit/Split Key), tự đứng vững 85–90% trước khi hậu kỳ | Vật liệu tả thực, ánh sáng 1 Key Light (hoặc Split `Key SPOT` vs `Back Haze + GOBO`) có bóng đổ sạch, tách đủ Render Passes | `03_raw.png` |
+| **3** | **RAW** | Render thô PBR + Ánh sáng thống nhất `v3.0` (`apply_unified_backlit_lighting`), tự đứng vững 85–90% trước khi hậu kỳ | Vật liệu tả thực, World xanh-ngọc sâu, Split `Key SPOT` vs `Back Haze + GOBO` + 3D `VOL_Atmosphere_Box`, tách đủ Render Passes | `03_raw.png` |
 | **4** | **COMP** | Hoàn thiện khí quyển, mây/sương cục bộ, ánh sáng & màu sắc điện ảnh **100% phi phá hủy trong Blender** | Mist-driven haze & desaturation, Fog Cards/VDB wisps, Glare/Bloom, Color Grading, giữ khả năng quay video 3D | `04_comp.png` + `00_breakdown_4pass.png` (2×2) |
 
 ---
@@ -98,7 +98,7 @@ Phấn đấu để ảnh `02_mist.png` đọc rõ **tối thiểu 4–5 bậc x
 
 ---
 
-## Bước 3 — RAW Mastery (Render thô PBR + Ánh sáng `v2.3` sạch)
+## Bước 3 — RAW Mastery (Render thô PBR + Ánh sáng thống nhất `v3.0`)
 
 Chỉ bắt đầu sau khi người dùng đã xác nhận **OK tại Cổng duyệt #2 (`CLAY + MIST Gate`)**.
 
@@ -106,9 +106,9 @@ Chỉ bắt đầu sau khi người dùng đã xác nhận **OK tại Cổng duy
    - Khôi phục toàn bộ PBR đã duyệt và **tuyệt đối không phủ 1 chất liệu đồng nhất lên vật thể lớn hoặc Hero** (nhìn sẽ bị "tù", đơn điệu).
    - Bắt buộc tách đa material slot theo cấu trúc thật VÀ **pha trộn 2–4 bộ texture PBR** trên từng vật liệu chính qua các mask thực tế (`Ambient Occlusion` bụi/rêu khe, `Pointiness` mòn cạnh lồi, chiều cao `Z`/`Normal.Z` ẩm mốc chân tường & mặt trên, `Object Info → Random` biến thiên độ cũ giữa các công trình, đa tầng Macro+Micro Bump & tương phản Roughness ướt/nhám).
    - Giữ tỷ lệ màu vàng **`70–80% chủ đạo : ≤25% điểm nhấn`**. Nếu cần sinh thêm texture PBR khi Nano Banana quá tải (503) → chuyển qua **Antigravity Browser → Gemini Web** (Rule #7, dừng nếu quota ngày còn ≤ 50%).
-2. **Ánh sáng theo chuẩn mới nhất (`Memory/reference-lighting.md v2.3`):**
-   - Pitch-black reset → 1 Key Light chéo tạo khối (hoặc **Split `Key SPOT` vs `Back Haze + GOBO`** ở mục 4F cho cảnh nắng ngược xiên; cấm đặt nắng sau lưng camera) → Shadow Blockers / 3D Vignette → Fake Bounce (tắt `Volume Scatter` / `Glossy`; chỉ tắt `Multiple Importance` khi thấy đốm sáng lỗi — kiểm tra `hasattr` trên Blender 5.3) → HDRI `puresky` / Sky khớp 100% hướng nắng + `configure_cycles_max_quality`.
-   - **Tách vai `RAW` vs `COMP`:** Trong bước RAW, tránh bật `Volume Scatter` dày đặc toàn thế giới làm đục khung hình và nhiễu nặng. Chỉ giữ 3D Volumetrics cục bộ khi cần **god-rays** xuyên khe nắng thật (`VOL_*Beam`, `Volume Bounces = 8–16`, `volume_biased = False` unbiased), còn sương chiều sâu quy mô lớn giao cho **Mist Pass + Fog Cards/VDB** ở bước COMP!
+2. **Ánh sáng theo chuẩn thống nhất mới nhất (`Memory/reference-lighting.md v3.0`):**
+   - Gọi **`apply_unified_backlit_lighting(scene, hero_loc=..., scene_scale=...)`** xóa đèn cũ và dựng đúng rig: World xanh-ngọc sâu `(0.12, 0.20, 0.24)×0.22` → `LGT_Key_DappledSun` (`SPOT 38°`, ấm-ngà, KHÔNG gobo) → `LGT_Back_HazeShaft` (`1.25×` Key + `GOBO_Canopy_Shafts` riêng) → `LGT_Bounce_Cool` (`0.273%` Key, tắt `Volume Scatter` / `Glossy`) → `VOL_Atmosphere_Box` (`Anisotropy 0.80`, `Volume Bounces = 8–16`, `volume_biased = False`) → lá tối tiền cảnh `DoF f/1.6` + `configure_cycles_max_quality`.
+   - **Chống sương kép (`No Double Fog`):** Khi scene đang dùng `VOL_Atmosphere_Box` 3D cho god-rays & chiều sâu, **tắt `ENABLE_MIST = 0` (`MIST_STRENGTH = 0.0`)** ở `COMP_04` để bóng tối giữ độ sâu xanh-ngọc lục bảo (`p90/p10 ~80×–130×`). Chỉ bật `ENABLE_MIST = 1` cho ngoại cảnh rộng không dùng 3D volume box.
 3. **Bật đủ Render Passes trong 1 lần render Cycles:**
    - Bật `Combined`, `Mist`, `AO`, `Emit` (và `Cryptomatte Object/Material` khi cần chỉnh cục bộ từng nhóm cây/Hero).
    - Lưu `03_raw.png` là ảnh **Combined thuần** (AgX, OpenImageDenoise, chưa bật các lớp COMP tăng cường) để làm mốc kiểm chứng ánh sáng & vật liệu gốc.
@@ -144,19 +144,17 @@ Tất cả dựng trong `scene.compositing_node_group` (Blender 5.3 API, tạo N
    - Tách sky region từ `Alpha` / `Environment` pass độc lập với Mist, làm mềm biên bằng `SKY_MASK_FEATHER` (`0.5–1.5 px`) để bầu trời có **`Sky Influence = 0%`** (không bị AO multiply tối), giữ nguyên AO tự nhiên trên địa hình/kiến trúc.
 3. **`GRP_03_AO_INTEGRATION` (Kiểm soát Ambient Occlusion):**
    - `AO` (đã qua Sky Mask) nhân `Multiply` với `AO_STRENGTH` khởi điểm **`8–15%`** (mặc định **`10%`**), `Black Clipping = Disabled`, chuyển biên mềm, không tạo viền đen quanh vật thể.
-4. **`GRP_04_ATMOSPHERIC_GLOW` (Fog Glow, Streaks & Sun-Wash Blur):**
-   - `CompositorNodeGlare` (`Type = 'Fog Glow'`, `Quality = 'High'` *(Blender 5.3.1 dùng Title Case `'High'`, không dùng `'HIGH'`)*, `Threshold >= 1.25`, `Strength <= 0.22`).
-   - Hỗ trợ tùy chọn **`preset="cinematic_backlit"`**: thêm `Glare (Type='Streaks', Streaks Angle=-0.35)` + **Anisotropic Sun-Wash Blur** có mask góc đón nắng (`ENABLE_STREAKS`, `STREAKS_STRENGTH`, `ENABLE_DIR_BLUR`) — **giữ Hero nét căng**.
+4. **`GRP_04_ATMOSPHERIC_GLOW` (Streaks, Fog Glow, Sun-Wash Blur & `SCREEN` Bokeh Flare):**
+   - `CompositorNodeGlare` (`Type = 'Streaks'`, `Quality = 'High'`, `Streaks Angle = -0.35`, `Threshold = 1.45`, `Strength = 0.22`) → `Fog Glow` (`Quality = 'High'`, `Threshold = 1.25`, `Strength = 0.22`) → **Anisotropic Sun-Wash Blur** có mask góc đón nắng (`ENABLE_STREAKS`, `STREAKS_STRENGTH`, `ENABLE_DIR_BLUR`) → **Subtle `SCREEN` Bokeh Lens Flare Orbs + veil góc nắng** (`ENABLE_FLARE`, `FLARE_STRENGTH`, chạy TRƯỚC Color Filter để hòa grade cuối) — **giữ Hero nét căng**.
    - **Speckles Prevention bắt buộc trước khi vào Glare:** Tăng Cycles samples (`512+ spp`, `volume_biased = False` unbiased, `volume_bounces = 8–16`) — **cấm dùng Blur/Glare mạnh để che speckles hay thay thế god-rays 3D thật**.
 5. **`GRP_05_COLOR_BALANCE` (Cinematic Color Filter & Management):**
-   - `Bright/Contrast` + `Lift / Gamma / Gain` giữ Shadows sạch (ở `cinematic_backlit`: `Lift=(0.985, 1.000, 1.008)`, `Gain=(1.045, 1.018, 0.962)`, `Contrast=3.0`, `Bright=-0.5`), dưới **`AgX - Base Contrast`**. **Cấm vintage, cấm film grain, cấm washed-out.**
-6. **`GRP_06_VIGNETTE_OUTPUT` (Subtle `SCREEN` Bokeh Flare & Optional Framing):**
-   - Hỗ trợ tùy chọn **Lens Flare bokeh mờ ảo (`ENABLE_FLARE`, `FLARE_STRENGTH`, `Mix → SCREEN`)** dọc trục chéo đón nắng khi chạy `preset="cinematic_backlit"`.
-   - **Mặc định `ENABLE_VIGNETTE = 0`** (ưu tiên 3D shadow blocker / lá tối tiền cảnh DoF). **KHÔNG film grain, KHÔNG chromatic aberration / lens dispersion.**
+   - `Bright/Contrast` + `Lift / Gamma / Gain` giữ Shadows xanh-ngọc sâu sạch (mặc định `cinematic_backlit`: `Lift=(0.985, 1.000, 1.008)`, `Gamma=(1.000, 1.002, 0.998)`, `Gain=(1.045, 1.018, 0.962)`, `Contrast=3.0`, `Bright=-0.5`), dưới **`AgX - Base Contrast`**. **Cấm vintage, cấm film grain, cấm washed-out.**
+6. **`GRP_06_VIGNETTE_OUTPUT` (Optional Framing — Mặc định Tắt):**
+   - **Mặc định `ENABLE_VIGNETTE = 0`** (ưu tiên lá tối tiền cảnh `DoF f/1.6` / 3D shadow blocker). **KHÔNG film grain, KHÔNG chromatic aberration / lens dispersion.**
 
 > **Ngoại lệ Isometric Diorama:** Với scene dạng sa bàn/diorama cô lập (như `18_YinYang_Demon_Arena_Diorama`), nền trắng `1.000` bao quanh khối diorama trên `02_mist.png` là hợp lệ.
 >
-> **Triển khai tự động:** Dùng `scripts/blender_4pass_helpers.py` (`setup_comp_04_master(scene, preset="clean" | "cinematic_backlit")` dựng đủ 6 Node Group `GRP_01..GRP_06` + **19 socket thật**; `apply_clay_override_context` đệ quy xuyên `ShaderNodeGroup`; `compose_breakdown_2x2` hỗ trợ nhãn cả trên Pillow lẫn `numpy`).
+> **Triển khai tự động:** Dùng `scripts/blender_4pass_helpers.py` (`apply_unified_backlit_lighting` + `setup_comp_04_master(scene)` mặc định `preset="cinematic_backlit"` dựng đủ 6 Node Group `GRP_01..GRP_06` + **19 socket thật**; `apply_clay_override_context` đệ quy xuyên `ShaderNodeGroup`; `compose_breakdown_2x2` hỗ trợ nhãn cả trên Pillow lẫn `numpy`).
 
 ### 4.4. Bảng Điều Khiển Phi Phá Hủy Tập Trung (19 Controls Thật — Cấm Dummy Socket)
 Mọi tham số phải nối trực tiếp vào node hoạt động thật:

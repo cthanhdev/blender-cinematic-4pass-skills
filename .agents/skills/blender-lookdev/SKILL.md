@@ -9,16 +9,20 @@ description: >-
 
 # Blender Lookdev — Ánh Sáng, Vật Liệu, Render & Compositing
 
-> **Chuẩn ánh sáng & 4-Pass tối cao:** Luôn bám sát **Gu ánh sáng mặc định Rule #9 (`Memory/reference-lighting.md v2.3`)** và **Rule #6 / `Memory/reference-4pass.md`** (`RAW → COMP`). Chỉ bắt đầu Pha 5 (**RAW & COMP**) **sau khi người dùng đã xác nhận OK tại Cổng duyệt #2 (`CLAY + MIST Gate`)**. Skill này tích hợp quy trình Lookdev + PBR + Render + Compositing phi phá hủy cho **Blender 5.3**.
+> **Chuẩn ánh sáng & 4-Pass tối cao:** Luôn bám sát **Chuẩn ánh sáng thống nhất `v3.0` (`Memory/reference-lighting.md`)** (`apply_unified_backlit_lighting` + `COMP_04 preset="cinematic_backlit"`) và **Rule #6 / `Memory/reference-4pass.md`** (`RAW → COMP`). Chỉ bắt đầu Pha 5 (**RAW & COMP**) **sau khi người dùng đã xác nhận OK tại Cổng duyệt #2 (`CLAY + MIST Gate`)**. Skill này tích hợp quy trình Lookdev + PBR + Render + Compositing phi phá hủy cho **Blender 5.3**.
 
 ---
 
-## 1. Ánh Sáng & Không Khí (High-Contrast Soft Luminous & Backlit Optical FX — `v2.3`)
+## 1. Ánh Sáng & Không Khí Thống Nhất (`Memory/reference-lighting.md v3.0`)
 
-0. **Chữ ký ánh sáng mặc định (Rule #9 — ưu tiên cao nhất trừ khi được yêu cầu khác):**
-   - **Tương phản cao giữa các vật thể để tạo chiều sâu**, nhưng **ánh sáng phải mềm mại, không gắt** (`SUN Angle ~1.8°–3.5°` hoặc đèn chính bản rộng dịu, không cắt bóng cứng gắt, không bệt đen).
-   - **Trong trẻo & độ trong suốt rõ ràng:** Bật `Subsurface` / `Translucent BSDF` cho lá cây, cánh hoa, mây, nước; giữ độ bóng/phản chiếu specular trong veo sắc nét; dùng **Relight / Rim Light** mềm tách viền khối tinh tế.
-   - **Không kiểu ảnh phim:** Cấm film grain, cấm LUT vintage đục/bẩn, cấm vignette đen nặng hoặc bloom đục bệt.
+0. **Một chữ ký ánh sáng DUY NHẤT (Rule #9 — thay thế các quy chuẩn cũ mâu thuẫn):**
+   - **Bóng râm xanh-ngọc lục bảo sâu sạch** (`World (0.12, 0.20, 0.24) × 0.22`, `p05/p10 ≈ 0.001–0.004`, `darkRGB ≈ [0.002, 0.026, 0.040]`, **CẤM** world xám sáng phẳng!).
+   - **Focal Pool ấm-ngà tách bật Hero:** `LGT_Key_DappledSun` (`SPOT 38°`, `8800 W × s²`, `(1.00, 0.94, 0.83)`, `Blend 0.45`, `soft 0.14`, **KHÔNG gobo**) chiếu chéo trước-hông trên-trái vào Hero & mặt rêu/nước.
+   - **Backlit God-Rays mạnh hậu cảnh:** `LGT_Back_HazeShaft` (`SPOT 58°`, `1.25×` Key, `(0.86, 0.95, 0.91)`, `Blend 0.68`, `soft 0.22`) + **`GOBO_Canopy_Shafts` riêng** (`Object` coords, `Noise 3.6`, `Ramp 0.44..0.56`, `visible_camera=False`).
+   - **Bounce siêu nhẹ & KHÔNG thêm Rim thừa:** `LGT_Bounce_Cool` (`AREA`, **`0.273%` Key**, `(0.64, 0.82, 0.96)`, tắt `visible_glossy`, `visible_volume_scatter`, `visible_camera`).
+   - **3D Volume Scatter + Chống sương kép (`No Double Fog`):** `VOL_Atmosphere_Box` (`(0.86, 0.94, 0.92)`, `Density = 0.030 / s`, `Anisotropy 0.80`, `volume_bounces=8–16`, `volume_biased=False`). **BẮT BUỘC `ENABLE_MIST=0` (`MIST_STRENGTH=0.0`) khi có 3D volume box!**
+   - **Gọi trực tiếp 1 hàm:** `scripts/blender_4pass_helpers.py → apply_unified_backlit_lighting(scene, hero_loc=..., scene_scale=...)` để xóa sạch toàn bộ đèn cũ và dựng chuẩn `v3.0`.
+   - **Không kiểu ảnh phim:** Cấm film grain, cấm LUT vintage đục/bẩn, cấm vignette hậu kỳ (`ENABLE_VIGNETTE=0`).
 
 1. **Pitch-Black Reset:** Luôn ngắt World mặc định (`Strength = 0`) và tắt đèn cũ về đen hoàn toàn trước khi dựng đèn để tránh ánh sáng xám phẳng.
 2. **Sequential 1 Key Light (`80–99%`), Light Motivation & Warm/Cool Focal Pool of Light:**
@@ -33,10 +37,9 @@ description: >-
    - **Lớp tia sáng cục bộ (`VOL_*Beam`, Rule #5):** Với cửa sổ / giếng trời cần vệt nắng rõ, dựng cone/prism thể tích nghiêng theo hướng nắng (`display_type = 'WIRE'`, **`visible_shadow = False`**), falloff xuyên tâm theo `Generated` (về `0` trước mép `0.17–0.20`) nhân 3D `Noise` kéo dọc (`Anisotropy = 0.80–0.85`).
    - **Lớp `COL_FogCards` (Bước COMP):** Đặt tấm sương/mây alpha (vẽ bằng Nano Banana hoặc procedural noise + falloff tròn mượt, **`visible_shadow = False`**) vào đúng khe tách tầng nhìn thấy trên `02_mist.png` (sau lưng Hero, lưng chừng thung lũng, mặt nước).
    - **Lưu ý Blender 5.3:** Bắt buộc đặt **`visible_camera = False`** cho mọi `AREA` light đặt gần cửa sổ/khung hình để tránh khung xám chắn góc nhìn.
-6. **Image-Plane Sky, HDRI & `Sun Position` (Rule #10 & `reference-lighting.md v2.3`):**
-   - **Ưu tiên dùng extension `Sun Position`** (đã cài sẵn) để khóa chính xác góc `azimuth / elevation` và **đồng bộ xoay đèn `SUN` khớp 100% với hướng nắng trên HDRI World** (triệt tiêu lệch bóng).
-   - Ngoại cảnh ưu tiên **HDRI `puresky` từ Poly Haven** (`Model\Packs_Libraries\Poly Haven\` có sẵn cả 6 slug bản `1k` để test nhanh; tải `4K`/`8K` khi cần bản final). Clamp đỉnh nắng (`Vector Math → Minimum (5, 5, 5)`) để HDRI làm **sky fill**, `SUN` làm Key mềm (`Angle ~2°`).
-   - Nếu dùng Image-Plane Sky: dùng shader **`Emission` thuần** (**không** cắm vào `Base Color`), **tắt `Shadow` + `Diffuse` Ray Visibility** (giữ `Glossy`/`Transmission` bật nếu muốn nước/kính phản chiếu trời), và **hướng nắng trên ảnh PHẢI khớp 100% hướng đèn `SUN`** (lật `S X -1` nếu ngược).
+6. **Ngoại cảnh rộng / HDRI (CHỈ khi bầu trời mở lộ rõ ở `scene_scale >= 8.0`):**
+   - Dùng extension `Sun Position` đồng bộ hướng nắng HDRI `puresky` Poly Haven (`Strength = 0.20–0.30` giữ bóng râm lạnh sâu), giữ nguyên tỉ lệ tương phản `p90/p10` mạnh & `COMP_04 preset="cinematic_backlit"`.
+   - Nếu dùng Image-Plane Sky: shader **`Emission` thuần**, tắt `Shadow` + `Diffuse` Ray Visibility.
 7. **Fake Bounce Lighting:** Chỉ đặt ở vùng sàn/tường đang đón nắng trực tiếp (`Area` hoặc `Point` `Radius >= 1m`, công suất tinh tế `50–160 W`). Mặc định tắt `Ray Visibility → Volume Scatter` và `Ray Visibility → Glossy`; chỉ tắt `Multiple Importance` khi thấy đốm sáng lỗi (luôn kiểm tra `hasattr` trên Blender 5.3).
 8. **Chẩn đoán bóng tối bất thường:** Dùng `scene.ray_cast` bắn tia về phía đèn `SUN` để tìm vật cản vô tình chắn nắng (như núi nền quá cao hoặc mesh nguồn chưa ẩn).
 
@@ -79,13 +82,13 @@ description: >-
 | **Final Xuất Bản** | **Cycles GPU** | `1920 × 804` *(hoặc **4K `3840 × 1608`**)* | `samples = 512–1024` (Adaptive `0.008`), `OpenImageDenoise (RGB_ALBEDO_NORMAL, HIGH, ACCURATE)`, `filter_width = 1.2–1.4`, `max_bounces = 16`, `volume_bounces = 8–16` (`volume_biased = False`), `transparent_max_bounces >= 32`, `texture_limit_render = 'OFF'`, HDRI **8K** |
 
 ### Color Management & 4-Pass Compositor Stack (100% Blender 5.3 Phi Phá Hủy)
-- **Color Management (`reference-lighting.md v2.3`):** `use_white_balance = True` (`6500K`, `tint = 0.0`). Mốc an toàn: **`AgX` + `AgX - Base Contrast`**; so A/B với **`AgX - Medium High Contrast`** hoặc **`Khronos PBR Neutral`** trước khi khóa đèn (**tránh `Very High Contrast` / `Punchy`**).
-- **Preset Backlit Dappled-Sun (`reference-lighting.md` mục 4F):** Với cảnh rừng phế tích/nắng ngược xiên kiểu *NieR*: hạ World lạnh `0.22–0.28`, **tách đôi `LGT_Key_DappledSun` (ấm `5000K`, `SPOT 35°–42°`, KHÔNG gobo chắn Hero) và `LGT_Back_HazeShaft` + `GOBO_Canopy_Shafts` riêng** (cắt god-rays sau hậu cảnh rối), `LGT_Bounce_Cool` (`visible_glossy=False`, `visible_volume_scatter=False`), `Volume Scatter` (`Anisotropy 0.78–0.82`, **`volume_bounces = 8–16`**, **`volume_biased = False`** unbiased), lá tối tiền cảnh + `DoF f/1.6–2.4`.
-- **Render Passes bắt buộc (bật 1 lần trong View Layer):** `Combined` (ra `03_raw.png`), `Mist` (ra `02_mist.png` và cấp cho COMP), `AO`, `Emit` (+ `Cryptomatte` nếu cần chỉnh cục bộ), Cycles **`transparent_max_bounces >= 32`**.
+- **Color Management (`reference-lighting.md v3.0`):** `use_white_balance = True` (`6500K`, `tint = 0.0`). Khóa cứng **`AgX` + `AgX - Base Contrast`**, `exposure = 0.0` (**tránh `Very High Contrast` / `Punchy`**).
+- **Preset Thống Nhất `Cinematic Backlit Dappled-Sun` (`reference-lighting.md v3.0`):** Gọi **`apply_unified_backlit_lighting(scene, hero_loc=..., scene_scale=...)`** — World xanh-ngọc sâu `(0.12, 0.20, 0.24)×0.22`, tách đôi `LGT_Key_DappledSun` (ấm-ngà, `SPOT 38°`, `8800 W × s²`, KHÔNG gobo) và `LGT_Back_HazeShaft` (`1.25×` Key + `GOBO_Canopy_Shafts` riêng), `LGT_Bounce_Cool` (`0.273%` Key, tắt `visible_glossy`/`visible_volume_scatter`), `VOL_Atmosphere_Box` (`Anisotropy 0.80`, `volume_bounces = 8–16`, `volume_biased = False`), lá tối tiền cảnh + **`DoF f/1.6`**.
+- **Render Passes bắt buộc (bật 1 lần trong View Layer):** `Combined` (ra `03_raw.png`), `Mist` (ra `02_mist.png`), `AO`, `Emit`, Cycles **`transparent_max_bounces >= 32`**.
 - **Beauty COMP Stack (`COMP_04_ATMOSPHERIC_MASTER` — `scripts/blender_4pass_helpers.py`):**
-  1. Tạo `VL_CleanPasses` (`32–64 spp`, loại `COL_Volumetrics`/`COL_FogCards`/`Assets_Source`) cấp `Mist`, `AO` và **Sky Mask độc lập** (không dùng Mist làm Sky Mask).
-  2. Dựng 6 Node Group (`GRP_01..GRP_06`, **19 socket thật**) với **2 preset**:
-     - **`preset="clean"` *(mặc định)*:** sạch trong veo, `Fog Glow` nhẹ (`Threshold >= 1.25`), tắt `Streaks / DirBlur / Flare / Vignette`.
-     - **`preset="cinematic_backlit"`:** bật **`Streaks`** (`Streaks Angle = -0.35` — API Blender 5.3.1), **Anisotropic Sun-Wash Blur** có mask góc đón nắng (giữ Hero nét), **`SCREEN` bokeh lens flare mờ** (`opacity <= 0.065`), Color Filter `Bright/Contrast + Lift/Gamma/Gain` sạch — **vẫn `ENABLE_VIGNETTE = 0`, 0 grain/LUT/chromatic aberration**.
+  1. Tạo `VL_CleanPasses` (`32–64 spp`, loại `COL_Volumetrics`/`COL_FogCards`/`Assets_Source`) cấp `Mist`, `AO` và **Sky Mask độc lập**.
+  2. Gọi **`setup_comp_04_master(scene)`** (6 module `GRP_01..GRP_06`, **19 socket thật**, **mặc định `preset="cinematic_backlit"`**):
+     - **`preset="cinematic_backlit"` *(mặc định v3.0)*:** `ENABLE_MIST=0` & `ENABLE_AO=0` *(tránh double fog khi có 3D volume box!)* → **`Streaks`** (`Streaks Angle = -0.35`, `Threshold=1.45`, `Strength=0.22`) → **`Fog Glow`** (`Threshold=1.25`, `Strength=0.22`) → **Anisotropic Sun-Wash Blur** (`EllipseMask (0.08, 0.90)`) → **`SCREEN` Bokeh Lens Flare Orbs + Veil** (`0.032–0.065`, TRƯỚC Color Filter!) → Color Filter (`Bright=-0.5`, `Contrast=3.0`, `Lift=(0.985, 1.000, 1.008)`, `Gamma=(1.000, 1.002, 0.998)`, `Gain=(1.045, 1.018, 0.962)`) → **`ENABLE_VIGNETTE=0`**.
+     - **`preset="clean"` *(tùy chọn riêng)*:** tắt `Streaks / DirBlur / Flare`.
   *(Lưu ý: `AreaLight` trong Blender 5.3 không còn `use_multiple_importance_sampling` trực tiếp trên data — luôn kiểm tra `hasattr` trước khi gán.)*
 - **Chốt chặn kiểm định tự động trước khi giao:** Chạy **`scripts/validate_gate.py`** (`gate="final"`, đạt `0 FAIL`) + đối chiếu checklist mục 8 của `reference-lighting.md` → xuất đủ **`01_clay.png`, `02_mist.png`, `03_raw.png`, `04_comp.png`, `00_breakdown_4pass.png`** vào `01_Projects\<tên_dự_án>\renders\` và mở kiểm tra bằng `read_file`.

@@ -15,7 +15,7 @@ Bộ **AI Agent Skills, Memory Rules & Auto-Router** cho quy trình dựng scene
 | **2** | `asset-catalog` | Asset | Chọn model theo 4 cấp (Rule #1), nâng cấp đa lớp PBR, **Cổng duyệt #1 (Model Gate)** |
 | **3** | `blender-cinematography` + `blender-clay-mist` | `1. CLAY` (Blockout) | Khóa camera Cine `2.39:1`, tiêu cự, bố cục Macro/Meso & grounding `0.0mm` |
 | **4** | `scene-director` + `blender-clay-mist` | `1. CLAY` & `2. MIST` | **Bước 4A:** Tổ hợp kiến trúc 2–5 module + xếp chồng đa lớp + `COL_VFX_Organic`; xuất `01_clay.png` (kèm 3 góc cận Hero) & `02_mist.png` (5 bậc, 0 lọt trời), **Cổng duyệt #2 (`CLAY + MIST Gate`)** |
-| **5** | `blender-lookdev` + `blender-clay-mist` | `3. RAW` → `4. COMP` | Bật Multi-Texture PBR + High-Contrast Soft Luminous (`reference-lighting.md v2.3`: Split `Key SPOT` vs `Back Haze + GOBO` + `configure_cycles_max_quality`) → `03_raw.png`; **`COMP_04_ATMOSPHERIC_MASTER`** (`VL_CleanPasses` + 2–4 khe Fog Cards + 6 `GRP_*` Node Groups + 19 controls, `preset="clean" \| "cinematic_backlit"`) → `04_comp.png` |
+| **5** | `blender-lookdev` + `blender-clay-mist` | `3. RAW` → `4. COMP` | Bật Multi-Texture PBR + Ánh sáng thống nhất **`reference-lighting.md v3.0`** (`apply_unified_backlit_lighting` + `configure_cycles_max_quality`) → `03_raw.png`; **`COMP_04_SCENE_ROOT → COMP_04_MASTER`** (`VL_CleanPasses` + 6 `GRP_*` Node Groups + 19 controls, mặc định `preset="cinematic_backlit"`, `ENABLE_MIST=0` w/ 3D vol) → `04_comp.png` |
 | **6** | `scene-director` *(+ `blender-swarm-orchestrator`)* | Kiểm định | VLM Compare Loop (tối đa 2 chu kỳ × 3 vòng, có Reset sạch) + tổ soi `@micro-inspector` (nếu chạy `/swarm`) |
 | **7** | `scene-director` + `blender-lookdev` + `blender-clay-mist` | Xuất 4-Pass & Chốt | Xuất đủ `01_clay`, `02_mist`, `03_raw`, `04_comp`, ghép `00_breakdown_4pass.png` (2×2) + dọn `.blend` (`purge_orphans`) |
 
@@ -71,7 +71,7 @@ blender-cinematic-4pass-skills/
 │   ├── README.md                      # Mục lục Memory
 │   ├── rules.md                       # Rule #1 – #10
 │   ├── reference-4pass.md             # Chuẩn kỹ thuật 4-Pass (CLAY/MIST/RAW/COMP_04)
-│   ├── reference-lighting.md          # Chuẩn ánh sáng v2.3: High-Contrast Soft Luminous + Backlit Optical FX
+│   ├── reference-lighting.md          # Chuẩn ánh sáng thống nhất v3.0: Cinematic Backlit Dappled-Sun + Optical FX
 │   ├── reference-models.md            # Chuẩn model, PBR & nguồn tải
 │   ├── reference-structure.md         # Chuẩn bố cục & chiều sâu tham chiếu
 │   └── style-lessons.md               # Bài học rút kinh nghiệm qua từng scene

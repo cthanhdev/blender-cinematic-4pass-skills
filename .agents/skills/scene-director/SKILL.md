@@ -13,7 +13,7 @@ description: >-
 
 # Scene Director — Điều Phối Dựng Scene Từ Ảnh Tham Chiếu
 
-> **Thứ tự ưu tiên bất biến:** `Memory/rules.md` (Rule #1–#10) > `Memory/reference-4pass.md`, `Memory/reference-lighting.md` (`v2.3`), `Memory/reference-structure.md` & `Memory/reference-models.md` > Skill này.
+> **Thứ tự ưu tiên bất biến:** `Memory/rules.md` (Rule #1–#10) > `Memory/reference-4pass.md`, `Memory/reference-lighting.md` (`v3.0`), `Memory/reference-structure.md` & `Memory/reference-models.md` > Skill này.
 > *Không bao giờ đè lên cơ chế lập kế hoạch (`update_steps`) của Antigravity — skill này cung cấp quy trình chuyên môn 3D nằm bên trong kế hoạch đó.*
 
 ## Quy ước MCP bắt buộc (`blender_blender`)
@@ -73,13 +73,13 @@ Luôn dùng đúng tool của **Blender Lab MCP chính chủ** (tuyệt đối k
 ### Pha 5 — Bước 3: RAW & Bước 4: COMP Phi Phá Hủy (kích hoạt `blender-lookdev` + `blender-clay-mist`)
 - **Bước 3 — RAW (`03_raw.png`):**
   - Khôi phục 100% **Multi-UV & Multi-Texture PBR (`scripts/blender_multi_uv_shader.py`)** đã duyệt (**cấm kéo giãn 1 UV đơn điệu hay phủ duy nhất 1 chất liệu** — bắt buộc kết hợp `UVMap` gốc + `World-Space BOX` / `UV_Detail` không giãn và pha trộn 3–4 tầng texture PBR qua `NG_MultiUV_Layered_Master` đọc `mask_seam`, `Normal.Z`, `World Z`, Macro/Micro Noise, `Non-Color`, Vector Normal Combine theo Rule #5).
-  - Áp dụng **Gu ánh sáng High-Contrast Soft Luminous (Rule #9)** & **`Memory/reference-lighting.md v2.3`**: Pitch-black reset → dùng **`Sun Position`** đồng bộ HDRI `puresky` & đèn `SUN` (hoặc **Split `Key SPOT` vs `Back Haze + GOBO`** mục 4F cho cảnh nắng ngược xiên) → 1 Key Light mềm (`80–99%`, cấm sau lưng camera) → Shadow Blockers / 3D Vignette → Relight / Rim Light tách khối → Fake Bounce → Image-Plane Sky/HDRI khớp 100% hướng nắng + `configure_cycles_max_quality`. Kiểm tra bằng `scene.ray_cast` nếu tối bất thường.
-  - Giữ `AgX - Base Contrast` (so A/B `Medium High Contrast` / `Khronos PBR Neutral`). Giữ volumetric cục bộ cho god-rays thật (`VOL_*Beam`) để tiền cảnh luôn sắc nét và sạch nhiễu.
+  - Áp dụng **Chuẩn ánh sáng thống nhất `Memory/reference-lighting.md v3.0`** (`apply_unified_backlit_lighting(scene, hero_loc=..., scene_scale=...)` + `configure_cycles_max_quality`: World xanh-ngọc sâu `(0.12, 0.20, 0.24)×0.22`, Split `LGT_Key_DappledSun` `SPOT 38°` không gobo vs `LGT_Back_HazeShaft` `1.25×` + `GOBO_Canopy_Shafts`, `LGT_Bounce_Cool` `0.273%` Key, `VOL_Atmosphere_Box` unbiased `Anisotropy 0.80`, lá tối `DoF f/1.6`). Kiểm tra bằng `scene.ray_cast` nếu tối bất thường.
+  - Khóa `AgX - Base Contrast`, `WB 6500K`.
   - Bật đủ Render Passes (`Combined`, `Mist`, `AO`, `Emit`) → xuất **`03_raw.png`** sạch.
 - **Bước 4 — COMP (`04_comp.png` — `COMP_04_ATMOSPHERIC_MASTER`, 100% Blender 3D + Compositor phi phá hủy):**
   - Tạo View Layer phụ **`VL_CleanPasses`** (`32–64 spp`, loại `COL_Volumetrics`/`COL_FogCards`/`Assets_Source`) cấp `Mist` + `AO` + **Sky Mask độc lập** (không dùng Mist đơn thuần làm Sky Mask) để triệt tiêu **100% đốm nhiễu đen (speckles)**.
-  - Bố trí **2–4 khe Fog Cards / VDB cloud wisps** (`COL_FogCards`, **`visible_shadow = False`**) vào đúng các khe tách tầng theo `02_mist.png` (Gap 01 FG, Gap 02 Hero/MG, Gap 03 BG layers, Gap 04 Far atmo).
-  - Xây dựng **6 module Compositor Blender 5.3 (`scene.compositing_node_group` — `setup_comp_04_master(scene, preset="clean" | "cinematic_backlit")`):** `GRP_01_MIST_GRADING` (màu khí quyển thực, cấm `#FFFFFF`) + `GRP_02_SKY_MASK` + `GRP_03_AO_INTEGRATION` (`8–15%`, `Sky Influence = 0%`) + `GRP_04_ATMOSPHERIC_GLOW` (`Fog Glow` nhẹ + tùy chọn `Streaks`/`Sun-Wash Blur`) + `GRP_05_COLOR_BALANCE` (sạch, không vintage/film grain) + `GRP_06_VIGNETTE_OUTPUT` (tùy chọn `SCREEN` bokeh flare mờ, **`ENABLE_VIGNETTE = 0`**, không chromatic aberration) kèm **19 tham số điều khiển thật (`ENABLE_*`)** → xuất **`04_comp.png`**.
+  - Bố trí **2–4 khe Fog Cards / VDB cloud wisps** (`COL_FogCards`, **`visible_shadow = False`**) vào đúng các khe tách tầng theo `02_mist.png` (chỉ dùng khi KHÔNG bị trùng sương kép với `VOL_Atmosphere_Box`).
+  - Xây dựng **6 module Compositor Blender 5.3 (`scene.compositing_node_group` — `setup_comp_04_master(scene)` mặc định `preset="cinematic_backlit"`):** `GRP_01_MIST_GRADING` (`ENABLE_MIST=0` khi có 3D volume box!) + `GRP_02_SKY_MASK` + `GRP_03_AO_INTEGRATION` (`ENABLE_AO=0` khi dùng `cinematic_backlit`) + `GRP_04_ATMOSPHERIC_GLOW` (`Streaks` → `Fog Glow` → `Sun-Wash Blur` → `SCREEN` bokeh flare mờ) + `GRP_05_COLOR_BALANCE` (Color Filter sạch `Lift/Gamma/Gain`, không vintage/film grain) + `GRP_06_VIGNETTE_OUTPUT` (**`ENABLE_VIGNETTE = 0`**, không chromatic aberration) kèm **19 tham số điều khiển thật (`ENABLE_*`)** → xuất **`04_comp.png`**.
 
 ### Pha 6 — VLM Compare Loop (Tối đa 2 chu kỳ × 3 vòng = 6 vòng, Có Reset Sạch Tránh Nhớ Lỗi)
 

@@ -28,7 +28,7 @@ Ghi ngắn gọn những điểm người dùng thích nhất, những lỗi t�
 - **Bảo mật tuyệt đối khi dùng Nano Banana:** Chỉ tạo ảnh tham chiếu bối cảnh trống 100%, không đưa ảnh hay thông tin nhân vật vào tool tạo ảnh.
 - **Áp dụng chuẩn Rule #1 & Gate 2:** Tải 6 model Nhật realistic high-poly (`2K–4K GLB`) từ Sketchfab sau khi người dùng đăng nhập, sắp xếp đúng phân mục `Model\`, phát hiện `japanese_high_school.glb` có `0` texture và nâng cấp ngay bộ PBR tường bê tông kem Nhật + kính phản chiếu bằng **Nano Banana**, gửi ảnh duyệt Gate 2 trước khi lắp scene.
 - **Tích hợp nhân vật 2.5D PBR (6 maps) siêu sạch:** Quét kênh Alpha bằng `numpy` để xác định chính xác đáy đế giày (`0.0mm` bay chân), nối đủ Base Color + AO + Roughness + Metallic + Normal Map + micro-Displacement, và dùng **`Mix Shader(Transparent BSDF, Principled BSDF)`** để triệt tiêu 100% bóng hình chữ nhật mờ dưới chân.
-- **Màu sắc trong trẻo (chuẩn `reference-lighting.md v2.3`):** Clamp đỉnh nắng cháy trong HDRI để HDRI đóng vai trò **sky fill xanh lam mát**, để `SUN` góc trên-trái kiểm soát hoàn toàn bóng nắng sạch và bóng tán hoa anh đào loang trên mặt nhựa đường.
+- **Màu sắc trong trẻo (ghi chép cũ trước chuẩn thống nhất `v3.0`):** Clamp đỉnh nắng cháy trong HDRI để HDRI đóng vai trò **sky fill xanh lam mát**, để `SUN` góc trên-trái kiểm soát hoàn toàn bóng nắng sạch và bóng tán hoa anh đào loang trên mặt nhựa đường. *(Hiện tại mặc định toàn hệ thống dùng `reference-lighting.md v3.0`.)*
 
 ### Lỗi kỹ thuật đã gặp & cách tránh lần sau
 - **Ẩn bộ sưu tập nguồn (`Assets_Source`) phải đệ quy (`hide_render` + `hide_viewport` trên mọi subcollection & object):** Ẩn mỗi collection cha có thể để lọt mesh con vào Cycles (ví dụ `Src_Mountain` hay mảnh `geo.001..005` rơi lại).
@@ -118,10 +118,14 @@ Ghi ngắn gọn những điểm người dùng thích nhất, những lỗi t�
 
 ---
 
-## Bài học Ánh Sáng Backlit Dappled-Sun & Camera Optical FX (`_Lighting_Test_BacklitForest`, 2026-12-29)
+## Bài học Thống Nhất Chuẩn Ánh Sáng `v3.0` (`_Lighting_Test_v23` fix, 2026-12-29)
 
-- **Bắt buộc tách đôi `Key SPOT` vs `Back Haze SPOT + GOBO`:** Đặt chung 1 gobo chắn trước đèn Hero dễ làm mảng bóng đen rơi thẳng lên ngực/mặt chủ thể. Tách gobo sang riêng đèn hậu cảnh (`LGT_Back_HazeShaft`) vừa tạo tia sương xanh-ôliu nuốt chi tiết nền rối, vừa giữ Hero rực nét trong `Light Pool`.
-- **Tên socket Blender 5.3.1 của `CompositorNodeGlare` (`Type='Streaks'`):** Dùng **`Streaks Angle`** (không phải `Angle Offset`).
-- **Blend mode & opacity cho Lens Flare bokeh:** Dùng **`SCREEN`** (không dùng `ADD` dễ bị cứng như sticker), giữ opacity cực thấp (`0.032–0.048` cho 3 đốm bokeh, `0.065` cho veil góc đón nắng).
-- **Lá tối tiền cảnh + `DoF f/1.6–2.4`:** Nếu lá sát ống kính quá gần ở `f/1.6` dễ hóa mảng xám nhòe — lùi nhẹ lá hoặc nâng khẩu `f/2.0–2.8` để giữ dáng lá framing sạch.
+- **Nguyên nhân khiến `_Lighting_Test_v23` cũ bị xám sữa phẳng lì (`p90/p10 = 3.5×` thay vì `117.5×`!):**
+  1. **Double Fog:** bật `MIST_STRENGTH=0.16` đè lên 3D `VOL_Atmosphere_Box`, rửa trôi bóng râm đen sâu (`darkRGB [0.002, 0.026, 0.040] → [0.072, 0.162, 0.177]`).
+  2. **World Ambient quá sáng 6×:** dùng `kelvin_to_rgb(6900) × 0.20` (`~0.19` linear xám) thay vì xanh-ngọc lục bảo sâu `(0.12, 0.20, 0.24) × 0.22` (`~0.03–0.05` linear).
+  3. **Sai tỉ lệ công suất & vị trí đèn:** `LGT_Key_DappledSun` tụt từ `8800 W → 2850 W` và lùi ra sau Hero (`Y=+2.2` thay vì `-1.2`); `LGT_Back_HazeShaft` tụt `11000 W → 4200 W`; `LGT_Bounce_Cool` tăng gần 5× (`24 W → 115 W`); thêm `LGT_Rim_Crisp 420 W` làm phẳng bóng tối bên phải.
+  4. **Bề dày khối & DoF:** dùng `primitive_cube_add(size=1.0)` thay vì `size=2.0` khiến dầm cầu mỏng còn một nửa; lá tiền cảnh nhỏ & `f/2.2` thay vì `f/1.6`.
+  5. **Thứ tự Flare trong `COMP_04`:** chuyển 4 đốm `SCREEN` bokeh flare vào `GRP_04_ATMOSPHERIC_GLOW` (chạy **TRƯỚC** `GRP_05_COLOR_BALANCE`) để hòa vào Color Filter cuối cùng.
+  6. **Bug gốc nghiêm trọng của Blender 5.3.1 (`root NodeGroupInput = 0.0`!):** Khi `COMP_04_ATMOSPHERIC_MASTER` gắn trực tiếp làm `scene.compositing_node_group`, mọi socket từ `NodeGroupInput` ở cấp root (`ENABLE_STREAKS`, `ENABLE_DIR_BLUR`, `ENABLE_FLARE`, `CONTRAST`, `COLOR_BALANCE`, `GLOW_STRENGTH`, `FLARE_STRENGTH`) **đều âm thầm trả `0.0`** thay vì `interface.default_value`! Phải bọc `COMP_04_ATMOSPHERIC_MASTER` thành node instance **`COMP_04_MASTER`** bên trong **`COMP_04_SCENE_ROOT`** và gán trực tiếp lên `master_node.inputs[k].default_value`. *(Kết quả sau khi vá: `p05=0.001, p10=0.005, p50=0.201, p90=0.498, p99=0.813, p90/p10=104.1×`, sai số RGB trung bình `≤ 0.004` so với ảnh mục tiêu!)*
+- **Giải pháp chuẩn hóa vĩnh viễn:** Đóng gói **`apply_unified_backlit_lighting(scene, hero_loc=..., scene_scale=...)`** + wrapper **`COMP_04_SCENE_ROOT → COMP_04_MASTER`** vào `scripts/blender_4pass_helpers.py`, đổi mặc định `setup_comp_04_master` sang **`preset="cinematic_backlit"`** (`ENABLE_MIST=0` & `ENABLE_AO=0` khi có 3D volume box), thêm kiểm tra **`no_root_group_input_bug`** và **`no_double_fog`** vào `scripts/validate_gate.py`, và viết lại **`Memory/reference-lighting.md` → `v3.0`**.
 
