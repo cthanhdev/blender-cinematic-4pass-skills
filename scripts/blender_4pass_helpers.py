@@ -470,7 +470,14 @@ def apply_unified_backlit_lighting(
         for obj in list(scene.objects):
             is_old_lgt = obj.type == "LIGHT"
             is_old_gobo = obj.name.startswith("GOBO_")
-            is_old_vol = obj.name.startswith("VOL_Atmosphere")
+            is_vol_only = (
+                obj.type == "MESH"
+                and obj.material_slots
+                and all(s.material is not None and _material_is_volume_only(s.material) for s in obj.material_slots)
+            )
+            is_old_vol = obj.name.startswith("VOL_") or (
+                _is_in_excluded_collection(obj, {vol_collection}) and is_vol_only
+            )
             if is_old_lgt or is_old_gobo or is_old_vol:
                 data = obj.data
                 bpy.data.objects.remove(obj, do_unlink=True)
@@ -551,6 +558,11 @@ def apply_unified_backlit_lighting(
         gobo_obj.scale = (5.0 * s, 4.5 * s, 1.0)
         _point_at(gobo_obj, back_tgt)
         gobo_obj.visible_camera = False
+        gobo_obj.visible_diffuse = False
+        gobo_obj.visible_glossy = False
+        gobo_obj.visible_transmission = False
+        gobo_obj.visible_volume_scatter = False
+        gobo_obj.visible_shadow = True
 
         old_gmat = bpy.data.materials.get("MAT_Gobo_Canopy_v30")
         if old_gmat is not None and old_gmat.users == 0:
@@ -906,6 +918,11 @@ def _build_grp_04_atmospheric_glow(
     n_out.location = (1620, 0)
 
     # 1. Diagonal Streaks (Blender 5.3.1 socket name is 'Streaks Angle', NOT 'Angle Offset')
+    sx, sy = float(sun_corner[0]), float(sun_corner[1])
+    fx = -1.0 if sx > 0.5 else 1.0
+    fy = -1.0 if sy < 0.5 else 1.0
+    streak_angle = -0.35 * fx * fy
+
     n_streak = nodes.new("CompositorNodeGlare")
     n_streak.location = (-660, 180)
     if "Type" in n_streak.inputs:
@@ -917,7 +934,7 @@ def _build_grp_04_atmospheric_glow(
     if "Streaks" in n_streak.inputs:
         n_streak.inputs["Streaks"].default_value = 2
     if "Streaks Angle" in n_streak.inputs:
-        n_streak.inputs["Streaks Angle"].default_value = -0.35
+        n_streak.inputs["Streaks Angle"].default_value = streak_angle
     if "Fade" in n_streak.inputs:
         n_streak.inputs["Fade"].default_value = 0.90
     links.new(n_in.outputs["Image"], n_streak.inputs["Image"])
@@ -1003,6 +1020,7 @@ def _build_grp_04_atmospheric_glow(
         n_dir_mix.outputs["Result"],
         n_fl_fac.outputs["Value"],
         render_width=render_width,
+        sun_corner=sun_corner,
         x_offset=860,
     )
     links.new(img_flared, n_out.inputs["Image"])
@@ -1061,12 +1079,24 @@ def _build_flare_orb_chain(
     base_img,
     flare_fac_out,
     render_width: int = 1920,
+    sun_corner: tuple[float, float] = (0.08, 0.90),
     x_offset: int = 0,
 ):
-    """Build subtle SCREEN-blended bokeh lens flare orbs + upper-left sun veil."""
+    """Build subtle SCREEN-blended bokeh lens flare orbs + sun veil mirrored to `sun_corner`."""
     scale_f = max(0.35, float(render_width) / 1280.0)
+    sx, sy = float(sun_corner[0]), float(sun_corner[1])
+    fx = -1.0 if sx > 0.5 else 1.0
+    fy = -1.0 if sy < 0.5 else 1.0
+    dx = sx - (0.08 if sx <= 0.5 else 0.92)
+    dy = sy - (0.90 if sy >= 0.5 else 0.10)
+
+    def _map_pos(ox: float, oy: float) -> tuple[float, float]:
+        px = 0.5 + fx * (ox - 0.5) + dx
+        py = 0.5 + fy * (oy - 0.5) + dy
+        return (max(0.0, min(1.0, px)), max(0.0, min(1.0, py)))
+
     orbs = [
-        # (pos, size, blur_px, tint_rgba, weight)
+        # (base_pos_upper_left, size, blur_px, tint_rgba, weight)
         ((0.14, 0.72), (0.120, 0.285), 24.0 * scale_f, (0.76, 0.95, 0.82, 1.0), 0.48),
         ((0.24, 0.56), (0.062, 0.148), 14.0 * scale_f, (0.72, 0.92, 0.98, 1.0), 0.36),
         ((0.35, 0.42), (0.030, 0.072), 9.0 * scale_f,  (1.00, 0.93, 0.78, 1.0), 0.32),
@@ -1078,7 +1108,7 @@ def _build_flare_orb_chain(
         n_ell = nodes.new("CompositorNodeEllipseMask")
         n_ell.location = (x_offset - 820, y)
         if "Position" in n_ell.inputs:
-            n_ell.inputs["Position"].default_value = pos
+            n_ell.inputs["Position"].default_value = _map_pos(pos[0], pos[1])
         if "Size" in n_ell.inputs:
             n_ell.inputs["Size"].default_value = sz
 
@@ -1436,6 +1466,7 @@ def setup_comp_04_master(
     r_out.location = (220, 120)
     r_links.new(master_node.outputs["Image"], r_out.inputs["Image"])
     scene.compositing_node_group = root_nt
+    scene.render.use_compositing = True
     return root_nt
 
 
