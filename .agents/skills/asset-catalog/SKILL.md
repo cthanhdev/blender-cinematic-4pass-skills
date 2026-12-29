@@ -59,7 +59,7 @@ Bất cứ khi nào có model/pack/bộ vật liệu mới được thêm vào `
    - **Pack nhiều object (`.blend` lớn):** inspect collections/objects trước, báo số lượng nếu pack lớn, load từng object bằng `bpy.data.libraries.load()` để tránh tràn RAM.
 3. **Render preview cô lập qua Blender CLI:**
    - Chạy qua **subprocess CLI độc lập**: `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup --python <worker_script> -- ...` (tuyệt đối không gọi `read_factory_settings()` trong phiên Blender MCP sống).
-   - Dùng EEVEE `16 samples` (tắt volumetric/DOF cho ảnh catalog trung tính, sạch); nếu EEVEE gặp lỗi render thì fallback `Workbench` (Texture + Cavity + Shadow).
+   - Dùng EEVEE **`64 samples`**, **không giới hạn texture (`gl_texture_limit = 'CLAMP_OFF'`, `use_simplify = False`, `shadow_pool_size = '2048'`, không đặt timeout cứng)** (tắt volumetric/DOF cho ảnh catalog trung tính, sắc nét); nếu EEVEE gặp lỗi render thì fallback `Workbench` (Texture + Cavity + Shadow).
    - Lưu ảnh vào `Model\_Asset_Catalog\previews\<nhóm>\<tên_asset>.jpg` (hoặc `.webp` nếu Blender hỗ trợ ổn định).
 4. **Cập nhật metadata & giao diện tra cứu:**
    - Ghi/cập nhật mục tương ứng trong `Model\_Asset_Catalog\catalog.json` (đường dẫn gốc, tag song ngữ Việt–Anh, vai trò `Hero/Midground/Background/Decal/Material`, bbox `W×D×H`, verts/tris, materials, `MISSING_TEX`, timestamp, status).

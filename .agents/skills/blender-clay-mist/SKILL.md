@@ -110,7 +110,7 @@ def get_or_create_clay_mat(name="MAT_Clay_Neutral", ao_dist=2.5):
    cam.data.clip_end = max(d_far * 1.5, 500.0)
 
    # Giữ sắc nét lá cây & chim bay xuyên qua nhiều lớp Alpha
-   scene.cycles.transparent_max_bounces = max(16, scene.cycles.transparent_max_bounces)
+   scene.cycles.transparent_max_bounces = max(32, scene.cycles.transparent_max_bounces)
 
    mist = scene.world.mist_settings
    mist.use_mist = True

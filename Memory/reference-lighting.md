@@ -93,13 +93,14 @@ Nguồn duy nhất: `polyhaven.com/hdris` (CC0). Ưu tiên bản **Pure Sky**.
 
 ### B. Volume `[MH V4JN57cTOJQ 0:44–3:55; dCfUSEIZI1M 8:22–10:06]`
 - Cube bao cảnh, `Display As: Bounds`, đủ cao để không cắt ngang đường chân trời; cắm `Volume Scatter` vào `Volume`.
-- `Anisotropy 0.65–0.70`, `Volume Bounces = 2`.
+- `Anisotropy 0.65–0.70`, **`Volume Bounces = 8–16`** (tán xạ thể tích đa tầng mượt, không giới hạn bóp xuống `2`).
 - **Density theo quy mô cảnh (công thức $T = e^{-\text{density} \times d}$, ngày trong giữ $T_{\text{Hero}} > 0.95$ tức $\text{density} < 0.05 / d_{\text{Hero}}$):**
   - Hero cách `20 m` → `density ≤ 0.0025`
   - Hero cách `50 m` → `density ≤ 0.0010`
   - Hero cách `100 m` → `density ≤ 0.0005`
   - Moody/neon gần → `0.0025–0.010`
-- `[BS — đã kiểm chứng Blender 5.3.1]` **`scene.cycles.volume_biased` mặc định là `False`** (dùng *null scattering* không thiên lệch, ít artifact nhưng có thể nhiễu hơn). **`volume_step_rate` và `volume_max_steps` CHỈ có tác dụng khi bật `volume_biased = True` (Render → Volume → Biased)** — bật `Biased` cùng `step_rate` / `max_steps` tùy ý khi cần tăng tốc độ ray-marching cho cảnh có volume lớn.
+- `[BS — đã kiểm chứng Blender 5.3.1]` **Mặc định giữ `scene.cycles.volume_biased = False`** (*unbiased null scattering* chính xác vật lý cao nhất, không artifact bậc bước). Không bóp `step_rate`/`max_steps` trừ khi chủ động bật `volume_biased = True`.
+- **Không bóp texture / simplify:** Luôn giữ `scene.render.use_simplify = False`, `scene.cycles.texture_limit = 'OFF'`, `scene.cycles.texture_limit_render = 'OFF'` và `gl_texture_limit = 'CLAMP_OFF'` để giữ trọn chất lượng texture 4K–8K gốc.
 - **Cảnh rộng (phối hợp 4-Pass Rule #6):** chỉ giữ 3D volume cục bộ (`VOL_*Beam`, `visible_shadow = False`) cho tia nắng god-rays; chiều sâu xa giao cho `Mist Pass` + `Fog Cards` ở `COMP_04` `[GU]`.
 
 ### C. Fake bounce `[MH zFNarA1KAxo 2:18–12:35; qQgK7gYbvco 17:23–22:10]`
@@ -124,7 +125,7 @@ Dùng khi ảnh tham chiếu có **nắng ngược xiên + sương hậu cảnh 
    - **`LGT_Key_DappledSun`:** `SPOT` hẹp (`35°–42°`, `Blend ~0.45`, `~5000K`, `shadow_soft_size ~0.14`) chiếu **thẳng vào Hero + dải rêu/đá chân + vệt thác** — **KHÔNG** đặt gobo chắn trước đèn Hero (tránh đốm tối rơi lên ngực/mặt).
    - **`LGT_Back_HazeShaft`:** `SPOT` hậu cảnh (`~6500K–7000K`, `Blend ~0.68`) đặt sau cầu/cây rối + **`GOBO_Canopy_Shafts` riêng** (`Noise → ColorRamp → Mix(Diffuse Đen, Transparent)`, `visible_camera = False`) để cắt tia god-rays chéo mượt.
 3. **`LGT_Bounce_Cool`:** `AREA` xanh mát (`7500K`, công suất nhỏ) phía bóng râm, **tắt `visible_glossy` và `visible_volume_scatter`**.
-4. **`VOL_Atmosphere_Box`:** `Volume Scatter` (`Anisotropy 0.78–0.82`, `volume_bounces = 2`, **`volume_biased = True`**, `step_rate = 2.0`, `max_steps = 64`).
+4. **`VOL_Atmosphere_Box`:** `Volume Scatter` (`Anisotropy 0.78–0.82`, **`volume_bounces = 8–16`**, **`volume_biased = False`** unbiased null-scattering chất lượng tối đa).
 5. **Foreground Framing + Shallow `DoF`:** Đặt lá/cành tối màu sát 2 góc trái/phải camera, khóa nét vào Hero ở **`f/1.6–2.4`** (tạo 3D Vignette tự nhiên thay vignette hậu kỳ).
 
 ---
@@ -151,7 +152,7 @@ Dùng khi ảnh tham chiếu có **nắng ngược xiên + sương hậu cảnh 
 ---
 
 ## 7. Độ nét khi render & Camera Optical FX (`COMP_04`) `[BS — đã kiểm chứng Blender 5.3.1]`
-- `OpenImageDenoise` bật đủ `Albedo + Normal` (`denoising_input_passes = 'RGB_ALBEDO_NORMAL'`); bề mặt bị bệt thì tăng samples.
+- `OpenImageDenoise` mức tối đa: `denoising_input_passes = 'RGB_ALBEDO_NORMAL'`, **`denoising_quality = 'HIGH'`**, **`denoising_prefilter = 'ACCURATE'`**; dùng `configure_cycles_max_quality` (`samples = 512+`, `adaptive_threshold = 0.008`, `max_bounces = 16`, `transparent_max_bounces >= 32`, `volume_bounces = 8–16`, `texture_limit_render = 'OFF'`).
 - `scene.cycles.filter_width` mặc định `1.5`; đặt **`1.2–1.4`** để sắc hơn nhẹ không viền gắt.
 - `Sharpen` ở compositor chỉ rất nhẹ, không để viền trắng.
 - **Chọn đúng 1 trong 2 preset của `scripts/blender_4pass_helpers.py → setup_comp_04_master`:**

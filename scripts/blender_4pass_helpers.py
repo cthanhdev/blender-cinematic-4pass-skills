@@ -8,10 +8,15 @@ Implements the repository's Rule #6 & `blender-clay-mist` architecture
   neutralizing `Base Color`/`Subsurface`/`Translucent`/`Emission` while
   preserving exact leaf/grass Alpha silhouettes and cleaning up all temp data.
 - MIST 4-5 tier depth configuration (`configure_mist_pass`) with
-  `INVERSE_QUADRATIC` support for deep exteriors and `transparent_max_bounces >= 16`.
-- `VL_CleanPasses` View Layer setup + full 6-module `COMP_04_ATMOSPHERIC_MASTER`
-  (`GRP_01_MIST_GRADING` -> `GRP_06_VIGNETTE_OUTPUT`) with 14 real wired
-  control sockets (zero dummy sockets), verified Blender 5.3.1 APIs:
+  `INVERSE_QUADRATIC` support for deep exteriors and `transparent_max_bounces >= 32`.
+- Uncapped max-quality Cycles helper (`configure_cycles_max_quality`) disabling
+  `use_simplify`/`texture_limit_render`, using unbiased null-scattering volumes
+  (`volume_biased=False`, `volume_bounces=8`), `transparent_max_bounces>=32`,
+  and `OpenImageDenoise (RGB_ALBEDO_NORMAL, HIGH, ACCURATE)`.
+- `VL_CleanPasses` View Layer setup (`32 spp`) + full 6-module `COMP_04_ATMOSPHERIC_MASTER`
+  (`GRP_01_MIST_GRADING` -> `GRP_06_VIGNETTE_OUTPUT`) with 19 real wired
+  control sockets (`preset="clean" | "cinematic_backlit"`, zero dummy sockets),
+  verified Blender 5.3.1 APIs:
   - `CompositorNodeGlare` `Quality = 'High'` (Title Case)
   - `CompositorNodeColorBalance` `Type = 'Lift/Gamma/Gain'` via RGBA sockets
   - Independent `Env` Sky Mask (NEVER raw Mist) with `SKY_MASK_FEATHER`
@@ -312,7 +317,7 @@ def configure_mist_pass(
     cam.data.clip_end = max(float(d_far) * 1.5, 500.0)
 
     if scene.render.engine == "CYCLES":
-        scene.cycles.transparent_max_bounces = max(16, scene.cycles.transparent_max_bounces)
+        scene.cycles.transparent_max_bounces = max(32, scene.cycles.transparent_max_bounces)
 
     if scene.world is None:
         scene.world = bpy.data.worlds.new("World")
@@ -331,6 +336,66 @@ def configure_mist_pass(
     }
 
 
+def configure_cycles_max_quality(
+    scene: bpy.types.Scene,
+    samples: int = 512,
+    resolution_4k: bool = False,
+    volume_bounces: int = 8,
+    transparent_max_bounces: int = 32,
+) -> dict[str, object]:
+    """Configure uncapped maximum-quality Cycles settings for Blender 5.3.1."""
+    scene.render.engine = "CYCLES"
+    scene.render.use_simplify = False
+    scene.render.resolution_x = 3840 if resolution_4k else 1920
+    scene.render.resolution_y = 1608 if resolution_4k else 804
+    scene.render.resolution_percentage = 100
+
+    try:
+        prefs = bpy.context.preferences.system
+        if hasattr(prefs, "gl_texture_limit"):
+            prefs.gl_texture_limit = "CLAMP_OFF"
+    except Exception:
+        pass
+
+    cyc = scene.cycles
+    if hasattr(cyc, "texture_limit"):
+        cyc.texture_limit = "OFF"
+    if hasattr(cyc, "texture_limit_render"):
+        cyc.texture_limit_render = "OFF"
+    if hasattr(cyc, "volume_biased"):
+        cyc.volume_biased = False
+    cyc.volume_bounces = max(8, int(volume_bounces))
+    cyc.transparent_max_bounces = max(32, int(transparent_max_bounces))
+    cyc.max_bounces = max(16, cyc.max_bounces)
+    cyc.diffuse_bounces = max(6, cyc.diffuse_bounces)
+    cyc.glossy_bounces = max(6, cyc.glossy_bounces)
+    cyc.transmission_bounces = max(12, cyc.transmission_bounces)
+    cyc.samples = int(samples)
+    if hasattr(cyc, "use_adaptive_sampling"):
+        cyc.use_adaptive_sampling = True
+    if hasattr(cyc, "adaptive_threshold"):
+        cyc.adaptive_threshold = 0.008
+    cyc.use_denoising = True
+    if hasattr(cyc, "denoising_input_passes"):
+        cyc.denoising_input_passes = "RGB_ALBEDO_NORMAL"
+    if hasattr(cyc, "denoising_quality"):
+        cyc.denoising_quality = "HIGH"
+    if hasattr(cyc, "denoising_prefilter"):
+        cyc.denoising_prefilter = "ACCURATE"
+    if hasattr(cyc, "filter_width"):
+        cyc.filter_width = 1.3
+
+    return {
+        "resolution": f"{scene.render.resolution_x}x{scene.render.resolution_y}",
+        "samples": cyc.samples,
+        "volume_biased": getattr(cyc, "volume_biased", False),
+        "volume_bounces": cyc.volume_bounces,
+        "transparent_max_bounces": cyc.transparent_max_bounces,
+        "texture_limit_render": getattr(cyc, "texture_limit_render", "OFF"),
+        "denoising_quality": getattr(cyc, "denoising_quality", "HIGH"),
+    }
+
+
 # ---------------------------------------------------------------------------
 # 3. VL_CleanPasses + 6-Module COMP_04_ATMOSPHERIC_MASTER (Blender 5.3.1 API)
 # ---------------------------------------------------------------------------
@@ -338,12 +403,13 @@ def configure_mist_pass(
 def ensure_clean_passes_view_layer(
     scene: bpy.types.Scene,
     exclude_collections: tuple[str, ...] = ("COL_Volumetrics", "COL_FogCards", "Assets_Source"),
+    samples: int = 32,
 ) -> bpy.types.ViewLayer:
     """Create or update `VL_CleanPasses` for speckle-free Mist, AO, and Env Sky Mask."""
     vl = scene.view_layers.get("VL_CleanPasses")
     if vl is None:
         vl = scene.view_layers.new("VL_CleanPasses")
-    vl.samples = 16
+    vl.samples = int(samples)
     vl.use_pass_mist = True
     vl.use_pass_ambient_occlusion = True
     vl.use_pass_environment = True

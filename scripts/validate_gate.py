@@ -98,13 +98,29 @@ def _check_cycles_safety(scene: bpy.types.Scene, require_mist_bounces: bool = Tr
     cyc = scene.cycles
     if require_mist_bounces:
         tb = int(cyc.transparent_max_bounces)
+        tb_ok = tb >= 32
+        tb_sev = "FAIL" if tb < 16 else ("WARN" if tb < 32 else "PASS")
         results.append(
             _check_result(
                 "transparent_max_bounces",
-                tb >= 16,
-                f"transparent_max_bounces={tb} (target >= 16 for alpha leaves/mist)",
+                tb_ok,
+                f"transparent_max_bounces={tb} (max-quality target >= 32, min >= 16 for alpha leaves/mist)",
+                severity=tb_sev,
             )
         )
+
+    # Ensure textures are NOT artificially throttled/downscaled
+    use_simp = bool(scene.render.use_simplify)
+    tex_lim = str(getattr(cyc, "texture_limit_render", "OFF"))
+    tex_ok = (not use_simp) and (tex_lim == "OFF")
+    results.append(
+        _check_result(
+            "no_texture_throttle",
+            tex_ok,
+            f"use_simplify={use_simp}, texture_limit_render={tex_lim} (target False / OFF for full native 4K-8K textures)",
+            severity="WARN" if not tex_ok else "PASS",
+        )
+    )
 
     # Check if volume_step_rate / volume_max_steps were customized while volume_biased=False
     biased = bool(getattr(cyc, "volume_biased", False))
@@ -203,7 +219,7 @@ def _check_comp_04(scene: bpy.types.Scene, forbid_vignette: bool = True) -> list
     if fx_state:
         results.append(_check_result("comp_04_optical_fx", True, ", ".join(fx_state)))
 
-    # Enforce reference-lighting v2.1 no post-vignette rule
+    # Enforce reference-lighting v2.2 no post-vignette rule
     if forbid_vignette:
         en_vig = next((s for s in nt.interface.items_tree if getattr(s, "in_out", "") == "INPUT" and s.name == "ENABLE_VIGNETTE"), None)
         if en_vig is not None:
@@ -212,7 +228,7 @@ def _check_comp_04(scene: bpy.types.Scene, forbid_vignette: bool = True) -> list
                 _check_result(
                     "no_post_vignette",
                     val <= 0.01,
-                    f"ENABLE_VIGNETTE={val:.2f} (reference-lighting v2.1 requires 0.0 by default; use 3D shadow blockers).",
+                    f"ENABLE_VIGNETTE={val:.2f} (reference-lighting v2.2 requires 0.0 by default; use 3D shadow blockers).",
                     severity="WARN" if val > 0.01 else "PASS",
                 )
             )

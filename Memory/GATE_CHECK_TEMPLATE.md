@@ -32,7 +32,8 @@
 - [ ] Đã áp dụng `Memory/reference-lighting.md v2.2`:
   - HDRI Poly Haven `puresky` *(slug: `...`, res: `...`)* hoặc Split `Key SPOT` vs `Back Haze + GOBO`
   - `SUN Angle`: `...°` *(trùng hướng nắng HDRI)* | `WB`: `6500K` | View Transform: `...` | `DoF`: `...`
-  - `volume_biased`: `...` | `COMP_04 preset`: `clean` / `cinematic_backlit` | `ENABLE_VIGNETTE`: `0` *(không grain / LUT / chromatic aberration)*
+  - `volume_biased`: `False` (unbiased) | `volume_bounces`: `8–16` | `texture_limit_render`: `'OFF'` (`use_simplify=False`)
+  - `COMP_04 preset`: `clean` / `cinematic_backlit` | `ENABLE_VIGNETTE`: `0` *(không grain / LUT / chromatic aberration)*
 - [ ] Đã chạy `scripts/validate_gate.py --gate final` → kết quả: **`PASS` (`fail=0`)**
 - [ ] Đã tồn tại & mở kiểm tra trực tiếp bằng `read_file` đủ **5 file** trong `renders\`:
   - [ ] `01_clay.png`

@@ -27,7 +27,7 @@ Chạy checklist này ở **Pha 4 (trước Cổng duyệt #2 CLAY + MIST)**, **
 - [ ] Ảnh `02_mist.png` phân tách rõ **`≥ 4–5` bậc xám** từ FG đen tuyền (`0.00–0.15`) tới Far-BG Horizon (`0.78–0.94`), trải đều histogram, không bị bệt dính tầng
 - [ ] **Không nền trắng rỗng (`1.000`) cắt cụt đường chân trời / hậu cảnh (Rule #4):** Có dãy núi sương / đồi / skyline kiến trúc 3D phủ kín đường chân trời sau mặt nước & các khe hở; `1.000` chỉ nằm ở khoảng trời mở phía trên đỉnh núi/công trình xa
 - [ ] Silhouette Hero tách bậc xám rõ với lớp ngay sau nó tối thiểu **`+0.15` đến `+0.25`** và **flood-fill = `0` pixel lọt trời (`> 0.60`)** bên trong khối Hero
-- [ ] Tán lá cây, mái công trình và vật thể bay (chim) sắc nét trong MIST (`transparent_max_bounces >= 16`), không lỗi viền hay mảng đen Alpha
+- [ ] Tán lá cây, mái công trình và vật thể bay (chim) sắc nét trong MIST (`transparent_max_bounces >= 32`), không lỗi viền hay mảng đen Alpha
 - [ ] Đã qua **Cổng duyệt #2 (`CLAY + MIST Gate`)** được người dùng xác nhận OK trước khi sang RAW & COMP
 
 ## 4. RAW — Đa Lớp PBR (Multi-Texture), Bảng Màu & Ánh Sáng Max Hay
@@ -39,7 +39,7 @@ Chạy checklist này ở **Pha 4 (trước Cổng duyệt #2 CLAY + MIST)**, **
 - [ ] **Cứu Crushed Blacks FG:** Khối đá tiền cảnh không bị bóp thành mảng đen đặc chết; có phân tách sáng–tối rõ khối; `03_raw.png` tự đứng vững 85–90%
 
 ## 5. COMP (`COMP_04_ATMOSPHERIC_MASTER`) — Khí Quyển Phi Phá Hủy, 4 Nhóm QC & Bộ 4-Pass Breakdown
-- [ ] **Clean Passes (`VL_CleanPasses`, 16 spp):** Tách `Mist`, `AO` và **Sky Mask độc lập** (không dùng Mist làm Sky Mask; `Sky Influence = 0%` với AO), loại trừ `COL_Volumetrics`/`COL_FogCards`/`Assets_Source`
+- [ ] **Clean Passes (`VL_CleanPasses`, 32–64 spp):** Tách `Mist`, `AO` và **Sky Mask độc lập** (không dùng Mist làm Sky Mask; `Sky Influence = 0%` với AO), loại trừ `COL_Volumetrics`/`COL_FogCards`/`Assets_Source`
 - [ ] **2–4 Khe Fog Cards / VDB cloud wisps (`COL_FogCards`, `visible_shadow = False`):** Đặt đúng khe tách tầng theo MIST, density thấp hòa nhập tự nhiên, không lộ mặt phẳng hay che silhouette Hero
 - [ ] **6 Module Compositor (`GRP_01`→`GRP_06`) & 19 Controls thật (`clean` / `cinematic_backlit`):** Mist màu khí quyển thật chỉ áp `Mist > 0.25` (cấm `#FFFFFF`, 0 banding), AO `8–15%` mềm không viền đen, `Fog Glow` dịu sau kiểm tra chống speckles, `Color Balance` sạch dưới `AgX - Base Contrast`, nếu bật `cinematic_backlit` thì `Streaks`/`Sun-Wash Blur`/`SCREEN` Flare phải mờ ảo tự nhiên (không cục sticker gắt, không làm nhòa Hero), **`ENABLE_VIGNETTE=0`** — **0 film grain, 0 vintage, 0 chromatic aberration**
 - [ ] **Output QC (4 nhóm A/B/C/D):** `0` speckles đen, `0` vỡ hạt volumetric, `0` cháy highlight/black clipping, tất cả 6 module bật/tắt độc lập hoạt động ổn định
