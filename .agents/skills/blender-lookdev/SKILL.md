@@ -37,7 +37,7 @@ description: >-
    - **Ưu tiên dùng extension `Sun Position`** (đã cài sẵn) để khóa chính xác góc `azimuth / elevation` và **đồng bộ xoay đèn `SUN` khớp 100% với hướng nắng trên HDRI World** (triệt tiêu lệch bóng).
    - Ngoại cảnh ưu tiên **HDRI `puresky` từ Poly Haven** (`Model\Packs_Libraries\Poly Haven\` có sẵn cả 6 slug bản `1k` để test nhanh; tải `4K`/`8K` khi cần bản final). Clamp đỉnh nắng (`Vector Math → Minimum (5, 5, 5)`) để HDRI làm **sky fill**, `SUN` làm Key mềm (`Angle ~2°`).
    - Nếu dùng Image-Plane Sky: dùng shader **`Emission` thuần** (**không** cắm vào `Base Color`), **tắt `Shadow` + `Diffuse` Ray Visibility** (giữ `Glossy`/`Transmission` bật nếu muốn nước/kính phản chiếu trời), và **hướng nắng trên ảnh PHẢI khớp 100% hướng đèn `SUN`** (lật `S X -1` nếu ngược).
-7. **Fake Bounce Lighting:** Chỉ đặt ở vùng sàn/tường đang đón nắng trực tiếp (`Area` hoặc `Point` `Radius >= 1m`, công suất tinh tế `50–160 W`). **Bắt buộc tắt 3 công tắc:** `Multiple Importance`, `Ray Visibility → Volume Scatter`, `Ray Visibility → Glossy`.
+7. **Fake Bounce Lighting:** Chỉ đặt ở vùng sàn/tường đang đón nắng trực tiếp (`Area` hoặc `Point` `Radius >= 1m`, công suất tinh tế `50–160 W`). Mặc định tắt `Ray Visibility → Volume Scatter` và `Ray Visibility → Glossy`; chỉ tắt `Multiple Importance` khi thấy đốm sáng lỗi (luôn kiểm tra `hasattr` trên Blender 5.3).
 8. **Chẩn đoán bóng tối bất thường:** Dùng `scene.ray_cast` bắn tia về phía đèn `SUN` để tìm vật cản vô tình chắn nắng (như núi nền quá cao hoặc mesh nguồn chưa ẩn).
 
 ---

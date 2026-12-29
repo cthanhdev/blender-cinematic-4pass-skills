@@ -67,7 +67,7 @@ Ghi ngắn gọn những điểm người dùng thích nhất, những lỗi t�
 ## Nâng cấp Chuẩn Quy Trình 4-Pass: `CLAY → MIST → RAW → COMP` (2026-12-25)
 
 - **Triết lý mới được người dùng chuẩn hóa (Rule #6 & `reference-4pass.md`):** Mọi scene từ nay đi qua 4 bước bắt buộc **CLAY → MIST → RAW → COMP**, trong đó **tập trung ở mức CAO NHẤT vào 2 bước CLAY và MIST** để tối đa hóa hình khối, mật độ chi tiết (Macro/Meso/Micro + Scale Cues) và chiều sâu không gian (`≥4–5` bậc xám rõ rệt).
-- **Cổng duyệt #2 (`CLAY + MIST Gate`):** Bắt buộc gửi song song `01_clay.png` (AO, bảo toàn Alpha lá cây/nước) và `02_mist.png` (`Transparent Bounces ≥16`, tách nền sau Hero tối thiểu `+0.15` bậc) chờ người dùng xác nhận OK trước khi sang **RAW** và **COMP**.
+- **Cổng duyệt #2 (`CLAY + MIST Gate`):** Bắt buộc gửi song song `01_clay.png` (AO, bảo toàn Alpha lá cây/nước) và `02_mist.png` (`Transparent Bounces ≥16`, *chuẩn hiện tại `v1.9.2`: `>= 32`*, tách nền sau Hero tối thiểu `+0.15` bậc) chờ người dùng xác nhận OK trước khi sang **RAW** và **COMP**.
 - **COMP 100% Blender 3D + Compositor phi phá hủy:** Kết hợp `Mist Pass` (haze có màu khí quyển + giảm bão hòa xa) + **Fog Cards / VDB cloud wisps** (`visible_shadow = False`) + `AO` subtle punch + `Glare (Fog Glow)` + `Color Balance`, giữ trọn khả năng quay video 3D.
 - **Đầu ra Final chuẩn hóa:** Xuất đủ 4 pass riêng (`01_clay.png`, `02_mist.png`, `03_raw.png`, `04_comp.png`) + tự động ghép ảnh Breakdown 2×2 **`00_breakdown_4pass.png`** vào `01_Projects\<tên>\renders\`.
 
@@ -89,7 +89,7 @@ Ghi ngắn gọn những điểm người dùng thích nhất, những lỗi t�
 
 ### Điểm làm tốt cần chuẩn hóa thành mặc định
 - **Swarm phân vai + kiểm định định lượng (`builder ↔ critic`):** Vòng phản biện độc lập đã bắt và sửa sạch trước khi lên màu: bỏ thẻ nền vuông z-fighting dưới chân Pilgrim, neo lại dây leo FG lơ lửng, nâng vòm Oculus từ 16 → 96 đoạn + gân cốp-pha, bỏ 2 cành cây đâm ngang trời, và hạ `-0.35 m` bịt kín vệt sáng đường nước ở bản final `1920×804`.
-- **Kỹ thuật `VL_CleanPasses` trị dứt điểm nhiễu đốm đen Volumetric + Mist:** Khi scene có khối tia nắng `VOL_GodRay_*` (`Volume Scatter`), tia `Mist` bị chặn ngẫu nhiên tạo đốm đen nặng trên `04_comp.png` (và `AO` pass coi trời là `0.0`). Tách riêng View Layer **`VL_CleanPasses`** (`16 spp`, loại `COL_Volumetrics`, `COL_FogCards`, `Assets_Source`) cấp `Mist` + `AO` (có sky-mask `Mist < 0.992`) vào `scene.compositing_node_group` triệt tiêu **100% speckles** mà vẫn giữ khả năng quay video 3D.
+- **Kỹ thuật `VL_CleanPasses` trị dứt điểm nhiễu đốm đen Volumetric + Mist:** Khi scene có khối tia nắng `VOL_GodRay_*` (`Volume Scatter`), tia `Mist` bị chặn ngẫu nhiên tạo đốm đen nặng trên `04_comp.png` (và `AO` pass coi trời là `0.0`). Tách riêng View Layer **`VL_CleanPasses`** (`16 spp` ở bản cũ; *chuẩn hiện tại `v1.9.2`: `32–64 spp`*, loại `COL_Volumetrics`, `COL_FogCards`, `Assets_Source`) cấp `Mist` + `AO` (có sky-mask `Mist < 0.992`) vào `scene.compositing_node_group` triệt tiêu **100% speckles** mà vẫn giữ khả năng quay video 3D.
 - **Hiệu chuẩn MIST cho ngoại cảnh sâu (`> 200 m`):** `INVERSE_QUADRATIC` (`start=17.5, depth=295.0`) trải mượt cả 10 dải histogram và đạt chuẩn 5 bậc xám (`FG 0.07–0.14` → `Near-MG 0.17–0.30` → `Hero 0.44–0.53` → `Far-MG 0.67` → `Far-BG 0.86+`), trong khi `QUADRATIC` gốc dồn FG–Hero về quá tối (`< 0.07`).
 
 ### Vi phạm Rule & Lỗi CLAY/MIST nghiêm trọng đã gặp — Bắt buộc nhớ vĩnh viễn

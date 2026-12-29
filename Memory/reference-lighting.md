@@ -80,7 +80,7 @@ Nguồn duy nhất: `polyhaven.com/hdris` (CC0). Ưu tiên bản **Pure Sky**.
 6. HDRI ám màu mạnh thì chỉnh `Hue/Saturation` nhẹ hoặc `white_balance_temperature`, không để ám teal.
 
 ### Image-plane sky (khi cần trời ảnh riêng)
-- `[BS, sửa lỗi v1]` Dùng shader **`Emission`** thuần. **Không** cắm ảnh vào `Base Color` (tránh phản chiếu ánh sáng môi trường làm bạc ảnh trời).
+- `[BS]` Dùng shader **`Emission`** thuần. **Không** cắm ảnh vào `Base Color` (tránh phản chiếu ánh sáng môi trường làm bạc ảnh trời).
 - **Ray Visibility:** tắt `Shadow` và tắt `Diffuse` `[BS]` để không cộng thêm sáng vào scene *(giữ `Glossy` / `Transmission` **bật** nếu muốn nước và kính phản chiếu bầu trời đó)*.
 - Hướng nắng trong ảnh phải khớp 100% `SUN`; ngược bên thì lật `S X -1`.
 - Parent plane vào camera, UV bằng Cube Projection.
@@ -123,9 +123,9 @@ Nguồn duy nhất: `polyhaven.com/hdris` (CC0). Ưu tiên bản **Pure Sky**.
 1. **World lạnh cực thấp (`Pitch-black reset → 0.22–0.28`, `~7500K`)** thay vì fill xám phẳng.
 2. **Tách đôi đèn `Key` vs `Back Haze + Gobo` (bí quyết sống còn):**
    - **`LGT_Key_DappledSun`:** `SPOT` hẹp (`35°–42°`, `Blend ~0.45`, `~5000K`, `shadow_soft_size ~0.14`) chiếu **thẳng vào Hero + dải rêu/đá chân + vệt thác** — **KHÔNG** đặt gobo chắn trước đèn Hero (tránh đốm tối rơi lên ngực/mặt).
-   - **`LGT_Back_HazeShaft`:** `SPOT` hậu cảnh (`58°`, `~6500K–7000K`, `Blend ~0.68`, `shadow_soft_size ~0.22`) đặt sau cầu/cây rối + **`GOBO_Canopy_Shafts` riêng** (`Noise → ColorRamp → Mix(Diffuse Đen, Transparent)`, `visible_camera = False`) để cắt tia god-rays chéo mượt.
+   - **`LGT_Back_HazeShaft`:** `SPOT` hậu cảnh (`58°`, `~6500K–7000K`, `Blend ~0.68`, `shadow_soft_size ~0.22`, năng lượng khởi điểm `~1.25×` Key trong test box hẹp) đặt sau cầu/cây rối + **`GOBO_Canopy_Shafts` riêng** (`Noise → ColorRamp → Mix(Diffuse Đen, Transparent)`, `visible_camera = False`) để cắt tia god-rays chéo mượt.
 3. **`LGT_Bounce_Cool`:** `AREA` xanh mát (`7500K`, công suất nhỏ) phía bóng râm, **tắt `visible_glossy` và `visible_volume_scatter`**.
-4. **`VOL_Atmosphere_Box`:** `Volume Scatter` (`Anisotropy 0.78–0.82`, **`volume_bounces = 8–16`**, **`volume_biased = False`** unbiased null-scattering chất lượng tối đa).
+4. **`VOL_Atmosphere_Box`:** `Volume Scatter` (`Anisotropy 0.78–0.82`, **`volume_bounces = 8–16`**, **`volume_biased = False`** unbiased null-scattering chất lượng tối đa; lưu ý `density ~0.030` chỉ dùng cho test box hẹp `10–15 m`, ngoại cảnh rộng phải giảm theo công thức $T = e^{-\text{density} \times d}$ ở mục **4B**).
 5. **Foreground Framing + Shallow `DoF`:** Đặt lá/cành tối màu sát 2 góc trái/phải camera, khóa nét vào Hero ở **`f/1.6–2.4`** (tạo 3D Vignette tự nhiên thay vignette hậu kỳ).
 
 ---

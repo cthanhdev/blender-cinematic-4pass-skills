@@ -136,7 +136,7 @@ Mở `02_mist.png` bằng `read_file` kết hợp đo định lượng (histogra
 3. **Có bị tường phẳng HOẶC nền trắng rỗng (`#FFFFFF` / `1.000`) cắt cụt đường chân trời / hậu cảnh (Rule #4) không?**
    - **TUYỆT ĐỐI CẤM** để mặt nước, khe vòm hay hậu cảnh phía sau Hero rơi thẳng vào mảng trắng rỗng `1.000` mà thiếu dãy núi/đồi/kiến trúc xa! Phải bổ sung các lớp địa hình/skyline `0.78–0.94` liên tục dọc chân trời; giá trị `1.000` chỉ nằm ở phần trời mở phía trên đỉnh núi/công trình xa.
 4. **Có dấu hiệu lỗi Alpha lá cây / chim bay không?**
-   - Nếu thấy khối hộp mờ quanh tán cây → tăng `transparent_max_bounces` (`24–32`) và kiểm tra shader lá dùng `Alpha` chuẩn.
+   - Nếu thấy khối hộp mờ quanh tán cây → tăng `transparent_max_bounces` (`>= 32`) và kiểm tra shader lá dùng `Alpha` chuẩn.
 5. **Histogram có trải đủ các bậc hay bị dồn tối (`QUADRATIC` quá sâu)?**
    - Kiểm tra 10 bin histogram trên `02_mist.png`; nếu FG–Hero dồn tối `< 0.15` thì chuyển `INVERSE_QUADRATIC` và điều chỉnh `start`/`depth`.
 6. **Chỉnh hình học 3D trước, chỉnh `Start/Depth/Falloff` sau:**

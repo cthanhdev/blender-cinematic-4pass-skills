@@ -979,7 +979,7 @@ def setup_comp_04_master(
     nt = _fresh_comp_group(ng_name)
     iface = nt.interface
 
-    # 18 centralized real control sockets (zero dummy sockets)
+    # 19 centralized real control sockets (zero dummy sockets)
     def _in_float(name: str, default: float, min_v: float = 0.0, max_v: float = 1.0):
         s = iface.new_socket(name, in_out="INPUT", socket_type="NodeSocketFloat")
         s.default_value = float(default)
