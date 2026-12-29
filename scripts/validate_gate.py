@@ -171,10 +171,42 @@ def _check_comp_04(scene: bpy.types.Scene, forbid_vignette: bool = True) -> list
         )
     )
 
-    nt = getattr(scene, "compositing_node_group", None)
-    if nt is None:
+    root_nt = getattr(scene, "compositing_node_group", None)
+    if root_nt is None:
         results.append(_check_result("comp_04_tree", False, "scene.compositing_node_group is None."))
         return results
+
+    # Detect wrapped COMP_04_SCENE_ROOT -> COMP_04_MASTER (prevents Blender 5.3.1 root NodeGroupInput=0 bug!)
+    master_node = root_nt.nodes.get("COMP_04_MASTER")
+    if master_node is not None and master_node.type == "GROUP" and master_node.node_tree is not None:
+        nt = master_node.node_tree
+        has_root_in = any(n.type == "GROUP_INPUT" for n in root_nt.nodes)
+        results.append(
+            _check_result(
+                "no_root_group_input_bug",
+                not has_root_in,
+                "COMP_04_MASTER wrapped in COMP_04_SCENE_ROOT (all 19 control sockets evaluated live)."
+                if not has_root_in
+                else "Root compositor still uses NodeGroupInput (silently drops defaults to 0.0 in Blender 5.3.1!).",
+            )
+        )
+    else:
+        nt = root_nt
+        has_root_in = any(n.type == "GROUP_INPUT" for n in root_nt.nodes)
+        if has_root_in:
+            results.append(
+                _check_result(
+                    "no_root_group_input_bug",
+                    False,
+                    "Root scene.compositing_node_group uses NodeGroupInput directly (Blender 5.3.1 evaluates defaults as 0.0!). Wrap in COMP_04_SCENE_ROOT via setup_comp_04_master().",
+                )
+            )
+
+    def _get_ctrl_val(name: str):
+        if master_node is not None and name in master_node.inputs:
+            return float(master_node.inputs[name].default_value)
+        sock = next((s for s in nt.interface.items_tree if getattr(s, "in_out", "") == "INPUT" and s.name == name), None)
+        return float(sock.default_value) if sock is not None else None
 
     expected = {
         "GRP_01_MIST_GRADING",
@@ -194,18 +226,19 @@ def _check_comp_04(scene: bpy.types.Scene, forbid_vignette: bool = True) -> list
         )
     )
 
-    # Check wired inputs (14 classic or 19 FX-upgraded sockets; zero dummy sockets)
+    # Check wired inputs (exclude pass inputs Image/Mist/AO/Env/Alpha if wrapped)
+    pass_inputs = {"Image", "Mist", "AO", "Env", "Alpha"}
     n_in = next((n for n in nt.nodes if n.type == "GROUP_INPUT"), None)
     if n_in is None:
         results.append(_check_result("comp_04_sockets", False, "No NodeGroupInput found in COMP_04."))
     else:
         unlinked = [s.name for s in n_in.outputs if s.name and not s.is_linked]
-        linked_cnt = sum(1 for s in n_in.outputs if s.is_linked)
+        ctrl_linked = sum(1 for s in n_in.outputs if s.name and s.name not in pass_inputs and s.is_linked)
         results.append(
             _check_result(
                 "comp_04_sockets",
-                linked_cnt >= 14 and len(unlinked) == 0,
-                f"linked={linked_cnt}, unlinked={unlinked}",
+                ctrl_linked >= 14 and len(unlinked) == 0,
+                f"linked={ctrl_linked}, unlinked={unlinked}",
             )
         )
 
@@ -213,23 +246,39 @@ def _check_comp_04(scene: bpy.types.Scene, forbid_vignette: bool = True) -> list
     fx_names = ("ENABLE_STREAKS", "ENABLE_DIR_BLUR", "ENABLE_FLARE")
     fx_state = []
     for fname in fx_names:
-        sock = next((s for s in nt.interface.items_tree if getattr(s, "in_out", "") == "INPUT" and s.name == fname), None)
-        if sock is not None:
-            fx_state.append(f"{fname}={float(sock.default_value):.0f}")
+        val = _get_ctrl_val(fname)
+        if val is not None:
+            fx_state.append(f"{fname}={val:.0f}")
     if fx_state:
         results.append(_check_result("comp_04_optical_fx", True, ", ".join(fx_state)))
 
-    # Enforce reference-lighting v2.3 no post-vignette rule
+    # Enforce no double-fog washout when 3D Volume Scatter box is active
+    vol_col = bpy.data.collections.get("COL_Volumetrics")
+    has_vol_mesh = bool(vol_col and any(o.type == "MESH" and not o.hide_render for o in vol_col.objects))
+    en_mist = _get_ctrl_val("ENABLE_MIST")
+    mist_str = _get_ctrl_val("MIST_STRENGTH")
+    if has_vol_mesh and en_mist is not None and mist_str is not None:
+        double_fog = en_mist > 0.5 and mist_str > 0.10
+        results.append(
+            _check_result(
+                "no_double_fog",
+                not double_fog,
+                f"has_3d_vol={has_vol_mesh}, ENABLE_MIST={en_mist:.0f}, MIST_STRENGTH={mist_str:.2f}"
+                + (" (WARN: double fog lifts dark shadows into flat grey milk! Set ENABLE_MIST=0 when 3D volume box is active.)" if double_fog else ""),
+                severity="WARN" if double_fog else "PASS",
+            )
+        )
+
+    # Enforce reference-lighting v3.0 no post-vignette rule
     if forbid_vignette:
-        en_vig = next((s for s in nt.interface.items_tree if getattr(s, "in_out", "") == "INPUT" and s.name == "ENABLE_VIGNETTE"), None)
+        en_vig = _get_ctrl_val("ENABLE_VIGNETTE")
         if en_vig is not None:
-            val = float(en_vig.default_value)
             results.append(
                 _check_result(
                     "no_post_vignette",
-                    val <= 0.01,
-                    f"ENABLE_VIGNETTE={val:.2f} (reference-lighting v2.3 requires 0.0 by default; use 3D shadow blockers).",
-                    severity="WARN" if val > 0.01 else "PASS",
+                    en_vig <= 0.01,
+                    f"ENABLE_VIGNETTE={en_vig:.2f} (reference-lighting v3.0 requires 0.0 by default; use 3D shadow blockers/dark framing leaves).",
+                    severity="WARN" if en_vig > 0.01 else "PASS",
                 )
             )
     return results

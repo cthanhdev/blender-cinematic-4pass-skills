@@ -27,13 +27,12 @@
 - **Mist Pass dự kiến:** `Start ≈ [X]m`, `Depth ≈ [Y]m`, `Falloff = [INVERSE_QUADRATIC (>150m) / QUADRATIC / LINEAR]`, `Clip = [start..end]`
 - **Kế hoạch đặt:** `CAM_[Shot]_Hero` + `EMPTY_CamTarget_[Hero]`
 
-### 3. Ánh Sáng (RAW — High-Contrast Soft Luminous Rule #9 & `reference-lighting.md v2.3`) & COMP (`COMP_04_ATMOSPHERIC_MASTER`)
-- **Mood & Gu ánh sáng:** [Mặc định: High-Contrast Soft Luminous & Crystal Clarity — KHÔNG film-look / hoặc preset Backlit Dappled-Sun mục 4F]
-- **Key Light (`80–99%`):** [hướng nắng bên hông / chéo trên-trái / ngược sáng — KHÔNG sau lưng camera, Angle mềm `1.8°–3.5°`, hoặc Split `LGT_Key_DappledSun` (`SPOT 35°–42° ~5000K`) vs `LGT_Back_HazeShaft + GOBO_Canopy_Shafts`; Warm Focal Pool `4200–5000K` vs bóng râm lạnh `7500K+`]
-- **Shadow Blockers / 3D Vignette:** [vật chắn ngoài khung hình / lá tối tiền cảnh `DoF f/1.6–2.4` để gom mắt vào Hero]
-- **RAW Volumetrics (chỉ cục bộ cho god-rays nếu cần):** [Bounding-Box `Volume Scatter` cực nhẹ hoặc `VOL_*Beam`, `Anisotropy ~0.70–0.82`, `Volume Bounces = 8–16`, `volume_biased = False`]
-- **COMP `COMP_04_ATMOSPHERIC_MASTER` (6 Module + 19 Socket + `VL_CleanPasses`):** [chọn `preset="clean"` hoặc `"cinematic_backlit"` (`Streaks`, `Sun-Wash Blur`, `SCREEN` Flare mờ, Color Filter); vị trí 2–4 khe Fog Cards `visible_shadow=False`; màu Mist chỉ áp `Mist > 0.25`; Sky Mask độc lập; AO `8–15%`; `ENABLE_VIGNETTE=0`]
-- **Sky / Bounce:** [HDRI đồng bộ `Sun Position` / Image-Plane Sky khớp hướng nắng / Fake Bounce ở vùng đón nắng]
+### 3. Ánh Sáng (Chuẩn Thống Nhất `Memory/reference-lighting.md v3.0`) & COMP (`COMP_04_ATMOSPHERIC_MASTER`)
+- **Mood & Gu ánh sáng:** [Chuẩn thống nhất `v3.0`: `Cinematic Backlit Dappled-Sun + Optical FX` — bóng xanh-ngọc sâu, focal pool ấm-ngà Hero, god-rays ngược sáng, không film-look]
+- **Rig ánh sáng (`apply_unified_backlit_lighting`, `scene_scale = ...`):** [World `(0.12, 0.20, 0.24)×0.22`, `LGT_Key_DappledSun` (`SPOT 38°`, không gobo), `LGT_Back_HazeShaft` (`1.25×` + `GOBO_Canopy_Shafts`), `LGT_Bounce_Cool` (`0.273%` Key)]
+- **Shadow Blockers / 3D Vignette:** [lá tối tiền cảnh `DoF f/1.6` tạo khung mờ 3D tự nhiên]
+- **RAW Volumetrics:** [`VOL_Atmosphere_Box` (`Density = 0.030/s`, `Anisotropy 0.80`, `Volume Bounces = 8–16`, `volume_biased = False`)]
+- **COMP `COMP_04_ATMOSPHERIC_MASTER` (6 Module + 19 Socket + `VL_CleanPasses`):** [mặc định **`preset="cinematic_backlit"`** (`ENABLE_MIST=0` & `ENABLE_AO=0` khi có 3D volume box; `Streaks` → `Fog Glow` → `Sun-Wash Blur` → `SCREEN` bokeh flare TRƯỚC Color Filter `Lift/Gamma/Gain`); **`ENABLE_VIGNETTE=0`**]
 
 ### 4. Bảng Màu (Tỷ lệ vàng 70–80% chủ đạo : ≤25% điểm nhấn)
 | Vai trò | Mã Hex ước lượng | Ghi chú vật liệu / vùng áp dụng |

@@ -4,6 +4,25 @@ Mọi thay đổi đáng chú ý của bộ skill, memory và rules được ghi
 
 ---
 
+## [2.0.0] - 2026-12-29
+
+### Changed & Fixed (Thống nhất chuẩn ánh sáng `v3.0` + Vá bug gốc Blender 5.3.1 `COMP_04` `NodeGroupInput=0`)
+- **`scripts/blender_4pass_helpers.py`:**
+  - Thêm hàm dùng lại 1 dòng **`apply_unified_backlit_lighting(scene, hero_loc=..., scene_scale=...)`**: xóa sạch đèn/gobo/volume cũ và dựng đúng rig chuẩn `v3.0` (World xanh-ngọc lục bảo `(0.12, 0.20, 0.24)×0.22`, `LGT_Key_DappledSun` `SPOT 38°` không gobo `8800 W × s²`, `LGT_Back_HazeShaft` `SPOT 58°` `1.25×` Key + `GOBO_Canopy_Shafts` `Object` coords `Noise 3.6` `Ramp 0.44..0.56`, `LGT_Bounce_Cool` `0.273%` Key tắt glossy/vol/cam, `VOL_Atmosphere_Box` `Anisotropy 0.80` `density = 0.030 / s`, `AgX - Base Contrast`, `WB 6500K`).
+  - **Vá bug nghiêm trọng Blender 5.3.1 trong `setup_comp_04_master`:** Bọc `COMP_04_ATMOSPHERIC_MASTER` làm node instance **`COMP_04_MASTER`** bên trong **`COMP_04_SCENE_ROOT`** và gán trực tiếp cả **19 control sockets** lên `master_node.inputs[k].default_value` *(trước đây gắn `NodeGroupInput` trực tiếp ở root `scene.compositing_node_group` khiến Blender 5.3.1 âm thầm trả `0.0` cho mọi FX/Contrast/ColorBalance!)*.
+  - Đổi mặc định `setup_comp_04_master(scene)` sang **`preset="cinematic_backlit"`**, mặc định **`enable_mist=False` (`mist_strength=0.0`)** và **`enable_ao=False`** khi dùng 3D volume box để triệt tiêu lỗi **Double Fog** rửa trôi bóng tối.
+  - Chuyển chuỗi 4 đốm **`SCREEN` bokeh lens flare orbs + sun veil** vào `GRP_04_ATMOSPHERIC_GLOW` (chạy **TRƯỚC** `GRP_05_COLOR_BALANCE`) và bổ sung `Gamma=(1.000, 1.002, 0.998)` khớp chính xác ảnh chuẩn.
+- **`scripts/validate_gate.py`:**
+  - Bổ sung kiểm tra **`no_root_group_input_bug`** (bắt lỗi `NodeGroupInput` ở cấp root `scene.compositing_node_group`) và **`no_double_fog`** (cảnh báo khi bật `ENABLE_MIST=1, MIST_STRENGTH>0.10` đè lên 3D `VOL_Atmosphere_Box`).
+  - Hỗ trợ đọc giá trị live từ `COMP_04_MASTER.inputs[...]` và cập nhật thông báo sang `reference-lighting v3.0`.
+- **Viết lại thống nhất `Memory/reference-lighting.md` → `v3.0`** (loại bỏ toàn bộ mâu thuẫn giữa chuẩn daylight cũ và backlit target, kèm bảng quy đổi `scene_scale` và chỉ số benchmark `p05..p99 / darkRGB / midRGB / hiRGB`).
+- **Đồng bộ toàn bộ docs & skills sang `v3.0`:** `AGENTS.md`, `Memory/reference-4pass.md`, `Memory/rules.md`, `Memory/style-lessons.md`, `Memory/GATE_CHECK_TEMPLATE.md`, `.agents/skills/blender-lookdev/SKILL.md`, `.agents/skills/blender-clay-mist/SKILL.md`, `.agents/skills/blender-cinematography/SKILL.md`, `.agents/skills/scene-director/SKILL.md`, `.agents/skills/scene-director/references/reference-analysis-template.md`, `.agents/skills/scene-director/references/visual-match-checklist.md`, `.agents/skills/blender-swarm-orchestrator/references/swarm-roster.md`.
+- **Kiểm chứng thực tế trên Blender 5.3.1 OptiX GPU (`_Lighting_Test_v23`, `1434×600`, `volume_biased=False`, `volume_bounces=8`, `transparent_max_bounces=32`):**
+  - `validate_gate.py --gate final` → **`PASS (fail=0, warn=0)`**.
+  - Khớp ảnh chuẩn người dùng với sai số RGB `≤ 0.004` (`p05=0.001, p10=0.005, p50=0.201, p90=0.498, p99=0.813, p90/p10=104.1×`, `meanRGB=[0.170, 0.249, 0.224]`, `darkRGB=[0.000, 0.031, 0.044]`, `midRGB=[0.109, 0.223, 0.206]`, `hiRGB=[0.746, 0.767, 0.667]`).
+
+---
+
 ## [1.9.4] - 2026-12-29
 
 ### Fixed (Đồng bộ nhất quán thông số `v1.9.2` / `v2.3` giữa Code, Memory & Skills)

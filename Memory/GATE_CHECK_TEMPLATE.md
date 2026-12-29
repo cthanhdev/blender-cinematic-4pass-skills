@@ -29,11 +29,11 @@
 - [ ] **Người dùng đã duyệt OK** *(ghi ngày)*: `...`
 
 ## CHỐT FINAL — RAW + COMP + Breakdown (Pha 5–7)
-- [ ] Đã áp dụng `Memory/reference-lighting.md v2.3`:
-  - HDRI Poly Haven `puresky` *(slug: `...`, res: `...`)* hoặc Split `Key SPOT` vs `Back Haze + GOBO`
-  - `SUN Angle`: `...°` *(trùng hướng nắng HDRI)* | `WB`: `6500K` | View Transform: `...` | `DoF`: `...`
+- [ ] Đã áp dụng chuẩn thống nhất **`Memory/reference-lighting.md v3.0`** (`apply_unified_backlit_lighting`):
+  - World xanh-ngọc sâu `(0.12, 0.20, 0.24) × 0.22` | Split `LGT_Key_DappledSun` (`SPOT 38°`, không gobo) vs `LGT_Back_HazeShaft` (`1.25×`, `GOBO_Canopy_Shafts` riêng) | `LGT_Bounce_Cool` (`0.273%` Key, tắt glossy/vol)
+  - `scene_scale`: `...` | `WB`: `6500K` | View Transform: `AgX - Base Contrast` | `DoF`: `f/1.6` (lá tối framing 2 góc)
   - `volume_biased`: `False` (unbiased) | `volume_bounces`: `8–16` | `texture_limit_render`: `'OFF'` (`use_simplify=False`)
-  - `COMP_04 preset`: `clean` / `cinematic_backlit` | `ENABLE_VIGNETTE`: `0` *(không grain / LUT / chromatic aberration)*
+  - `COMP_04 preset`: `cinematic_backlit` *(mặc định)* | `ENABLE_MIST`: `0` *(khi có 3D `VOL_Atmosphere_Box`)* | `ENABLE_VIGNETTE`: `0` *(không grain / LUT / chromatic aberration)*
 - [ ] Đã chạy `scripts/validate_gate.py --gate final` → kết quả: **`PASS` (`fail=0`)**
 - [ ] Đã tồn tại & mở kiểm tra trực tiếp bằng `read_file` đủ **5 file** trong `renders\`:
   - [ ] `01_clay.png`

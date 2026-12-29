@@ -44,7 +44,7 @@ description: >-
    - **Headroom / Lead room:** Chừa khoảng trống hợp lý theo hướng nhìn/di chuyển của nhân vật.
    - **Đường chân trời & Tránh tangent:** Thẳng (trừ Dutch angle chủ đích); không để cột, đường chân trời hay cành cây cắt ngang sát đỉnh đầu/vai Hero.
    - **Không có tấm chắn cụt chiều sâu (Rule #4):** Mọi hành lang, hai cánh bên và ô cửa sổ có chiều sâu trước camera phải kết thúc bằng **lặp kiến trúc** (cột/vòm/kệ sách kéo dài), **không gian nối tiếp**, hoặc **cảnh quan hậu cảnh nhiều tầng** — tuyệt đối không chặn bằng tường phẳng hay tấm phát sáng trống.
-4. Cấu hình **DoF** (chỉ bật khi ảnh mẫu có xóa phông hoặc chạy preset `cinematic_backlit`): gắn `dof.focus_object = EMPTY_CamTarget_[Hero]`, chọn `aperture_fstop` (`1.6–2.4` cho lá tối tiền cảnh bokeh tạo 3D vignette tự nhiên — nhớ tránh dí lá quá sát ống kính hóa mảng xám nhòe; `5.6–11` cho toàn cảnh sắc nét).
+4. Cấu hình **DoF** (chuẩn `v3.0` mặc định cho `cinematic_backlit`): gắn `dof.focus_object = EMPTY_CamTarget_[Hero]` (hoặc `focus_distance`), chọn **`aperture_fstop = 1.6`** (`1.6–2.0`) cho lá tối tiền cảnh bokeh tạo khung 3D tự nhiên thay thế vignette hậu kỳ (`5.6–11` chỉ khi người dùng yêu cầu toàn cảnh sắc nét).
 5. Chụp kiểm tra bằng `render_viewport_to_path` (`preview_01_layout.png`) và mở xem bằng `read_file` để khóa bố cục trước khi rải chi tiết.
 
 ## Chuyển động máy quay (nếu làm video/animation)

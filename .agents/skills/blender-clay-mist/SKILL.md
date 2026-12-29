@@ -146,7 +146,7 @@ Mở `02_mist.png` bằng `read_file` kết hợp đo định lượng (histogra
 
 ## Phần 3 — Bước COMP Production (`COMP_04_ATMOSPHERIC_MASTER` — 100% Blender 3D Non-Destructive)
 
-Thực hiện ở **Pha 5** ngay sau khi đã có `03_raw.png` sạch (PBR + High-Contrast Soft Luminous `reference-lighting.md v2.3` — gồm preset Split `Key SPOT` vs `Back Haze + GOBO`). **Nguyên tắc tối thượng:** Không dùng Compositor để che giấu lỗi 3D Render; giữ **100% khả năng quay video 3D**.
+Thực hiện ở **Pha 5** ngay sau khi đã có `03_raw.png` sạch (PBR + chuẩn ánh sáng thống nhất **`Memory/reference-lighting.md v3.0`** — `apply_unified_backlit_lighting`). **Nguyên tắc tối thượng:** Không dùng Compositor để che giấu lỗi 3D Render; giữ **100% khả năng quay video 3D**.
 
 ### 3.1. View Layer Dữ Liệu Sạch (`VL_CleanPasses`)
 Bắt buộc tạo View Layer phụ đặt tên chính xác **`VL_CleanPasses`**:
@@ -172,18 +172,16 @@ Bắt buộc tạo View Layer phụ đặt tên chính xác **`VL_CleanPasses`**
    - Tách sky region độc lập với Mist Pass (`1 - Alpha` / `Environment` pass) + làm mềm biên qua `SKY_MASK_FEATHER` (`0.5–1.5 px`) để bầu trời có **`Sky Influence = 0%`** với AO, không tạo đường biên cứng giữa địa hình và trời.
 3. **`GRP_03_AO_INTEGRATION` (Kiểm soát Ambient Occlusion):**
    - `AO` (đã qua Sky Mask) → `Mix (MULTIPLY)` với `AO_STRENGTH = 8–15%` (mặc định **`10%`**), `Black Clipping = Disabled`, chuyển biên mềm, không tạo viền đen quanh vật thể.
-4. **`GRP_04_ATMOSPHERIC_GLOW` (Fog Glow, Streaks & Sun-Wash Blur):**
-   - `CompositorNodeGlare` (`Type='Fog Glow'`, `Quality='High'`, `Threshold >= 1.25`, `Strength <= 0.22`).
-   - Với `preset="cinematic_backlit"`: bật thêm `Glare (Type='Streaks', Streaks Angle=-0.35)` + **Anisotropic Sun-Wash Blur** có mask góc đón nắng (`ENABLE_STREAKS`, `STREAKS_STRENGTH`, `ENABLE_DIR_BLUR`).
+4. **`GRP_04_ATMOSPHERIC_GLOW` (Streaks, Fog Glow, Sun-Wash Blur & `SCREEN` Bokeh Flare):**
+   - Mặc định **`preset="cinematic_backlit"`**: `Glare (Type='Streaks', Streaks Angle=-0.35, Threshold=1.45, Strength=0.22)` → `Fog Glow (Quality='High', Threshold=1.25, Strength=0.22)` → **Anisotropic Sun-Wash Blur** có mask góc đón nắng → **`SCREEN` bokeh lens flare orbs + sun veil** (`ENABLE_FLARE`, `FLARE_STRENGTH`, đặt TRƯỚC Color Filter!).
    - **Speckles Prevention trước khi vào Glare:** Tăng sampling (`512+ spp`, `volume_biased=False` unbiased, `volume_bounces=8–16`) — **cấm dùng Glare/Blur mạnh để che speckles**.
 5. **`GRP_05_COLOR_BALANCE` (Cinematic Color Filter & Management):**
-   - `Bright/Contrast` + `CompositorNodeColorBalance` (`Type='Lift/Gamma/Gain'`, lọc socket `type == 'RGBA'` — ở `cinematic_backlit`: `Lift=(0.985, 1.000, 1.008)`, `Gain=(1.045, 1.018, 0.962)`, `Contrast=3.0`, `Bright=-0.5`) dưới `AgX - Base Contrast`. **Cấm vintage, cấm film grain, cấm washed-out.**
-6. **`GRP_06_VIGNETTE_OUTPUT` (Subtle `SCREEN` Bokeh Flare & Optional Framing):**
-   - Tích hợp `SCREEN` bokeh lens flare mờ (`ENABLE_FLARE`, `FLARE_STRENGTH`) dọc trục chéo góc nắng cho `preset="cinematic_backlit"`.
-   - **Mặc định `ENABLE_VIGNETTE = 0`** (ưu tiên 3D shadow blocker / lá tối DoF). **KHÔNG film grain, KHÔNG chromatic aberration.**
+   - `Bright/Contrast` + `CompositorNodeColorBalance` (`Type='Lift/Gamma/Gain'`, lọc socket `type == 'RGBA'` — mặc định `cinematic_backlit`: `Lift=(0.985, 1.000, 1.008)`, `Gamma=(1.000, 1.002, 0.998)`, `Gain=(1.045, 1.018, 0.962)`, `Contrast=3.0`, `Bright=-0.5`) dưới `AgX - Base Contrast`. **Cấm vintage, cấm film grain, cấm washed-out.**
+6. **`GRP_06_VIGNETTE_OUTPUT` (Optional Framing — Mặc định Tắt):**
+   - **Mặc định `ENABLE_VIGNETTE = 0`** (ưu tiên lá tối tiền cảnh `DoF f/1.6` / 3D shadow blocker). **KHÔNG film grain, KHÔNG chromatic aberration.**
 
 ### 3.4. Bảng Điều Khiển Phi Phá Hủy Tập Trung (19 Controls Thật — Cấm Dummy Socket)
-Mọi tham số phải nối trực tiếp vào node hoạt động thật (`scripts/blender_4pass_helpers.py → setup_comp_04_master(scene, preset="clean" | "cinematic_backlit")`):
+Mọi tham số phải nối trực tiếp vào node hoạt động thật (`scripts/blender_4pass_helpers.py → setup_comp_04_master(scene)` mặc định `preset="cinematic_backlit"`, `ENABLE_MIST=0` & `ENABLE_AO=0` khi dùng 3D `VOL_Atmosphere_Box`):
 - **Thông số chỉnh (12):** `MIST_STRENGTH`, `MIST_COLOR`, `MIST_SATURATION`, `AO_STRENGTH`, `SKY_MASK_FEATHER`, `GLOW_STRENGTH`, `GLOW_THRESHOLD`, `STREAKS_STRENGTH`, `FLARE_STRENGTH`, `CONTRAST`, `COLOR_BALANCE`, `VIGNETTE_STRENGTH`.
 - **Công tắc bật/tắt độc lập (7):** `ENABLE_MIST`, `ENABLE_AO`, `ENABLE_GLOW`, `ENABLE_STREAKS`, `ENABLE_DIR_BLUR`, `ENABLE_FLARE`, `ENABLE_VIGNETTE`.
 
