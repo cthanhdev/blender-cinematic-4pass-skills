@@ -33,10 +33,10 @@ description: >-
    - **Lớp tia sáng cục bộ (`VOL_*Beam`, Rule #5):** Với cửa sổ / giếng trời cần vệt nắng rõ, dựng cone/prism thể tích nghiêng theo hướng nắng (`display_type = 'WIRE'`, **`visible_shadow = False`**), falloff xuyên tâm theo `Generated` (về `0` trước mép `0.17–0.20`) nhân 3D `Noise` kéo dọc (`Anisotropy = 0.80–0.85`).
    - **Lớp `COL_FogCards` (Bước COMP):** Đặt tấm sương/mây alpha (vẽ bằng Nano Banana hoặc procedural noise + falloff tròn mượt, **`visible_shadow = False`**) vào đúng khe tách tầng nhìn thấy trên `02_mist.png` (sau lưng Hero, lưng chừng thung lũng, mặt nước).
    - **Lưu ý Blender 5.3:** Bắt buộc đặt **`visible_camera = False`** cho mọi `AREA` light đặt gần cửa sổ/khung hình để tránh khung xám chắn góc nhìn.
-6. **Image-Plane Sky, HDRI & `Sun Position` (Rule #10):**
+6. **Image-Plane Sky, HDRI & `Sun Position` (Rule #10 & `reference-lighting.md v2.1`):**
    - **Ưu tiên dùng extension `Sun Position`** (đã cài sẵn) để khóa chính xác góc `azimuth / elevation` và **đồng bộ xoay đèn `SUN` khớp 100% với hướng nắng trên HDRI World** (triệt tiêu lệch bóng).
-   - Nếu dùng HDRI ngoài trời nắng: clamp đỉnh nắng cháy để HDRI làm **sky fill xanh mát**, để đèn `SUN` kiểm soát bóng đổ sạch.
-   - Nếu dùng Image-Plane Sky: cắm ảnh vào **cả `Emission Color` và `Base Color`**, **tắt `Ray Visibility → Shadow`**, và **hướng nắng trên ảnh PHẢI khớp 100% hướng đèn `SUN`** (lật `S X -1` nếu ngược).
+   - Ngoại cảnh ưu tiên **HDRI `puresky` từ Poly Haven** (`Model\Packs_Libraries\Poly Haven\` có sẵn cả 6 slug bản `1k` để test nhanh; tải `4K`/`8K` khi cần bản final). Clamp đỉnh nắng (`Vector Math → Minimum (5, 5, 5)`) để HDRI làm **sky fill**, `SUN` làm Key mềm (`Angle ~2°`).
+   - Nếu dùng Image-Plane Sky: dùng shader **`Emission` thuần** (**không** cắm vào `Base Color`), **tắt `Shadow` + `Diffuse` Ray Visibility** (giữ `Glossy`/`Transmission` bật nếu muốn nước/kính phản chiếu trời), và **hướng nắng trên ảnh PHẢI khớp 100% hướng đèn `SUN`** (lật `S X -1` nếu ngược).
 7. **Fake Bounce Lighting:** Chỉ đặt ở vùng sàn/tường đang đón nắng trực tiếp (`Area` hoặc `Point` `Radius >= 1m`, công suất tinh tế `50–160 W`). **Bắt buộc tắt 3 công tắc:** `Multiple Importance`, `Ray Visibility → Volume Scatter`, `Ray Visibility → Glossy`.
 8. **Chẩn đoán bóng tối bất thường:** Dùng `scene.ray_cast` bắn tia về phía đèn `SUN` để tìm vật cản vô tình chắn nắng (như núi nền quá cao hoặc mesh nguồn chưa ẩn).
 
@@ -75,14 +75,14 @@ description: >-
 | Chế độ | Engine | Độ phân giải (`2.39:1`) | Thiết lập an toàn RTX 3050 4 GB |
 | :--- | :--- | :---: | :--- |
 | **Preview / Layout / Compare Loop** | **EEVEE** | `1434 × 600` | `taa_samples = 16–32`, tắt Motion Blur, preview nhanh dưới 10s |
-| **Test Ánh sáng / Vật liệu** | **Cycles GPU** | `1434 × 600` | `samples = 48–64`, `OpenImageDenoise`, `volume_bounces = 2`, `volume_step_rate = 2.5`, `volume_max_steps = 64` |
-| **Final Xuất Bản** | **Cycles GPU** | `1920 × 804` *(hoặc `3840 × 1608`)* | `samples = 128–256` (Adaptive Sampling), `OpenImageDenoise`, `volume_bounces = 2`, `volume_step_rate >= 2.0`, `volume_max_steps <= 64`, `caustics = Off` |
+| **Test Ánh sáng / Vật liệu** | **Cycles GPU** | `1434 × 600` | `samples = 48–64`, `OpenImageDenoise (RGB_ALBEDO_NORMAL)`, `volume_bounces = 2`, **`volume_biased = True`** kèm `volume_step_rate = 2.5`, `volume_max_steps = 64` |
+| **Final Xuất Bản** | **Cycles GPU** | `1920 × 804` *(hoặc `3840 × 1608`)* | `samples = 128–256` (Adaptive Sampling), `OpenImageDenoise (RGB_ALBEDO_NORMAL)`, `filter_width = 1.2–1.4`, `volume_bounces = 2`, **`volume_biased = True`** kèm `volume_step_rate >= 2.0`, `volume_max_steps <= 64`, `caustics = Off` |
 
 ### Color Management & 4-Pass Compositor Stack (100% Blender 5.3 Phi Phá Hủy)
-- **Color Management:** `View Transform = AgX`, `Look = Base Contrast` hoặc `Medium High Contrast` (**tránh `Very High Contrast` / `Punchy`** làm bóp nát chi tiết vùng tối).
+- **Color Management (`reference-lighting.md v2.1`):** `use_white_balance = True` (`6500K`, `tint = 0.0`). Mốc an toàn: **`AgX` + `AgX - Base Contrast`**; so A/B với **`AgX - Medium High Contrast`** hoặc **`Khronos PBR Neutral`** trước khi khóa đèn (**tránh `Very High Contrast` / `Punchy`**).
 - **Render Passes bắt buộc (bật 1 lần trong View Layer):** `Combined` (ra `03_raw.png`), `Mist` (ra `02_mist.png` và cấp cho COMP), `AO`, `Emit` (+ `Cryptomatte` nếu cần chỉnh cục bộ), Cycles **`transparent_max_bounces >= 16`**.
-- **Beauty COMP Stack (`COMP_04_ATMOSPHERIC_MASTER` — Blender 5.3 API `scene.compositing_node_group`, chi tiết trong skill `blender-clay-mist`):**
+- **Beauty COMP Stack (`COMP_04_ATMOSPHERIC_MASTER` — `scripts/blender_4pass_helpers.py`):**
   1. Tạo `VL_CleanPasses` (`16 spp`, loại `COL_Volumetrics`/`COL_FogCards`/`Assets_Source`) cấp `Mist`, `AO` và **Sky Mask độc lập** (không dùng Mist làm Sky Mask).
-  2. Dựng 6 Node Group module phi phá hủy (`GRP_01_MIST_GRADING` màu khí quyển thực Neutral `#A9B9B5`/Cool `#91A5B5`/Warm `#B9AD98`, cấm `#FFFFFF` → `GRP_02_SKY_MASK` → `GRP_03_AO_INTEGRATION` `8–15%`, `Sky Influence = 0%` → `GRP_04_ATMOSPHERIC_GLOW` `Fog Glow` nhẹ sau bước kiểm tra speckles → `GRP_05_COLOR_BALANCE` sạch không vintage/film grain → `GRP_06_VIGNETTE_OUTPUT` tâm đặt theo Hero cực nhẹ, **KHÔNG chromatic aberration/lens dispersion mặc định**) kèm 14 tham số điều khiển thật & 4 công tắc `ENABLE_*`.
+  2. Dựng 6 Node Group module phi phá hủy (`GRP_01_MIST_GRADING` màu khí quyển thực chỉ cho lớp xa `Mist > 0.25` → `GRP_02_SKY_MASK` → `GRP_03_AO_INTEGRATION` `8–15%`, `Sky Influence = 0%` → `GRP_04_ATMOSPHERIC_GLOW` `Fog Glow` `Quality='High'`, `Threshold >= 1.4` → `GRP_05_COLOR_BALANCE` `Lift/Gamma/Gain` sạch → `GRP_06_VIGNETTE_OUTPUT` **mặc định `ENABLE_VIGNETTE = 0`** theo `v2.1`, ưu tiên 3D shadow blocker).
   *(Lưu ý: `AreaLight` trong Blender 5.3 không còn `use_multiple_importance_sampling` trực tiếp trên data — luôn kiểm tra `hasattr` trước khi gán.)*
-- **Xuất bộ 4-Pass Final an toàn (Rule #6):** Copy đủ **`01_clay.png`, `02_mist.png`, `03_raw.png`, `04_comp.png`** vào `01_Projects\<tên_dự_án>\renders\`, tự động ghép lưới 2×2 **`00_breakdown_4pass.png`** (có nhãn `CLAY | MIST | RAW | COMP`) và mở kiểm tra bằng `read_file`.
+- **Chốt chặn kiểm định tự động trước khi giao:** Chạy **`scripts/validate_gate.py`** (`gate="final"`, đạt `0 FAIL`) + đối chiếu checklist mục 8 của `reference-lighting.md` → xuất đủ **`01_clay.png`, `02_mist.png`, `03_raw.png`, `04_comp.png`, `00_breakdown_4pass.png`** vào `01_Projects\<tên_dự_án>\renders\` và mở kiểm tra bằng `read_file`.

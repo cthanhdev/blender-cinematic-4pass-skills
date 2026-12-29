@@ -709,12 +709,12 @@ def setup_comp_04_master(
     glow_threshold: float = 1.4,
     contrast: float = 0.0,
     color_balance: tuple[float, float, float, float] = (1.0, 1.0, 1.0, 1.0),
-    vignette_strength: float = 0.03,
+    vignette_strength: float = 0.0,
     hero_center: tuple[float, float] = (0.5, 0.5),
     enable_mist: bool = True,
     enable_ao: bool = True,
     enable_glow: bool = True,
-    enable_vignette: bool = True,
+    enable_vignette: bool = False,
 ) -> bpy.types.NodeTree:
     """Build full 6-module Blender 5.3.1 `COMP_04_ATMOSPHERIC_MASTER` with
     14 real wired control sockets (zero dummy sockets):

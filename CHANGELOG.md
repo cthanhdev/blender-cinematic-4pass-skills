@@ -4,6 +4,18 @@ Mọi thay đổi đáng chú ý của bộ skill, memory và rules được ghi
 
 ---
 
+## [1.8.0] - 2026-12-28 *(Draft / Branch thử nghiệm — chưa merge `main`)*
+
+### Added & Changed (Chống quên rule ở gốc: Code > Prompt + State Anchor)
+- **Tạo mới `scripts/validate_gate.py`:** Script kiểm định tự động **PASS/FAIL** cho `gate2` (`CLAY + MIST`) và `final` (`RAW + COMP + Breakdown 2×2`) chạy trực tiếp trên Blender 5.3.1 (kiểm tra tỉ lệ Cine `2.39:1`, `sensor_width=36`, ẩn đệ quy `Assets_Source`, `transparent_max_bounces >= 16`, cảnh báo `volume_step_rate`/`max_steps` khi `volume_biased=False`, `volume_bounces <= 2`, `VL_CleanPasses`, đủ 6 module `GRP_01..GRP_06`, đủ 14 socket wired, **`ENABLE_VIGNETTE=0`**, thống kê dải xám/white `1.000` của `02_mist.png`, và đủ 5 file đầu ra).
+- **Đồng bộ mặc định code & skill với `reference-lighting.md v2.1`:**
+  - `scripts/blender_4pass_helpers.py`: đổi mặc định **`enable_vignette = False`** và **`vignette_strength = 0.0`**.
+  - `.agents/skills/blender-lookdev/SKILL.md`: đồng bộ `volume_biased = True`, `Image-plane sky` thuần `Emission` (tắt `Shadow` + `Diffuse`), `White Balance 6500K`, `AgX - Base Contrast` / `Khronos PBR Neutral`, `filter_width = 1.2–1.4`, `ENABLE_VIGNETTE = 0` và bước gọi `scripts/validate_gate.py`.
+- **Tạo mới `Memory/GATE_CHECK_TEMPLATE.md`:** Checklist vật lý 1 trang copy vào `01_Projects\<tên>\GATE_CHECK.md` — AI bắt buộc tick `[x]` kèm bằng chứng trước mỗi Cổng `#0 / #1 / #2 / Final` (neo rule vào cuối context, chống mất trí nhớ sau `/compact` hoặc restart server).
+- **Tái cấu trúc `AGENTS.md` gọn sắc (~1.000 tokens):** Đưa **8 HARD RULES nhị phân `PASS/FAIL`** lên đầu file thay vì đoạn văn dài, kèm bảng Auto-Flow 8 pha / 3 Wave gọn để giữ attention cao nhất trong phiên dài.
+
+---
+
 ## [1.7.4] - 2026-12-28
 
 ### Changed
