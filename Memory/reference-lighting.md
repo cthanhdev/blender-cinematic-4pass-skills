@@ -99,7 +99,7 @@ Nguồn duy nhất: `polyhaven.com/hdris` (CC0). Ưu tiên bản **Pure Sky**.
   - Hero cách `50 m` → `density ≤ 0.0010`
   - Hero cách `100 m` → `density ≤ 0.0005`
   - Moody/neon gần → `0.0025–0.010`
-- `[BS — đã kiểm chứng Blender 5.3.1]` **`scene.cycles.volume_biased` mặc định là `False`** (dùng *null scattering* không thiên lệch, ít artifact nhưng có thể nhiễu hơn). **`volume_step_rate` và `volume_max_steps` CHỈ có tác dụng khi bật `volume_biased = True` (Render → Volume → Biased)** — trên máy VRAM thấp (**RTX 3050 4 GB**) nên bật `Biased` cùng `step_rate >= 2.0`, `max_steps <= 64` khi cảnh có volume nặng.
+- `[BS — đã kiểm chứng Blender 5.3.1]` **`scene.cycles.volume_biased` mặc định là `False`** (dùng *null scattering* không thiên lệch, ít artifact nhưng có thể nhiễu hơn). **`volume_step_rate` và `volume_max_steps` CHỈ có tác dụng khi bật `volume_biased = True` (Render → Volume → Biased)** — bật `Biased` cùng `step_rate` / `max_steps` tùy ý khi cần tăng tốc độ ray-marching cho cảnh có volume lớn.
 - **Cảnh rộng (phối hợp 4-Pass Rule #6):** chỉ giữ 3D volume cục bộ (`VOL_*Beam`, `visible_shadow = False`) cho tia nắng god-rays; chiều sâu xa giao cho `Mist Pass` + `Fog Cards` ở `COMP_04` `[GU]`.
 
 ### C. Fake bounce `[MH zFNarA1KAxo 2:18–12:35; qQgK7gYbvco 17:23–22:10]`

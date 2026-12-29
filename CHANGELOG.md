@@ -4,6 +4,16 @@ Mọi thay đổi đáng chú ý của bộ skill, memory và rules được ghi
 
 ---
 
+## [1.9.1] - 2026-12-29
+
+### Removed & Changed
+- **Gỡ bỏ toàn bộ ràng buộc/ghi chú giới hạn cấu hình máy cũ (`RTX 3050 4 GB VRAM`, `RAM 15,7 GB`, `máy yếu`, `simplify_texture_limit`, `volume_bounces_vram`)** khỏi toàn bộ hệ thống để không bóp chất lượng hoặc làm trì trệ pipeline:
+  - `scripts/validate_gate.py`: gỡ kiểm tra `volume_bounces_vram` (giữ kiểm tra tính đúng API Blender 5.3 `volume_biased_sync`).
+  - `.agents/skills/asset-catalog/SKILL.md`: gỡ ép `simplify_texture_limit='1024'/'512'` và timeout cứng 60s/240s khi render preview catalog.
+  - Đồng bộ gỡ nhắc cấu hình máy trên: `Memory/reference-4pass.md`, `Memory/reference-lighting.md`, `Memory/reference-models.md`, `Memory/rules.md`, `Memory/style-lessons.md`, `.agents/skills/blender-clay-mist/SKILL.md`, `.agents/skills/blender-lookdev/SKILL.md`, `.agents/skills/scene-director/SKILL.md`.
+
+---
+
 ## [1.9.0] - 2026-12-29 *(Draft / Branch thử nghiệm — chưa merge `main`)*
 
 ### Added & Changed (Chuẩn Ánh Sáng `Backlit Dappled-Sun` + Camera Optical FX — `reference-lighting.md v2.2`)

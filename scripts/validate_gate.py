@@ -128,16 +128,6 @@ def _check_cycles_safety(scene: bpy.types.Scene, require_mist_bounces: bool = Tr
                 f"volume_biased={biased}, step_rate={sr}, max_steps={ms}",
             )
         )
-
-    vb = int(getattr(cyc, "volume_bounces", 0))
-    results.append(
-        _check_result(
-            "volume_bounces_vram",
-            vb <= 2,
-            f"volume_bounces={vb} (RTX 3050 4GB safe limit: <= 2)",
-            severity="WARN" if vb > 2 else "PASS",
-        )
-    )
     return results
 
 

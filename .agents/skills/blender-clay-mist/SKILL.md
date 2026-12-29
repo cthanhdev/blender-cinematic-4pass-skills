@@ -33,7 +33,7 @@ Trước khi xuất `01_clay.png`, **tuyệt đối KHÔNG chỉ lấy model đ�
 0. **Ưu tiên nguồn hình học thật trước khi tự nặn (Rule #1) & tận dụng Extension có sẵn (Rule #10):** Tái sử dụng model high-poly sẵn có trong `Model\` → tải ngoài → **kitbash ghép nhiều model sẵn có lại với nhau** để bản thân lưới CLAY đạt độ sắc nét tạo hình cao nhất. Khi dựng địa hình/chân trời, kiến trúc phụ, hữu cơ hoặc xử lý lưới kitbash, **ưu tiên gọi trực tiếp các extension đã cài sẵn trên Blender 5.3.1**:
    - **`A.N.T.Landscape`** (`antlandscape`): Dựng địa hình Macro & 2–3 lớp núi/đồi viễn cảnh **Bậc 4–5 Horizon** chống nền trắng rỗng (Rule #4).
    - **`Archimesh`** + **`Extra Mesh Objects`** (`Rock Generator`): Blockout cột/vòm/cầu thang đúng tỷ lệ `1.75 m` và sinh đá tảng FG / đá chìm mặt nước (`Waterline Contact`).
-   - **`Bagapie`** (`Bagapie` Geo-Nodes): Scatter đá vụn/thảm cỏ nhẹ VRAM và tạo **dây leo bám kết cấu (Ivy)** cho `COL_VFX_Organic`.
+   - **`Bagapie`** (`Bagapie` Geo-Nodes): Scatter đá vụn/thảm cỏ và tạo **dây leo bám kết cấu (Ivy)** cho `COL_VFX_Organic`.
    - **`Sapling Tree Gen`** (`sapling_tree_gen`): Sinh nhanh cây/cành/rễ Framing đặc thù khi thư viện local không có dáng phù hợp.
    - **`Bool Tool` + `LoopTools` + `EdgeFlow`**: Cắt ghép Boolean phi phá hủy, bridge & làm mượt topology khi kitbash nhiều model (giữ **Zero-Tear Rule**).
 1. **Đủ 3 tầng chi tiết hình học (Chuẩn ArchViz & Anti-Miniature):**

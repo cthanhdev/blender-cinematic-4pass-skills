@@ -73,7 +73,7 @@
   1. Render ảnh preview chuẩn (model lẻ: **`1024×512`** 2 góc Trước 3/4 + Sau/Bên hoặc `1536×512` 3 góc; scene: **`1434×600`** `2.39:1`; vật liệu PBR rời: shader ball **`512×512`**; decal/mặt đất phẳng: góc chéo **`65°`**).
   2. Lưu vào đúng nhóm dưới `Model\_Asset_Catalog\previews\<nhóm>\`.
   3. Cập nhật `catalog.json` (đường dẫn gốc, kích thước mét, poly count, vật liệu, cờ `MISSING_TEX` nếu có) và tái tạo `index.html`.
-  4. Dùng quy trình chi tiết trong skill `.agents\skills\asset-catalog\SKILL.md` (an toàn VRAM 4 GB / RAM 15,7 GB).
+  4. Dùng quy trình chi tiết trong skill `.agents\skills\asset-catalog\SKILL.md`.
 
 ---
 
@@ -124,7 +124,7 @@
   - **Chỉ khi người dùng xác nhận OK** mới được chuyển sang bước **RAW** (vật liệu PBR + ánh sáng) và **COMP** (hậu kỳ).
 
 ### 2. Bước 3 (RAW) & Bước 4 (`COMP_04_ATMOSPHERIC_MASTER` — 100% Blender 3D + Compositor Phi Phá Hủy)
-- **Bước 3 — RAW (`03_raw.png`):** Khôi phục toàn bộ PBR đã duyệt + dựng ánh sáng chuẩn **High-Contrast Soft Luminous (Rule #9)** & **Max Hay Playbook** (`reference-lighting.md`), tự đứng vững 85–90% ngay từ render thô. Bật đủ Render Passes (`Combined`, `Mist`, `AO`, `Emit`) và tránh `Volume Scatter` toàn cảnh quá dày gây nặng RTX 3050 4 GB (chỉ giữ volumetric cục bộ cho god-rays thật).
+- **Bước 3 — RAW (`03_raw.png`):** Khôi phục toàn bộ PBR đã duyệt + dựng ánh sáng chuẩn **High-Contrast Soft Luminous (Rule #9)** & **Max Hay Playbook** (`reference-lighting.md`), tự đứng vững 85–90% ngay từ render thô. Bật đủ Render Passes (`Combined`, `Mist`, `AO`, `Emit`) và giữ volumetric cục bộ cho god-rays thật để tiền cảnh sắc nét, không đục.
 - **Bước 4 — COMP (`04_comp.png` — `COMP_04_ATMOSPHERIC_MASTER`, 100% Blender 3D Non-destructive):**
   - **View Layer dữ liệu sạch (`VL_CleanPasses`):** Tạo View Layer phụ `VL_CleanPasses` (`16 spp`, loại trừ `COL_Volumetrics`, `COL_FogCards`, `Assets_Source`) cấp `Mist` + `AO` + **Sky Mask độc lập** (không dùng Mist đơn thuần làm Sky Mask — dùng `Alpha` invert khi bật `film_transparent` hoặc `Environment` pass kèm `SKY_MASK_FEATHER`) triệt tiêu 100% speckles đốm đen.
   - **Atmospheric Elements (`COL_FogCards`):** Đặt **Fog Cards / VDB cloud wisps** (`visible_shadow = False`, density thấp, không lộ mặt phẳng) vào đúng **2–4 khe tách tầng** nhìn thấy trên `02_mist.png` (Gap 01 FG, Gap 02 Hero/MG, Gap 03 BG layers, Gap 04 Far atmo).
