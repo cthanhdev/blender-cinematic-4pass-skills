@@ -4,6 +4,15 @@ Mọi thay đổi đáng chú ý của bộ skill, memory và rules được ghi
 
 ---
 
+## [1.9.3] - 2026-12-29
+
+### Removed & Changed (Gỡ bỏ hoàn toàn nguồn tham chiếu cũ & đồng bộ chuẩn ánh sáng `v2.3`)
+- **Xóa sạch 100% mọi tham chiếu nguồn video bên ngoài cũ** (bảng 10 video mục 10, toàn bộ tag chú thích nguồn video và tên gọi cũ) khỏi toàn bộ hệ thống tài liệu `.md` (`AGENTS.md`, `CHANGELOG.md`, `README.md`, `Memory/`, `.agents/skills/` và các báo cáo phân tích dự án không bị khóa).
+- **Nâng cấp `Memory/reference-lighting.md` lên `v2.3`:** chỉ giữ hai nhãn nguồn `[GU]` (gu mặc định & preset đã kiểm chứng theo Rule #9) và `[BS]` (đã kiểm chứng trên Blender 5.3.1); nhấn mạnh quy trình ánh sáng mới nhất (**Preset `Cinematic Backlit Dappled-Sun`** tách đôi `LGT_Key_DappledSun` vs `LGT_Back_HazeShaft + GOBO_Canopy_Shafts` mục 4F, **`COMP_04` Optical FX `preset="clean" | "cinematic_backlit"`** mục 7, **`configure_cycles_max_quality`** với `volume_biased=False`, `volume_bounces=8–16`, `transparent_max_bounces>=32`, `texture_limit_render='OFF'`, `ENABLE_VIGNETTE=0`).
+- **Đồng bộ các chỗ thông số cũ còn sót** sang `v1.9.2` / `v2.3`: sửa `Biased` cũ ở bảng mục 9 `reference-lighting.md`, `16 spp` & `volume_biased=True` cũ ở `blender-clay-mist/SKILL.md`, `Volume Bounces = 2` cũ ở `reference-analysis-template.md`, `14 controls` cũ ở `blender-swarm-orchestrator/SKILL.md` và `README.md`, cùng `v2.2 → v2.3` trên `AGENTS.md`, `Memory/GATE_CHECK_TEMPLATE.md`, `scripts/validate_gate.py` và các skill liên quan.
+
+---
+
 ## [1.9.2] - 2026-12-29
 
 ### Upgraded (Mở Max Chất Lượng Toàn Hệ Thống — Uncapped Cycles & Catalog)
@@ -75,7 +84,7 @@ Mọi thay đổi đáng chú ý của bộ skill, memory và rules được ghi
   - Xác nhận & ghi rõ API **White Balance gốc Blender 5.3.1** (`use_white_balance`, `white_balance_temperature=6500`, `white_balance_tint=0`), **`Khronos PBR Neutral`**, **`Thin Film`**, **`object.light_linking`**, **`filter_width=1.2–1.4`**.
   - Kiểm tra thực tế 6 slug HDRI Poly Haven (`puresky`): **cả 6/6 đều đã có bản `1k` local** trong `Model\Packs_Libraries\Poly Haven\` (dùng test nhanh, tải `4K/8K` khi cần bản final).
   - Giải quyết xung đột với **Rule #5 / #6 (`COMP_04_ATMOSPHERIC_MASTER`)**: tách rõ màu Mist (`#A9B9B5`/`#91A5B5`/`#B9AD98`) khỏi tint toàn khung, mặc định tắt Vignette hậu kỳ (ưu tiên 3D shadow blocker), bổ sung quy tắc Alpha-cutout cho lá `Translucent`, hướng `sun_dir` world-space cho rim shader, và bảng ngưỡng `density` theo khoảng cách $T = e^{-\text{density} \times d} > 0.95$.
-  - Giữ lại bảng **10 video nguồn Max Hay** có URL đầy đủ.
+  - Đã xóa bảng nguồn tham chiếu video cũ trong bản `v2.3` (`[1.9.3]`).
 
 ---
 
@@ -204,7 +213,7 @@ Mọi thay đổi đáng chú ý của bộ skill, memory và rules được ghi
     - `README.md`: Mục lục thư viện Memory.
     - `rules.md`: Đầy đủ **Rule #1 → Rule #8**.
     - `reference-4pass.md`: Chuẩn kỹ thuật 4-Pass (`CLAY → MIST → RAW → COMP`).
-    - `reference-lighting.md`: Max Hay Lighting Playbook.
+    - `reference-lighting.md`: Chuẩn ánh sáng & màu sắc nội bộ.
     - `reference-models.md`: Tiêu chuẩn model, đa lớp PBR và nguồn tài nguyên 3D.
     - `reference-structure.md`: Tiêu chuẩn phân tích cấu trúc, bố cục và chiều sâu.
     - `style-lessons.md`: Nhật ký bài học kinh nghiệm thực tế.

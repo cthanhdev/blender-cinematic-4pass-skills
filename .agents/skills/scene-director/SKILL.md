@@ -13,7 +13,7 @@ description: >-
 
 # Scene Director — Điều Phối Dựng Scene Từ Ảnh Tham Chiếu
 
-> **Thứ tự ưu tiên bất biến:** `Memory/rules.md` (Rule #1–#10) > `Memory/reference-4pass.md`, `Memory/reference-lighting.md` (Max Hay), `Memory/reference-structure.md` & `Memory/reference-models.md` > Skill này.
+> **Thứ tự ưu tiên bất biến:** `Memory/rules.md` (Rule #1–#10) > `Memory/reference-4pass.md`, `Memory/reference-lighting.md` (`v2.3`), `Memory/reference-structure.md` & `Memory/reference-models.md` > Skill này.
 > *Không bao giờ đè lên cơ chế lập kế hoạch (`update_steps`) của Antigravity — skill này cung cấp quy trình chuyên môn 3D nằm bên trong kế hoạch đó.*
 
 ## Quy ước MCP bắt buộc (`blender_blender`)
@@ -73,7 +73,7 @@ Luôn dùng đúng tool của **Blender Lab MCP chính chủ** (tuyệt đối k
 ### Pha 5 — Bước 3: RAW & Bước 4: COMP Phi Phá Hủy (kích hoạt `blender-lookdev` + `blender-clay-mist`)
 - **Bước 3 — RAW (`03_raw.png`):**
   - Khôi phục 100% **Multi-UV & Multi-Texture PBR (`scripts/blender_multi_uv_shader.py`)** đã duyệt (**cấm kéo giãn 1 UV đơn điệu hay phủ duy nhất 1 chất liệu** — bắt buộc kết hợp `UVMap` gốc + `World-Space BOX` / `UV_Detail` không giãn và pha trộn 3–4 tầng texture PBR qua `NG_MultiUV_Layered_Master` đọc `mask_seam`, `Normal.Z`, `World Z`, Macro/Micro Noise, `Non-Color`, Vector Normal Combine theo Rule #5).
-  - Áp dụng **Gu ánh sáng High-Contrast Soft Luminous (Rule #9)** + **Max Hay Playbook** (`Memory/reference-lighting.md` — giữ nguyên nguyên bản): Pitch-black reset → dùng **`Sun Position`** đồng bộ HDRI & đèn `SUN` → 1 Key Light mềm (`80–99%`, cấm sau lưng camera) → Shadow Blockers / 3D Vignette → Relight / Rim Light tách khối → Fake Bounce → Image-Plane Sky/HDRI khớp 100% hướng nắng. Kiểm tra bằng `scene.ray_cast` nếu tối bất thường.
+  - Áp dụng **Gu ánh sáng High-Contrast Soft Luminous (Rule #9)** & **`Memory/reference-lighting.md v2.3`**: Pitch-black reset → dùng **`Sun Position`** đồng bộ HDRI `puresky` & đèn `SUN` (hoặc **Split `Key SPOT` vs `Back Haze + GOBO`** mục 4F cho cảnh nắng ngược xiên) → 1 Key Light mềm (`80–99%`, cấm sau lưng camera) → Shadow Blockers / 3D Vignette → Relight / Rim Light tách khối → Fake Bounce → Image-Plane Sky/HDRI khớp 100% hướng nắng + `configure_cycles_max_quality`. Kiểm tra bằng `scene.ray_cast` nếu tối bất thường.
   - Giữ `AgX - Base Contrast` (so A/B `Medium High Contrast` / `Khronos PBR Neutral`). Giữ volumetric cục bộ cho god-rays thật (`VOL_*Beam`) để tiền cảnh luôn sắc nét và sạch nhiễu.
   - Bật đủ Render Passes (`Combined`, `Mist`, `AO`, `Emit`) → xuất **`03_raw.png`** sạch.
 - **Bước 4 — COMP (`04_comp.png` — `COMP_04_ATMOSPHERIC_MASTER`, 100% Blender 3D + Compositor phi phá hủy):**

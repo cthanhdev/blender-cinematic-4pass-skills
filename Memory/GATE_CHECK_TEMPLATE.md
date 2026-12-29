@@ -29,7 +29,7 @@
 - [ ] **Người dùng đã duyệt OK** *(ghi ngày)*: `...`
 
 ## CHỐT FINAL — RAW + COMP + Breakdown (Pha 5–7)
-- [ ] Đã áp dụng `Memory/reference-lighting.md v2.2`:
+- [ ] Đã áp dụng `Memory/reference-lighting.md v2.3`:
   - HDRI Poly Haven `puresky` *(slug: `...`, res: `...`)* hoặc Split `Key SPOT` vs `Back Haze + GOBO`
   - `SUN Angle`: `...°` *(trùng hướng nắng HDRI)* | `WB`: `6500K` | View Transform: `...` | `DoF`: `...`
   - `volume_biased`: `False` (unbiased) | `volume_bounces`: `8–16` | `texture_limit_render`: `'OFF'` (`use_simplify=False`)

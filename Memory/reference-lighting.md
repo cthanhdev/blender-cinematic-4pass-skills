@@ -1,4 +1,4 @@
-# Chuẩn ánh sáng & màu sắc v2.2: Trong trẻo, mềm, chiều sâu cao & Preset `Cinematic Backlit + Optical FX`
+# Chuẩn ánh sáng & màu sắc v2.3: Trong trẻo, mềm, chiều sâu cao & Preset `Cinematic Backlit + Optical FX`
 
 ## Lệnh cho AI thực hiện
 1. Làm theo thứ tự ưu tiên: **yêu cầu riêng của người dùng > mục 0 và 1 (luật cứng) > giá trị khởi đầu > mẹo tùy chọn**.
@@ -6,7 +6,7 @@
 3. Trước khi giao ảnh phải chạy checklist ở mục 8.
 4. Mọi con số là điểm khởi đầu — chỉnh theo quy mô cảnh và ảnh tham chiếu.
 
-**Nhãn nguồn:** `[MH]` rút từ phụ đề Max Hay (`@maxhayart`), `[GU]` gu người dùng (**Rule #9**), `[BS]` bổ sung kỹ thuật đã kiểm chứng trên **Blender 5.3.1** (không phải lời Max Hay).
+**Nhãn nguồn:** `[GU]` gu mặc định & preset đã kiểm chứng (**Rule #9**), `[BS]` bổ sung kỹ thuật đã kiểm chứng trực tiếp trên **Blender 5.3.1**.
 
 ---
 
@@ -32,13 +32,13 @@
 ---
 
 ## 1. Quy trình nền
-1. **Bắt đầu từ đen hoàn toàn** `[MH c3FnWQTMo9s 1:03, 1:28]`: tắt World và mọi đèn. World xám mặc định làm yếu tương phản.
+1. **Bắt đầu từ đen hoàn toàn**: tắt World và mọi đèn. World xám mặc định làm yếu tương phản.
 2. **Khóa hiển thị màu trước khi đặt đèn** `[BS]` (mục 2).
-3. **Một đèn mỗi lần** `[MH c3FnWQTMo9s 20:52]`: Key gánh khoảng `80–99%` `[MH FYJb10NIMH8 1:09, qxNzfllPSJc 1:29]`, ổn rồi mới thêm đèn phụ.
-4. **Gom đèn vào Collection theo mood** bằng phím `M` `[MH c3FnWQTMo9s 14:48]`.
-5. **Xoay đèn quanh chủ thể** `[MH dCfUSEIZI1M 5:58, qxNzfllPSJc 2:43]`: đặt `3D Cursor` vào Hero, `Pivot = 3D Cursor`.
-6. **Hướng nắng** `[MH c3FnWQTMo9s 2:55, 4:13; FYJb10NIMH8 11:18]`: mặc định chéo hông hoặc sau-bên, tránh sau lưng camera. Ngoại lệ: ảnh tham chiếu cố ý dùng sáng thuận.
-7. **Không bóp đen vùng tối** `[MH 7Q-Fa44TfQM 23:27–25:49]`: tránh `AgX - Punchy` / `AgX - Very High Contrast` (dễ bít khối đá FG thành đen chết).
+3. **Một đèn mỗi lần**: Key gánh khoảng `80–99%`, ổn rồi mới thêm đèn phụ. *(Với cảnh rừng phế tích / ngược nắng xiên, ưu tiên dùng ngay cấu trúc **Split `Key SPOT` vs `Back Haze + GOBO`** ở mục **4F**.)*
+4. **Gom đèn vào Collection theo mood** bằng phím `M`.
+5. **Xoay đèn quanh chủ thể**: đặt `3D Cursor` vào Hero, `Pivot = 3D Cursor`.
+6. **Hướng nắng**: mặc định chéo hông hoặc sau-bên, tránh sau lưng camera. Ngoại lệ: ảnh tham chiếu cố ý dùng sáng thuận.
+7. **Không bóp đen vùng tối**: tránh `AgX - Punchy` / `AgX - Very High Contrast` (dễ bít khối đá FG thành đen chết).
 8. **Ánh sáng phải có lý do (Light Motivation)** `[GU]`: tia nắng mạnh từ trên-trái thì trời góc đó phải có khoảng mây hở sáng (`blown-out sky glow`).
 9. **Focal pool** `[GU]`: Key ấm `4200K–5000K` tập trung vào Hero (tay, vai, mặt, vệt sáng trên nước quanh nhân vật); FG và BG nằm trong râm lạnh tự nhiên (`7500K+` hoặc ánh trời tự nhiên).
 
@@ -81,17 +81,17 @@ Nguồn duy nhất: `polyhaven.com/hdris` (CC0). Ưu tiên bản **Pure Sky**.
 
 ### Image-plane sky (khi cần trời ảnh riêng)
 - `[BS, sửa lỗi v1]` Dùng shader **`Emission`** thuần. **Không** cắm ảnh vào `Base Color` (tránh phản chiếu ánh sáng môi trường làm bạc ảnh trời).
-- **Ray Visibility:** tắt `Shadow` `[MH 4mmBK6Hakoo 6:38]` và tắt `Diffuse` `[BS]` để không cộng thêm sáng vào scene *(giữ `Glossy` / `Transmission` **bật** nếu muốn nước và kính phản chiếu bầu trời đó)*.
-- Hướng nắng trong ảnh phải khớp 100% `SUN`; ngược bên thì lật `S X -1` `[MH 5:27; c3FnWQTMo9s 13:03]`.
-- Parent plane vào camera, UV bằng Cube Projection `[MH]`.
+- **Ray Visibility:** tắt `Shadow` và tắt `Diffuse` `[BS]` để không cộng thêm sáng vào scene *(giữ `Glossy` / `Transmission` **bật** nếu muốn nước và kính phản chiếu bầu trời đó)*.
+- Hướng nắng trong ảnh phải khớp 100% `SUN`; ngược bên thì lật `S X -1`.
+- Parent plane vào camera, UV bằng Cube Projection.
 
 ---
 
 ## 4. Kỹ thuật ánh sáng
-### A. Off-camera shadow blocker `[MH c3FnWQTMo9s 5:22–7:23; 7Q-Fa44TfQM 19:34–23:24]`
-Đặt cây, mảng tường hoặc gobo ngoài khung để đổ bóng mềm lên mép tiền cảnh, tạo **3D vignette tự nhiên** dẫn mắt vào Hero. Cảnh overcast có thể dùng hộp đen sau/quanh camera để hút bounce phẳng `[MH c3FnWQTMo9s 23:54–25:49]`.
+### A. Off-camera shadow blocker
+Đặt cây, mảng tường hoặc gobo ngoài khung để đổ bóng mềm lên mép tiền cảnh, tạo **3D vignette tự nhiên** dẫn mắt vào Hero. Cảnh overcast có thể dùng hộp đen sau/quanh camera để hút bounce phẳng.
 
-### B. Volume `[MH V4JN57cTOJQ 0:44–3:55; dCfUSEIZI1M 8:22–10:06]`
+### B. Volume
 - Cube bao cảnh, `Display As: Bounds`, đủ cao để không cắt ngang đường chân trời; cắm `Volume Scatter` vào `Volume`.
 - `Anisotropy 0.65–0.70`, **`Volume Bounces = 8–16`** (tán xạ thể tích đa tầng mượt, không giới hạn bóp xuống `2`).
 - **Density theo quy mô cảnh (công thức $T = e^{-\text{density} \times d}$, ngày trong giữ $T_{\text{Hero}} > 0.95$ tức $\text{density} < 0.05 / d_{\text{Hero}}$):**
@@ -103,12 +103,12 @@ Nguồn duy nhất: `polyhaven.com/hdris` (CC0). Ưu tiên bản **Pure Sky**.
 - **Không bóp texture / simplify:** Luôn giữ `scene.render.use_simplify = False`, `scene.cycles.texture_limit = 'OFF'`, `scene.cycles.texture_limit_render = 'OFF'` và `gl_texture_limit = 'CLAMP_OFF'` để giữ trọn chất lượng texture 4K–8K gốc.
 - **Cảnh rộng (phối hợp 4-Pass Rule #6):** chỉ giữ 3D volume cục bộ (`VOL_*Beam`, `visible_shadow = False`) cho tia nắng god-rays; chiều sâu xa giao cho `Mist Pass` + `Fog Cards` ở `COMP_04` `[GU]`.
 
-### C. Fake bounce `[MH zFNarA1KAxo 2:18–12:35; qQgK7gYbvco 17:23–22:10]`
+### C. Fake bounce
 - `Area` (có `Spread`) hoặc `Point` `Radius >= 1m`, đặt đúng vùng đang đón nắng; khoảng `50–160 W`, màu theo vật liệu hắt.
 - Mặc định tắt Ray Visibility **`Volume Scatter`** và **`Glossy`**. Chỉ tắt **`Multiple Importance`** khi thấy đốm sáng lỗi (có thể làm tăng noise).
 - *(Ghi chú Blender 5.3 Python API: `AreaLight` không còn thuộc tính `use_multiple_importance_sampling` trực tiếp trên data — luôn kiểm tra `hasattr` trước khi gán.)*
 
-### D. Gobo, god rays & falloff `[MH qQgK7gYbvco; dCfUSEIZI1M 10:06–12:03]`
+### D. Gobo, god rays & falloff
 - **Gobo:** Plane + `Noise` hoặc ảnh lá → `Color Ramp` → `Alpha`; parent vào đèn (`Ctrl+P`, Keep Transform).
 - **God rays:** vật chắn tương phản cao + nguồn nhỏ (`Radius` hoặc `SUN Angle` nhỏ).
 - **Ảnh trong đèn:** `Use Nodes` trên `Spot`/`Area`; `Area Spread` thấp để hình nét. `Power` và `Strength` nhân chồng nhau.
@@ -118,12 +118,12 @@ Nguồn duy nhất: `polyhaven.com/hdris` (CC0). Ưu tiên bản **Pure Sky**.
 ### E. Light linking `[BS — đã kiểm chứng Blender 5.3.1]`
 `object.light_linking` (`Object → Light Linking`): cho rim hoặc fill chỉ chiếu riêng Hero, không làm sáng nền. `Shadow Linking` để bỏ bóng thừa của đèn phụ.
 
-### F. Preset `Cinematic Backlit Dappled-Sun` *(Rừng phế tích / NieR-style — đã kiểm chứng `2026-12-29`)* `[GU]`
-Dùng khi ảnh tham chiếu có **nắng ngược xiên + sương hậu cảnh sâu nuốt chi tiết rối + chủ thể tách bật giữa 2 bên khung râm mát**:
+### F. Preset chính mới nhất — `Cinematic Backlit Dappled-Sun` *(Rừng phế tích / NieR-style — đã kiểm chứng `2026-12-29`)* `[GU]`
+Áp dụng cho cảnh có **nắng ngược xiên + sương hậu cảnh sâu nuốt chi tiết rối + chủ thể tách bật giữa 2 bên khung râm mát** *(test thực tế tại `01_Projects\_Lighting_Test_BacklitForest\`)*. Kết hợp cùng `configure_cycles_max_quality` và `COMP_04 preset="cinematic_backlit"` (mục **7**):
 1. **World lạnh cực thấp (`Pitch-black reset → 0.22–0.28`, `~7500K`)** thay vì fill xám phẳng.
 2. **Tách đôi đèn `Key` vs `Back Haze + Gobo` (bí quyết sống còn):**
    - **`LGT_Key_DappledSun`:** `SPOT` hẹp (`35°–42°`, `Blend ~0.45`, `~5000K`, `shadow_soft_size ~0.14`) chiếu **thẳng vào Hero + dải rêu/đá chân + vệt thác** — **KHÔNG** đặt gobo chắn trước đèn Hero (tránh đốm tối rơi lên ngực/mặt).
-   - **`LGT_Back_HazeShaft`:** `SPOT` hậu cảnh (`~6500K–7000K`, `Blend ~0.68`) đặt sau cầu/cây rối + **`GOBO_Canopy_Shafts` riêng** (`Noise → ColorRamp → Mix(Diffuse Đen, Transparent)`, `visible_camera = False`) để cắt tia god-rays chéo mượt.
+   - **`LGT_Back_HazeShaft`:** `SPOT` hậu cảnh (`58°`, `~6500K–7000K`, `Blend ~0.68`, `shadow_soft_size ~0.22`) đặt sau cầu/cây rối + **`GOBO_Canopy_Shafts` riêng** (`Noise → ColorRamp → Mix(Diffuse Đen, Transparent)`, `visible_camera = False`) để cắt tia god-rays chéo mượt.
 3. **`LGT_Bounce_Cool`:** `AREA` xanh mát (`7500K`, công suất nhỏ) phía bóng râm, **tắt `visible_glossy` và `visible_volume_scatter`**.
 4. **`VOL_Atmosphere_Box`:** `Volume Scatter` (`Anisotropy 0.78–0.82`, **`volume_bounces = 8–16`**, **`volume_biased = False`** unbiased null-scattering chất lượng tối đa).
 5. **Foreground Framing + Shallow `DoF`:** Đặt lá/cành tối màu sát 2 góc trái/phải camera, khóa nét vào Hero ở **`f/1.6–2.4`** (tạo 3D Vignette tự nhiên thay vignette hậu kỳ).
@@ -143,11 +143,11 @@ Dùng khi ảnh tham chiếu có **nắng ngược xiên + sương hậu cảnh 
 
 ---
 
-## 6. Màu sắc `[MH jucYjbPVvjY 0:53–19:52; qxNzfllPSJc 9:01–9:50]`
+## 6. Màu sắc
 - Màu chủ đạo `70–80%`, màu nhấn `≤25%`, không chia 50/50.
 - Đèn phụ màu yếu hơn đèn chính khoảng `10` lần.
 - Saturation giữ dư địa nhẹ (`0.80–0.95`), tránh xám phẳng.
-- Vùng râm thêm bề mặt phản chiếu (vũng nước, kính, kim loại) `[MH 7Q-Fa44TfQM 16:46–19:34]`.
+- Vùng râm thêm bề mặt phản chiếu (vũng nước, kính, kim loại).
 
 ---
 
@@ -186,21 +186,5 @@ Dùng khi ảnh tham chiếu có **nắng ngược xiên + sương hậu cảnh 
 | **Golden hour** | `qwantani_sunset_puresky` + `SUN` thấp ấm `Strength 8–12` + translucency | Không nhuộm cam toàn ảnh; kiểm tra kẹp HDRI |
 | **Spotlight trong nhà** | World `0` + `SPOT` chính (`Radius`, `Blend` mềm) + `Area` fill rất nhẹ + bounce | Xoay theo `3D Cursor` |
 | **Overcast** | `kloofendal_overcast_puresky` + `Area` đỉnh lớn + hộp đen quanh camera | Giữ trong, không mù sữa |
-| **Backlit Forest / NieR** | Tách đôi `LGT_Key_DappledSun` (`SPOT` ấm `5000K`, `38°`) + `LGT_Back_HazeShaft` (`GOBO` riêng) + `Volume Scatter` (`Anisotropy 0.80`, `Biased`) + lá tối tiền cảnh `DoF f/1.6–2.4` | `COMP_04 preset="cinematic_backlit"` (`Streaks`, `Sun-Wash Blur`, `SCREEN` Flare mờ, `ENABLE_VIGNETTE=0`) |
+| **Backlit Forest / NieR** | Tách đôi `LGT_Key_DappledSun` (`SPOT` ấm `5000K`, `38°`) + `LGT_Back_HazeShaft` (`GOBO` riêng) + `Volume Scatter` (`Anisotropy 0.80`, `volume_bounces=8–16`, `volume_biased=False`) + lá tối tiền cảnh `DoF f/1.6–2.4` | `COMP_04 preset="cinematic_backlit"` (`Streaks`, `Sun-Wash Blur`, `SCREEN` Flare mờ, `ENABLE_VIGNETTE=0`) |
 | **Neon / tối** | World gần `0` + sàn ướt + `Emission` chính:phụ `10:1` + volume vừa | Bloom nhẹ (`Threshold >= 1.4`), không grain |
-
----
-
-## 10. Nguồn Max Hay (`@maxhayart`)
-| # | Video | Trọng tâm |
-| :-: | :--- | :--- |
-| 1 | [How to get good lighting in blender](https://www.youtube.com/watch?v=c3FnWQTMo9s) | Pitch-black reset, Collection `M`, off-camera shadow blockers, Sweeper3D black-box, sky direction match |
-| 2 | [5 Lighting SECRETS in Blender](https://www.youtube.com/watch?v=qQgK7gYbvco) | Image texture trên đèn, Gobos (`Ctrl+P`), God rays, Fake Bounce, Light Falloff RGB gradient |
-| 3 | [How to Create Beautiful Skies in Blender](https://www.youtube.com/watch?v=4mmBK6Hakoo) | Sky Image Plane, `Copy Rotation`, `S X -1` khớp nắng, tắt `Shadow` |
-| 4 | [How I Make Any Environment Instantly Look Better With Volumetrics](https://www.youtube.com/watch?v=V4JN57cTOJQ) | `Volume Scatter` Cube (`Bounds`), `Density`, `Anisotropy 0.7` |
-| 5 | [How To Use Lighting In Your Renders](https://www.youtube.com/watch?v=qxNzfllPSJc) | 1 đèn chính `99%`, xoay quanh `3D Cursor`, tỷ lệ neon `10:1` |
-| 6 | [3 Easy Lighting Setups](https://www.youtube.com/watch?v=FYJb10NIMH8) | Main Spot `80%`, Rim `Light Falloff → Map Range (Ease)`, cấm nắng sau lưng camera |
-| 7 | [Easy Method For Epic Lighting In Blender](https://www.youtube.com/watch?v=dCfUSEIZI1M) | `Spot` vs `Point/Area`, `Volume Bounces = 2`, 4D Noise Gobo |
-| 8 | [How to Make DARK Environments in Blender](https://www.youtube.com/watch?v=7Q-Fa44TfQM) | Tránh AgX Punchy bóp đen, weight-painted puddles, 3D vignette |
-| 9 | [Get Better Lighting in Blender With This Easy Trick](https://www.youtube.com/watch?v=zFNarA1KAxo) | Fake Bounce (`Radius >= 1m`, `≤160W`), tắt `Volume Scatter`, `Glossy`, `Multiple Importance` |
-| 10 | [How to get nice colors in your renders](https://www.youtube.com/watch?v=jucYjbPVvjY) | Tỷ lệ màu `70–80% / ≤25%`, saturation phi tuyến |

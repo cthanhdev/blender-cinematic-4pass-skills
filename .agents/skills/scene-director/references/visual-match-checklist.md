@@ -30,7 +30,7 @@ Chạy checklist này ở **Pha 4 (trước Cổng duyệt #2 CLAY + MIST)**, **
 - [ ] Tán lá cây, mái công trình và vật thể bay (chim) sắc nét trong MIST (`transparent_max_bounces >= 32`), không lỗi viền hay mảng đen Alpha
 - [ ] Đã qua **Cổng duyệt #2 (`CLAY + MIST Gate`)** được người dùng xác nhận OK trước khi sang RAW & COMP
 
-## 4. RAW — Đa Lớp PBR (Multi-Texture), Bảng Màu & Ánh Sáng Max Hay
+## 4. RAW — Đa Lớp PBR (Multi-Texture), Bảng Màu & Ánh Sáng (`reference-lighting.md v2.3`)
 - [ ] **Đa tầng chất liệu/texture (Rule #5):** Vật thể Hero, công trình chính & địa hình KHÔNG bị phủ 1 chất liệu đơn điệu nhìn "tù"; đã tách đa material slot & pha trộn nhiều lớp PBR (`AO` bụi/rêu khe, `Pointiness` mòn cạnh, `Z`/`Normal.Z` ẩm mốc, `Random` biến thiên sắc độ, đa tầng Bump/Roughness)
 - [ ] Giữ đúng tỷ lệ màu **70–80% màu chủ đạo : ≤25% màu nhấn** (không tranh chấp 50/50); không thiếu texture (màu hồng) hay lá cây lỗi alpha
 - [ ] Bề mặt PBR hợp lý (roughness không bóng nhựa giả, kim loại/kính/nước/lá cây đọc đúng chất liệu); không gán emission nhầm vào vật liệu kết cấu

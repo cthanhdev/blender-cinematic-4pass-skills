@@ -124,7 +124,7 @@
   - **Chỉ khi người dùng xác nhận OK** mới được chuyển sang bước **RAW** (vật liệu PBR + ánh sáng) và **COMP** (hậu kỳ).
 
 ### 2. Bước 3 (RAW) & Bước 4 (`COMP_04_ATMOSPHERIC_MASTER` — 100% Blender 3D + Compositor Phi Phá Hủy)
-- **Bước 3 — RAW (`03_raw.png`):** Khôi phục toàn bộ PBR đã duyệt + dựng ánh sáng chuẩn **High-Contrast Soft Luminous (Rule #9)** & **Max Hay Playbook** (`reference-lighting.md`), tự đứng vững 85–90% ngay từ render thô. Bật đủ Render Passes (`Combined`, `Mist`, `AO`, `Emit`) và giữ volumetric cục bộ cho god-rays thật để tiền cảnh sắc nét, không đục.
+- **Bước 3 — RAW (`03_raw.png`):** Khôi phục toàn bộ PBR đã duyệt + dựng ánh sáng chuẩn **High-Contrast Soft Luminous (Rule #9)** & **`reference-lighting.md v2.3`** (gồm preset Split `Key SPOT` vs `Back Haze + GOBO` mục 4F & `configure_cycles_max_quality`), tự đứng vững 85–90% ngay từ render thô. Bật đủ Render Passes (`Combined`, `Mist`, `AO`, `Emit`) và giữ volumetric cục bộ cho god-rays thật để tiền cảnh sắc nét, không đục.
 - **Bước 4 — COMP (`04_comp.png` — `COMP_04_ATMOSPHERIC_MASTER`, 100% Blender 3D Non-destructive):**
   - **View Layer dữ liệu sạch (`VL_CleanPasses`):** Tạo View Layer phụ `VL_CleanPasses` (`32–64 spp`, loại trừ `COL_Volumetrics`, `COL_FogCards`, `Assets_Source`) cấp `Mist` + `AO` + **Sky Mask độc lập** (không dùng Mist đơn thuần làm Sky Mask — dùng `Alpha` invert khi bật `film_transparent` hoặc `Environment` pass kèm `SKY_MASK_FEATHER`) triệt tiêu 100% speckles đốm đen.
   - **Atmospheric Elements (`COL_FogCards`):** Đặt **Fog Cards / VDB cloud wisps** (`visible_shadow = False`, density thấp, không lộ mặt phẳng) vào đúng **2–4 khe tách tầng** nhìn thấy trên `02_mist.png` (Gap 01 FG, Gap 02 Hero/MG, Gap 03 BG layers, Gap 04 Far atmo).
@@ -197,7 +197,7 @@ Trừ khi người dùng yêu cầu riêng mood khác, mọi ảnh Master Refere
 - **Ánh sáng mềm mại, không gắt (Soft & Gentle Transitions):** Chuyển sắc sáng–tối mượt mà, không gắt cháy cứng, không bệt đen (crushed blacks).
 - **Trong trẻo, độ trong suốt & phản chiếu rõ ràng (Crystal Clarity, Translucency & Clean Specular):** Ưu tiên độ xuyên sáng (`Subsurface` / `Translucent` cho tán lá, cánh hoa, nước, mây), mặt nước & bề mặt bóng có phản xạ trong veo rõ nét, sương khí quyển trong nhẹ chứ không đục mờ.
 - **Relight / Rim Light tách khối tinh tế:** Chủ động dùng rim light, back-scatter và bounce light mềm để vẽ viền sáng rõ ràng, tách sạch chủ thể và các lớp kiến trúc khỏi nền.
-- **KHÔNG đi theo kiểu ảnh phim (No Film-Look):** Tránh hạt film grain nhiễu, tránh ám màu vintage đục/bẩn, tránh vùng tối bệt đen nặng nề hay vignette tối 4 góc bằng hậu kỳ. *(Với scene nắng ngược xiên / phong cách NieR / game-cinema, được phép bật **`COMP_04 preset="cinematic_backlit"`** gồm `Streaks` mảnh, `Sun-Wash Blur` cục bộ góc nắng, `SCREEN` bokeh flare mờ và `DoF f/1.6–2.4` — xem `Memory/reference-lighting.md v2.2`.)*
+- **KHÔNG đi theo kiểu ảnh phim (No Film-Look):** Tránh hạt film grain nhiễu, tránh ám màu vintage đục/bẩn, tránh vùng tối bệt đen nặng nề hay vignette tối 4 góc bằng hậu kỳ. *(Với scene nắng ngược xiên / phong cách NieR / game-cinema, được phép bật **`COMP_04 preset="cinematic_backlit"`** gồm `Streaks` mảnh, `Sun-Wash Blur` cục bộ góc nắng, `SCREEN` bokeh flare mờ và `DoF f/1.6–2.4` — xem `Memory/reference-lighting.md v2.3`.)*
 
 ---
 

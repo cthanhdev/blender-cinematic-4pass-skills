@@ -28,7 +28,7 @@ Ghi ngắn gọn những điểm người dùng thích nhất, những lỗi t�
 - **Bảo mật tuyệt đối khi dùng Nano Banana:** Chỉ tạo ảnh tham chiếu bối cảnh trống 100%, không đưa ảnh hay thông tin nhân vật vào tool tạo ảnh.
 - **Áp dụng chuẩn Rule #1 & Gate 2:** Tải 6 model Nhật realistic high-poly (`2K–4K GLB`) từ Sketchfab sau khi người dùng đăng nhập, sắp xếp đúng phân mục `Model\`, phát hiện `japanese_high_school.glb` có `0` texture và nâng cấp ngay bộ PBR tường bê tông kem Nhật + kính phản chiếu bằng **Nano Banana**, gửi ảnh duyệt Gate 2 trước khi lắp scene.
 - **Tích hợp nhân vật 2.5D PBR (6 maps) siêu sạch:** Quét kênh Alpha bằng `numpy` để xác định chính xác đáy đế giày (`0.0mm` bay chân), nối đủ Base Color + AO + Roughness + Metallic + Normal Map + micro-Displacement, và dùng **`Mix Shader(Transparent BSDF, Principled BSDF)`** để triệt tiêu 100% bóng hình chữ nhật mờ dưới chân.
-- **Màu sắc trong trẻo chuẩn Max Hay Playbook:** Clamp đỉnh nắng cháy trong HDRI để HDRI đóng vai trò **sky fill xanh lam mát**, để `SUN` góc trên-trái kiểm soát hoàn toàn bóng nắng sạch và bóng tán hoa anh đào loang trên mặt nhựa đường.
+- **Màu sắc trong trẻo (chuẩn `reference-lighting.md v2.3`):** Clamp đỉnh nắng cháy trong HDRI để HDRI đóng vai trò **sky fill xanh lam mát**, để `SUN` góc trên-trái kiểm soát hoàn toàn bóng nắng sạch và bóng tán hoa anh đào loang trên mặt nhựa đường.
 
 ### Lỗi kỹ thuật đã gặp & cách tránh lần sau
 - **Ẩn bộ sưu tập nguồn (`Assets_Source`) phải đệ quy (`hide_render` + `hide_viewport` trên mọi subcollection & object):** Ẩn mỗi collection cha có thể để lọt mesh con vào Cycles (ví dụ `Src_Mountain` hay mảnh `geo.001..005` rơi lại).

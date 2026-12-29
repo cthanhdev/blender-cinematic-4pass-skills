@@ -219,7 +219,7 @@ def _check_comp_04(scene: bpy.types.Scene, forbid_vignette: bool = True) -> list
     if fx_state:
         results.append(_check_result("comp_04_optical_fx", True, ", ".join(fx_state)))
 
-    # Enforce reference-lighting v2.2 no post-vignette rule
+    # Enforce reference-lighting v2.3 no post-vignette rule
     if forbid_vignette:
         en_vig = next((s for s in nt.interface.items_tree if getattr(s, "in_out", "") == "INPUT" and s.name == "ENABLE_VIGNETTE"), None)
         if en_vig is not None:
@@ -228,7 +228,7 @@ def _check_comp_04(scene: bpy.types.Scene, forbid_vignette: bool = True) -> list
                 _check_result(
                     "no_post_vignette",
                     val <= 0.01,
-                    f"ENABLE_VIGNETTE={val:.2f} (reference-lighting v2.2 requires 0.0 by default; use 3D shadow blockers).",
+                    f"ENABLE_VIGNETTE={val:.2f} (reference-lighting v2.3 requires 0.0 by default; use 3D shadow blockers).",
                     severity="WARN" if val > 0.01 else "PASS",
                 )
             )
