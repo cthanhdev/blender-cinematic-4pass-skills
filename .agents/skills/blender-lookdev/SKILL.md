@@ -1,15 +1,15 @@
 ---
 name: blender-lookdev
 description: >-
-  Thiết lập ánh sáng, vật liệu PBR, render (EEVEE/Cycles) và compositing trong Blender
-  qua `blender_blender` MCP. Hợp nhất Max Hay Lighting Playbook (`Memory/reference-lighting.md`)
-  với quy trình Lookdev, quản lý màu AgX và giới hạn an toàn GPU RTX 3050 Laptop (4 GB VRAM).
-  Kích hoạt khi chỉnh shader/PBR, dựng đèn, volumetrics, bầu trời, render test hoặc xuất final.
+  Thiết lập máy quay, ánh sáng, vật liệu PBR, render (EEVEE/Cycles) và compositing trong Blender
+  qua `blender_blender` MCP. Hợp nhất `Memory/reference-lighting.md` với quy trình Lookdev và
+  quản lý màu AgX / Khronos PBR Neutral. Kích hoạt khi chỉnh shader/PBR, dựng đèn, volumetrics,
+  bầu trời, render test hoặc xuất final.
 ---
 
 # Blender Lookdev — Ánh Sáng, Vật Liệu, Render & Compositing
 
-> **Chuẩn ánh sáng & 4-Pass tối cao:** Luôn bám sát **Gu ánh sáng mặc định Rule #9 (High-Contrast Soft Luminous & Crystal Clarity — KHÔNG kiểu ảnh phim)** kết hợp **Max Hay Playbook** (`Memory/reference-lighting.md`) và **Rule #6 / `Memory/reference-4pass.md`** (`RAW → COMP`). Chỉ bắt đầu Pha 5 (**RAW & COMP**) **sau khi người dùng đã xác nhận OK tại Cổng duyệt #2 (`CLAY + MIST Gate`)**. Skill này tích hợp quy trình Lookdev + PBR + Render + Compositing phi phá hủy cho **Blender 5.3 + RTX 3050 4 GB**.
+> **Chuẩn ánh sáng & 4-Pass tối cao:** Luôn bám sát **Gu ánh sáng mặc định Rule #9 (`Memory/reference-lighting.md v2.2`)** và **Rule #6 / `Memory/reference-4pass.md`** (`RAW → COMP`). Chỉ bắt đầu Pha 5 (**RAW & COMP**) **sau khi người dùng đã xác nhận OK tại Cổng duyệt #2 (`CLAY + MIST Gate`)**. Skill này tích hợp quy trình Lookdev + PBR + Render + Compositing phi phá hủy cho **Blender 5.3**.
 
 ---
 
@@ -27,8 +27,8 @@ description: >-
    - **Focal Pool of Light & Tương phản Nóng–Lạnh:** Đánh Key Light **tông ấm (`4200K–5000K`)** quét tập trung vào vùng trọng tâm (tay giơ/vai/mặt Hero và vệt sáng trên mặt nước quanh nhân vật), giữ đá FG và hậu cảnh trong **bóng râm lạnh (`7500K+`)**.
 3. **Tổ chức `COL_Lights` & Cứu Crushed Blacks FG:** Đặt tên `LGT_Key_*`, `LGT_Rim_*`, `LGT_Bounce_*`, `LGT_Blocker_*`; gom mood thử nghiệm vào sub-collection. Không để khối đá FG bị bóp thành mảng đen đặc chết ("bít" khung) — giữ `AgX - Base Contrast` và thêm Sky Fill / Rim Light lạnh cực nhẹ để lộ bề mặt gồ ghề của đá FG.
 4. **Off-Camera Shadow Blockers & 3D Vignette:** Đặt cây/tấm chắn ngoài khung hình đổ bóng mềm vào mép tiền cảnh để dẫn mắt vào Hero (hoặc Black-Box Blocker quanh camera cho cảnh overcast).
-5. **Bounding-Box Volumetrics, God-Rays Cục Bộ & Phối Hợp MIST + Fog Cards (Tối ưu RTX 3050 4 GB):**
-   - **Nguyên tắc phân việc `RAW` vs `COMP`:** Trong bước **RAW (`03_raw.png`)**, **không bật `Volume Scatter` dày đặc bao toàn bộ chân trời** (vừa nặng VRAM vừa nhiễu). Giữ 3D Volumetrics cục bộ cho **god-rays thật**; còn toàn bộ chiều sâu sương xa giao cho **`Mist Pass` (Compositor) + `Fog Cards / VDB cloud wisps`** ở bước **COMP (`04_comp.png`)**!
+5. **Bounding-Box Volumetrics, God-Rays Cục Bộ & Phối Hợp MIST + Fog Cards:**
+   - **Nguyên tắc phân việc `RAW` vs `COMP`:** Trong bước **RAW (`03_raw.png`)**, tránh bật `Volume Scatter` dày đặc bao toàn bộ chân trời làm đục khung hình và tăng nhiễu. Giữ 3D Volumetrics cục bộ cho **god-rays thật**; còn chiều sâu sương xa giao cho **`Mist Pass` (Compositor) + `Fog Cards / VDB cloud wisps`** ở bước **COMP (`04_comp.png`)**!
    - **Lớp nền (`VOL_ScatterBox`, chỉ dùng khi cần):** 1 `Cube` (`Display As: Bounds`, đủ cao để không cắt đường chân trời) trong `COL_Volumetrics`, shader **`Volume Scatter`** mật độ cực thấp (`0.0004–0.0018` cho ngày nắng/nội thất rõ nét), kèm vùng đệm **trong suốt 2–3 m sát camera**, `Anisotropy = 0.65–0.75`, Cycles **`Volume Bounces = 2`**.
    - **Lớp tia sáng cục bộ (`VOL_*Beam`, Rule #5):** Với cửa sổ / giếng trời cần vệt nắng rõ, dựng cone/prism thể tích nghiêng theo hướng nắng (`display_type = 'WIRE'`, **`visible_shadow = False`**), falloff xuyên tâm theo `Generated` (về `0` trước mép `0.17–0.20`) nhân 3D `Noise` kéo dọc (`Anisotropy = 0.80–0.85`).
    - **Lớp `COL_FogCards` (Bước COMP):** Đặt tấm sương/mây alpha (vẽ bằng Nano Banana hoặc procedural noise + falloff tròn mượt, **`visible_shadow = False`**) vào đúng khe tách tầng nhìn thấy trên `02_mist.png` (sau lưng Hero, lưng chừng thung lũng, mặt nước).
@@ -69,14 +69,14 @@ description: >-
 
 ---
 
-## 3. Render & Compositing (Chuẩn Blender 5.3 + RTX 3050 4 GB)
+## 3. Render & Compositing (Chuẩn Blender 5.3)
 
-### Thiết lập Engine & Chống tràn VRAM
-| Chế độ | Engine | Độ phân giải (`2.39:1`) | Thiết lập an toàn RTX 3050 4 GB |
+### Thiết lập Engine (Chất lượng ưu tiên)
+| Chế độ | Engine | Độ phân giải (`2.39:1`) | Thiết lập khuyến nghị |
 | :--- | :--- | :---: | :--- |
-| **Preview / Layout / Compare Loop** | **EEVEE** | `1434 × 600` | `taa_samples = 16–32`, tắt Motion Blur, preview nhanh dưới 10s |
-| **Test Ánh sáng / Vật liệu** | **Cycles GPU** | `1434 × 600` | `samples = 48–64`, `OpenImageDenoise (RGB_ALBEDO_NORMAL)`, `volume_bounces = 2`, **`volume_biased = True`** kèm `volume_step_rate = 2.5`, `volume_max_steps = 64` |
-| **Final Xuất Bản** | **Cycles GPU** | `1920 × 804` *(hoặc `3840 × 1608`)* | `samples = 128–256` (Adaptive Sampling), `OpenImageDenoise (RGB_ALBEDO_NORMAL)`, `filter_width = 1.2–1.4`, `volume_bounces = 2`, **`volume_biased = True`** kèm `volume_step_rate >= 2.0`, `volume_max_steps <= 64`, `caustics = Off` |
+| **Preview / Layout / Compare Loop** | **EEVEE** | `1434 × 600` | `taa_samples = 16–32`, tắt Motion Blur, preview nhanh |
+| **Test Ánh sáng / Vật liệu** | **Cycles GPU** | `1434 × 600` | `samples = 48–64`, `OpenImageDenoise (RGB_ALBEDO_NORMAL)`, `volume_bounces = 2` *(tùy chọn `volume_biased = True` + `step_rate` / `max_steps` khi muốn tăng tốc ray-marching)* |
+| **Final Xuất Bản** | **Cycles GPU** | `1920 × 804` *(hoặc `3840 × 1608`)* | `samples = 128–256+` (Adaptive Sampling), `OpenImageDenoise (RGB_ALBEDO_NORMAL)`, `filter_width = 1.2–1.4`, `volume_bounces = 2` |
 
 ### Color Management & 4-Pass Compositor Stack (100% Blender 5.3 Phi Phá Hủy)
 - **Color Management (`reference-lighting.md v2.2`):** `use_white_balance = True` (`6500K`, `tint = 0.0`). Mốc an toàn: **`AgX` + `AgX - Base Contrast`**; so A/B với **`AgX - Medium High Contrast`** hoặc **`Khronos PBR Neutral`** trước khi khóa đèn (**tránh `Very High Contrast` / `Punchy`**).

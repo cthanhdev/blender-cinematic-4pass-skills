@@ -57,9 +57,9 @@ Bất cứ khi nào có model/pack/bộ vật liệu mới được thêm vào `
    - **Vật liệu PBR rời (`Materials_Textures\`):** shader ball `512×512`.
    - **Poly Haven model mới/crop lỗi (`cạnh ngắn < 120px`):** render lại ở `1024×512` (2 góc).
    - **Pack nhiều object (`.blend` lớn):** inspect collections/objects trước, báo số lượng nếu pack lớn, load từng object bằng `bpy.data.libraries.load()` để tránh tràn RAM.
-3. **Render an toàn trên phần cứng RTX 3050 Laptop (4 GB VRAM) / RAM 15,7 GB:**
+3. **Render preview cô lập qua Blender CLI:**
    - Chạy qua **subprocess CLI độc lập**: `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup --python <worker_script> -- ...` (tuyệt đối không gọi `read_factory_settings()` trong phiên Blender MCP sống).
-   - Bật `scene.render.use_simplify = True`, `simplify_texture_limit = '1024'` (`'512'` khi fallback), tắt raytracing/volumetric/DOF, EEVEE `16 samples`, timeout `60s` (file `<100MB`) / `240s` (file nặng). Nếu EEVEE lỗi VRAM → fallback `Workbench` (Texture + Cavity + Shadow).
+   - Dùng EEVEE `16 samples` (tắt volumetric/DOF cho ảnh catalog trung tính, sạch); nếu EEVEE gặp lỗi render thì fallback `Workbench` (Texture + Cavity + Shadow).
    - Lưu ảnh vào `Model\_Asset_Catalog\previews\<nhóm>\<tên_asset>.jpg` (hoặc `.webp` nếu Blender hỗ trợ ổn định).
 4. **Cập nhật metadata & giao diện tra cứu:**
    - Ghi/cập nhật mục tương ứng trong `Model\_Asset_Catalog\catalog.json` (đường dẫn gốc, tag song ngữ Việt–Anh, vai trò `Hero/Midground/Background/Decal/Material`, bbox `W×D×H`, verts/tris, materials, `MISSING_TEX`, timestamp, status).

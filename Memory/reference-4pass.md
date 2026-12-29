@@ -108,7 +108,7 @@ Chỉ bắt đầu sau khi người dùng đã xác nhận **OK tại Cổng duy
    - Giữ tỷ lệ màu vàng **`70–80% chủ đạo : ≤25% điểm nhấn`**. Nếu cần sinh thêm texture PBR khi Nano Banana quá tải (503) → chuyển qua **Antigravity Browser → Gemini Web** (Rule #7, dừng nếu quota ngày còn ≤ 50%).
 2. **Ánh sáng theo Max Hay Playbook (`Memory/reference-lighting.md`):**
    - Pitch-black reset → 1 Key Light chéo tạo khối (cấm đặt sau lưng camera) → Shadow Blockers / 3D Vignette → Fake Bounce (tắt `MI / Volume / Glossy`) → Sky/HDRI khớp 100% hướng nắng.
-   - **Tối ưu GPU RTX 3050 4 GB:** Trong bước RAW, **không bật `Volume Scatter` dày đặc toàn thế giới** (vừa chậm vừa nhiễu nặng). Chỉ giữ 3D Volumetrics cục bộ khi cần **god-rays** xuyên khe nắng thật (`VOL_*Beam`, `Volume Bounces = 2`), còn toàn bộ sương chiều sâu quy mô lớn giao cho **Mist Pass + Fog Cards/VDB** ở bước COMP!
+   - **Tách vai `RAW` vs `COMP`:** Trong bước RAW, tránh bật `Volume Scatter` dày đặc toàn thế giới làm đục khung hình và nhiễu nặng. Chỉ giữ 3D Volumetrics cục bộ khi cần **god-rays** xuyên khe nắng thật (`VOL_*Beam`, `Volume Bounces = 2`), còn sương chiều sâu quy mô lớn giao cho **Mist Pass + Fog Cards/VDB** ở bước COMP!
 3. **Bật đủ Render Passes trong 1 lần render Cycles:**
    - Bật `Combined`, `Mist`, `AO`, `Emit` (và `Cryptomatte Object/Material` khi cần chỉnh cục bộ từng nhóm cây/Hero).
    - Lưu `03_raw.png` là ảnh **Combined thuần** (AgX, OpenImageDenoise, chưa bật các lớp COMP tăng cường) để làm mốc kiểm chứng ánh sáng & vật liệu gốc.

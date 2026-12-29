@@ -74,7 +74,7 @@ Chỉ tìm trên browser sau khi đã kiểm tra ảnh trong `Model\_Asset_Catal
 1. **Kiểm tra cấu trúc shader của asset tải/Poly Haven:** Nhiều asset thực vật (ví dụ `flower_ursinia`, `flower_heliophila`, `grass_medium_01`) bọc `Principled BSDF` bên trong **Node Group** — luôn dump/kiểm tra node tree trước khi viết script chỉnh màu, tránh nối trượt node.
 2. **Đổi màu hoa không hỏng lá/cuống:** Tách mask theo RGB/HSV trước khi nối vào input `Diffuse` của Node Group (ví dụ `R - G` cho cánh vàng/cam sang hồng pastel), vẫn giữ nguyên texture sắc độ để không mất gân cánh và nhụy hoa.
 3. **Bảo vệ silhouette Hero:** Khi scatter hoa/cỏ bằng Geometry Nodes, luôn loại trừ (exclude mask) các bông hoa cao ngay sát vùng chân/mặt ghế hoặc trước mặt nhân vật để silhouette sạch và sắc.
-4. **Tối ưu vùng scatter & LOD:** Chỉ phân bố mật độ dày (`density`) trong vùng nằm trước camera (giới hạn `X/Y/Z` bằng Geometry Nodes), ưu tiên `LOD0/LOD1` hợp lý để vừa dày mượt vừa nhẹ VRAM.
+4. **Tối ưu vùng scatter & LOD:** Chỉ phân bố mật độ dày (`density`) trong vùng nằm trước camera (giới hạn `X/Y/Z` bằng Geometry Nodes), ưu tiên `LOD0` cho Hero/tiền cảnh và `LOD1/LOD2` cho hậu cảnh để scene sạch và gọn.
 5. **Tự nặn model Hero:** Luôn có bevel nhẹ ở mọi cạnh gỗ/kim loại để bắt viền nắng golden-hour thật hơn, và tạo UV box projection / smart UV sạch để vân gỗ chảy đúng hướng thanh.
 
 ---

@@ -18,7 +18,7 @@ Ghi ngắn gọn những điểm người dùng thích nhất, những lỗi t�
 - **Mây volumetric không được để emission quá cao:** Làm phẳng mất bóng xanh-xám dưới bụng mây; đồng thời dùng world-space noise để chi tiết biên mây đồng đều giữa các khối.
 - **Không đặt mô tiền cảnh quá cao ở bước layout:** Mô tiền cảnh phải thấp đúng tỷ lệ góc ảnh tham chiếu, chỉ giữ chỗ cho hoa bokeh ở mép dưới.
 - **Lưu ý quy trình mới từ người dùng (Rule #1):** Từ giờ trở đi, nếu `Model\` thiếu asset → **tìm & tải trên browser trước**; nếu không có mới tự nặn → và **luôn dừng lại gửi preview cho người dùng duyệt OK rồi mới chạy tiếp**.
-- **Lưu ý render trên Blender 5.3 / RTX 3050:** `render_viewport_to_path` lưu ảnh vào thư mục temp của MCP — sau khi render final xong nhớ copy sang `01_Projects\<tên>\renders\`. Giữ `volume_bounces <= 2`, `volume_step_rate >= 2.0`, `volume_max_steps <= 64` để render ổn định dưới 3 phút.
+- **Lưu ý render trên Blender 5.3:** `render_viewport_to_path` lưu ảnh vào thư mục temp của MCP — sau khi render final xong nhớ copy sang `01_Projects\<tên>\renders\`. Giữ `volume_bounces = 2` (theo Max Hay, 2 cho chất lượng tương đương 32 nhưng render sạch nhanh hơn).
 
 ---
 
@@ -41,9 +41,9 @@ Ghi ngắn gọn những điểm người dùng thích nhất, những lỗi t�
 
 - **Blender 5.3 Compositor API mới:** Dùng `scene.compositing_node_group` (không phải `scene.node_tree`); node `CompositorNodeGlare` chỉnh qua socket (`inputs["Type"].default_value = 'Fog Glow' / 'Streaks'`, `Threshold`, `Strength`, `Size`, `Streaks`) và nối ra `NodeGroupOutput`.
 - **Tránh đặt hướng đèn `SUN` sai bằng Euler đoán tay:** Dùng vector chuẩn pointing **từ chủ thể về phía mặt trời** rồi gọi `sun.rotation_euler = sun_dir.to_track_quat('Z', 'Y').to_euler()`, kiểm chứng ngay bằng `scene.ray_cast`.
-- **Chống tràn RAM/VRAM RTX 3050 4 GB khi import asset ngoài:**
-  - Luôn kiểm tra modifier ẩn nặng trên asset import (ví dụ `pink_lilies_and_roses_bouquet.blend` gắn sẵn `SUBSURF + SOLIDIFY` lên mesh 33K poly → nhân 9 bản tốn **3,15 GB RAM** và crash; gỡ modifier thừa giảm ngay file từ `206 MB → 8,25 MB` và render `1920×804` 112 spp chỉ mất **51,9 giây**).
-  - Kiểm tra ảnh `4096×4096` nhúng trong `.glb` (ví dụ `a20_city_bicycle_4k.glb` mang 10 ảnh 4K = `640 MB RGBA`); vật thể ở xa/góc tối có thể thay bằng shader PBR gọn + chạy headless CLI `blender.exe --background` để tránh tốn ~1,5 GB VRAM từ viewport UI.
+- **Kiểm tra modifier & texture thừa khi import asset ngoài:**
+  - Luôn kiểm tra modifier ẩn nặng trên asset import (ví dụ `pink_lilies_and_roses_bouquet.blend` gắn sẵn `SUBSURF + SOLIDIFY` lên mesh 33K poly — gỡ modifier thừa giúp file nhẹ từ `206 MB → 8,25 MB` và render sạch nhanh hơn nhiều).
+  - Kiểm tra ảnh `4096×4096` nhúng trong `.glb` (ví dụ `a20_city_bicycle_4k.glb` mang 10 ảnh 4K = `640 MB RGBA`); vật thể ở xa/góc tối có thể tối ưu shader PBR gọn hơn hoặc chạy headless CLI `blender.exe --background`.
 - **Tối ưu texture đồ họa (biển hiệu/đèn lồng/cờ vải) bằng Nano Banana:** Sinh ảnh phẳng orthographic (`sRGB`), tạo UV phẳng chuẩn, giảm `Emission Strength` vừa phải (`0.85–1.05`) để giữ sắc nét thư pháp dưới `AgX`.
 
 ---
@@ -54,7 +54,7 @@ Ghi ngắn gọn những điểm người dùng thích nhất, những lỗi t�
 - **Hợp nhất 2 ảnh tham chiếu dọc thành khung ngang Cine `2.39:1`** (cửa sổ vòm + quạ trái, cầu thang + Hero Mèo + màn dây leo giữa, kệ sách 2 tầng + gác lửng phải) và qua đủ Cổng duyệt #1 trước khi dựng.
 - **Triển khai chuẩn Rule #4 (No Dead-End Backdrops):** Xóa sạch tường cụt/tấm sáng phẳng sau đỉnh cầu thang & hai góc bên; kéo dài hành lang cột vòm trái, kệ sách + thang gỗ phải và hành lang tầng trên sâu về phía sau.
 - **Triển khai chuẩn Rule #5 (Anti-Kitbash Craftsmanship):** Gom các chi tiết tự nặn vào `COL_VFX_Organic` (dây leo quấn lan can + 84 lá, rễ cây bám trụ, 28 mảnh đá vụn, vũng nước phản chiếu, đèn lồng sắt lục giác, 14 trang sách & 18 lông quạ bay) và dùng **Nano Banana** tự vẽ texture trang sách cổ (`antique_book_pages.jpg`) map UV phẳng chuẩn.
-- **2-Layer Volumetrics + Blender 5.3 Compositor `Fog Glow`:** `VOL_ScatterBox` giữ cực thấp và trong suốt sát camera 3 m để ảnh nét sâu, còn 4 khối `VOL_*Beam` có falloff xuyên tâm `Generated` mượt + noise dải dọc (`Anisotropy = 0.85`) tạo tia nắng cửa sổ & giếng trời nổi rõ. Render final `1920×804` 128 spp chỉ mất **1m42s** trên RTX 3050 4 GB.
+- **2-Layer Volumetrics + Blender 5.3 Compositor `Fog Glow`:** `VOL_ScatterBox` giữ cực thấp và trong suốt sát camera 3 m để ảnh nét sâu, còn 4 khối `VOL_*Beam` có falloff xuyên tâm `Generated` mượt + noise dải dọc (`Anisotropy = 0.85`) tạo tia nắng cửa sổ & giếng trời nổi rõ (`1920×804`, 128 spp).
 
 ### Lỗi kỹ thuật đã gặp & cách tránh lần sau
 - **Pack nhiều object Poly Haven (như `decorative_book_set_01`) có thể lẫn đĩa nền studio trắng:** Luôn lọc mesh theo kích thước thực tế (ví dụ `max(dim) < 0.8m`) trước khi join/instance, tránh kéo giãn đĩa nền thành vật lạ trên kệ.
@@ -88,7 +88,7 @@ Ghi ngắn gọn những điểm người dùng thích nhất, những lỗi t�
 ## Bài học cốt lõi về CLAY & MIST từ Scene `16_Sunken_Goddess_Sanctuary` qua Swarm (2026-12-26)
 
 ### Điểm làm tốt cần chuẩn hóa thành mặc định
-- **Swarm phân vai + kiểm định định lượng (`builder ↔ critic`):** Vòng phản biện độc lập đã bắt và sửa sạch trước khi lên màu: bỏ thẻ nền vuông z-fighting dưới chân Pilgrim, neo lại dây leo FG lơ lửng, nâng vòm Oculus từ 16 → 96 đoạn + gân cốp-pha, bỏ 2 cành cây đâm ngang trời, và hạ `-0.35 m` bịt kín vệt sáng đường nước ở bản final `1920×804` (`3m56s` tổng 4 pass trên RTX 3050 OPTIX).
+- **Swarm phân vai + kiểm định định lượng (`builder ↔ critic`):** Vòng phản biện độc lập đã bắt và sửa sạch trước khi lên màu: bỏ thẻ nền vuông z-fighting dưới chân Pilgrim, neo lại dây leo FG lơ lửng, nâng vòm Oculus từ 16 → 96 đoạn + gân cốp-pha, bỏ 2 cành cây đâm ngang trời, và hạ `-0.35 m` bịt kín vệt sáng đường nước ở bản final `1920×804`.
 - **Kỹ thuật `VL_CleanPasses` trị dứt điểm nhiễu đốm đen Volumetric + Mist:** Khi scene có khối tia nắng `VOL_GodRay_*` (`Volume Scatter`), tia `Mist` bị chặn ngẫu nhiên tạo đốm đen nặng trên `04_comp.png` (và `AO` pass coi trời là `0.0`). Tách riêng View Layer **`VL_CleanPasses`** (`16 spp`, loại `COL_Volumetrics`, `COL_FogCards`, `Assets_Source`) cấp `Mist` + `AO` (có sky-mask `Mist < 0.992`) vào `scene.compositing_node_group` triệt tiêu **100% speckles** mà vẫn giữ khả năng quay video 3D.
 - **Hiệu chuẩn MIST cho ngoại cảnh sâu (`> 200 m`):** `INVERSE_QUADRATIC` (`start=17.5, depth=295.0`) trải mượt cả 10 dải histogram và đạt chuẩn 5 bậc xám (`FG 0.07–0.14` → `Near-MG 0.17–0.30` → `Hero 0.44–0.53` → `Far-MG 0.67` → `Far-BG 0.86+`), trong khi `QUADRATIC` gốc dồn FG–Hero về quá tối (`< 0.07`).
 
