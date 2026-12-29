@@ -4,6 +4,17 @@ Mọi thay đổi đáng chú ý của bộ skill, memory và rules được ghi
 
 ---
 
+## [1.9.4] - 2026-12-29
+
+### Fixed (Đồng bộ nhất quán thông số `v1.9.2` / `v2.3` giữa Code, Memory & Skills)
+- **`scripts/blender_4pass_helpers.py`:** Sửa comment cũ `# 18 centralized real control sockets` → **`# 19 centralized real control sockets`** khớp thực tế API (đã kiểm chứng trên Blender 5.3.1: `linked=19, unlinked=[]`).
+- **Đồng bộ quy tắc `Fake Bounce` giữa `Memory/reference-lighting.md` (mục 4C), `Memory/reference-4pass.md` và `.agents/skills/blender-lookdev/SKILL.md`:** mặc định tắt `Volume Scatter` & `Glossy`, chỉ tắt `Multiple Importance` khi thấy đốm sáng lỗi (kèm kiểm tra `hasattr` trên Blender 5.3).
+- **`Memory/reference-lighting.md`:** gỡ tag lịch sử `[BS, sửa lỗi v1]` → `[BS]`; bổ sung lưu ý tỉ lệ mật độ `VOL_Atmosphere_Box` (`density ~0.030` chỉ cho test box hẹp `10–15 m`, ngoại cảnh rộng tính theo $T = e^{-\text{density} \times d}$) và mức năng lượng khởi điểm `LGT_Back_HazeShaft` (`~1.25×` Key) ở mục **4F**.
+- **`.agents/skills/blender-clay-mist/SKILL.md`:** cập nhật `transparent_max_bounces` (`24–32` → **`>= 32`**).
+- **`Memory/style-lessons.md`:** thêm chú thích chuẩn hiện tại `v1.9.2` (`>= 32` bounces, `32–64 spp`) cạnh ghi chép lịch sử cũ để tránh AI chép nhầm số cũ khi đọc trước khi dựng scene.
+
+---
+
 ## [1.9.3] - 2026-12-29
 
 ### Removed & Changed (Gỡ bỏ hoàn toàn nguồn tham chiếu cũ & đồng bộ chuẩn ánh sáng `v2.3`)
