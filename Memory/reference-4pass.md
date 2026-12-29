@@ -10,7 +10,7 @@
 | :-: | :--- | :--- | :--- | :--- |
 | **1** | **CLAY** *(Ưu tiên CAO NHẤT)* | Định hình khối thuần túy, mật độ chi tiết 3 tầng (Macro/Meso/Micro), tỷ lệ thật & cấu trúc sáng–tối không bị texture đánh lừa | Silhouette sắc nét, đường dẫn mắt, Scale Cues, AO khe hở, grounding `0.0mm` | `01_clay.png` |
 | **2** | **MIST** *(Ưu tiên CAO NHẤT)* | Xây dựng & kiểm chứng **thang chiều sâu 4–5 bậc** tách bạch hoàn toàn từng lớp không gian | Phân tách `0.0` (đen) → xám nhiều tầng → `1.0` (trắng), không dính lớp, không tường cụt | `02_mist.png` |
-| **3** | **RAW** | Render thô PBR + Ánh sáng Max Hay sạch, tự đứng vững 85–90% trước khi hậu kỳ | Vật liệu tả thực, ánh sáng 1 Key Light có bóng đổ sạch, tách đủ Render Passes | `03_raw.png` |
+| **3** | **RAW** | Render thô PBR + Ánh sáng `v2.3` sạch (Rule #9 + Backlit/Split Key), tự đứng vững 85–90% trước khi hậu kỳ | Vật liệu tả thực, ánh sáng 1 Key Light (hoặc Split `Key SPOT` vs `Back Haze + GOBO`) có bóng đổ sạch, tách đủ Render Passes | `03_raw.png` |
 | **4** | **COMP** | Hoàn thiện khí quyển, mây/sương cục bộ, ánh sáng & màu sắc điện ảnh **100% phi phá hủy trong Blender** | Mist-driven haze & desaturation, Fog Cards/VDB wisps, Glare/Bloom, Color Grading, giữ khả năng quay video 3D | `04_comp.png` + `00_breakdown_4pass.png` (2×2) |
 
 ---
@@ -46,7 +46,7 @@
     - Vật liệu **đặc (opaque)** → thay bề mặt bằng `MAT_Clay_Neutral` (giữ nguyên `Normal/Bump` nếu là đá/gỗ có chi tiết bề mặt quan trọng).
     - Vật liệu **có Alpha/Cutout (lá cây, cỏ, hoa, cánh chim, nhân vật 2.5D)** → thay phần màu bằng `MAT_Clay_Neutral` **nhưng GIỮ NGUYÊN nhánh `Alpha` / `Transparent BSDF`** để từng chiếc lá cắt sắc nét. **Lưu ý quan trọng:** Phải ghi đè cả nhánh **`Subsurface` / `Translucent BSDF` / `Emission`** phụ sang xám trung tính để tán cây không bị lọt vết nâu/xanh trên `01_clay.png`!
     - Vật liệu **mặt nước / kính** → giữ phẳng mịn (Clay bóng nhẹ `Roughness 0.15–0.25` hoặc trong suốt) để vẫn đọc rõ dòng sông/cửa sổ trên ảnh CLAY.
-  - Bật 1 Key Light chéo (theo Max Hay) + Sky fill mềm để đánh giá đồng thời **Value Structure** (cấu trúc sáng–tối) ngay trên ảnh CLAY.
+  - Bật 1 Key Light chéo (cấm sau lưng camera) + Sky fill mềm để đánh giá đồng thời **Value Structure** (cấu trúc sáng–tối) ngay trên ảnh CLAY.
 
 ### 1.4. Tiêu chí nghiệm thu CLAY & Kỷ luật Kitbash Hero (Phải đạt trước Cổng duyệt #2)
 - [ ] Nhìn thumbnail nhỏ vẫn đọc rõ ngay **Hero**, **đường dẫn mắt (Leading Lines)** và **khối FG / MG / BG**.
@@ -98,7 +98,7 @@ Phấn đấu để ảnh `02_mist.png` đọc rõ **tối thiểu 4–5 bậc x
 
 ---
 
-## Bước 3 — RAW Mastery (Render thô PBR + Max Hay Lighting sạch)
+## Bước 3 — RAW Mastery (Render thô PBR + Ánh sáng `v2.3` sạch)
 
 Chỉ bắt đầu sau khi người dùng đã xác nhận **OK tại Cổng duyệt #2 (`CLAY + MIST Gate`)**.
 
@@ -106,8 +106,8 @@ Chỉ bắt đầu sau khi người dùng đã xác nhận **OK tại Cổng duy
    - Khôi phục toàn bộ PBR đã duyệt và **tuyệt đối không phủ 1 chất liệu đồng nhất lên vật thể lớn hoặc Hero** (nhìn sẽ bị "tù", đơn điệu).
    - Bắt buộc tách đa material slot theo cấu trúc thật VÀ **pha trộn 2–4 bộ texture PBR** trên từng vật liệu chính qua các mask thực tế (`Ambient Occlusion` bụi/rêu khe, `Pointiness` mòn cạnh lồi, chiều cao `Z`/`Normal.Z` ẩm mốc chân tường & mặt trên, `Object Info → Random` biến thiên độ cũ giữa các công trình, đa tầng Macro+Micro Bump & tương phản Roughness ướt/nhám).
    - Giữ tỷ lệ màu vàng **`70–80% chủ đạo : ≤25% điểm nhấn`**. Nếu cần sinh thêm texture PBR khi Nano Banana quá tải (503) → chuyển qua **Antigravity Browser → Gemini Web** (Rule #7, dừng nếu quota ngày còn ≤ 50%).
-2. **Ánh sáng theo Max Hay Playbook (`Memory/reference-lighting.md`):**
-   - Pitch-black reset → 1 Key Light chéo tạo khối (cấm đặt sau lưng camera) → Shadow Blockers / 3D Vignette → Fake Bounce (tắt `MI / Volume / Glossy`) → Sky/HDRI khớp 100% hướng nắng.
+2. **Ánh sáng theo chuẩn mới nhất (`Memory/reference-lighting.md v2.3`):**
+   - Pitch-black reset → 1 Key Light chéo tạo khối (hoặc **Split `Key SPOT` vs `Back Haze + GOBO`** ở mục 4F cho cảnh nắng ngược xiên; cấm đặt nắng sau lưng camera) → Shadow Blockers / 3D Vignette → Fake Bounce (tắt `MI / Volume / Glossy`) → HDRI `puresky` / Sky khớp 100% hướng nắng + `configure_cycles_max_quality`.
    - **Tách vai `RAW` vs `COMP`:** Trong bước RAW, tránh bật `Volume Scatter` dày đặc toàn thế giới làm đục khung hình và nhiễu nặng. Chỉ giữ 3D Volumetrics cục bộ khi cần **god-rays** xuyên khe nắng thật (`VOL_*Beam`, `Volume Bounces = 8–16`, `volume_biased = False` unbiased), còn sương chiều sâu quy mô lớn giao cho **Mist Pass + Fog Cards/VDB** ở bước COMP!
 3. **Bật đủ Render Passes trong 1 lần render Cycles:**
    - Bật `Combined`, `Mist`, `AO`, `Emit` (và `Cryptomatte Object/Material` khi cần chỉnh cục bộ từng nhóm cây/Hero).

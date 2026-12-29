@@ -41,7 +41,7 @@ Trước khi xuất `01_clay.png`, **tuyệt đối KHÔNG chỉ lấy model đ�
    - **Meso (Structural Integrity):** Hero + kết cấu phụ (bậc thang có bậc chìm mờ dưới nước khúc xạ, lan can, mái, vách gãy, cụm cây chính), mọi cạnh cứng có bevel hợp lý, **grounding `0.0mm`**. Bê tông quy mô lớn phải có **formwork seams** (mạch ngừng cốp pha), **expansion joints** (khe co giãn), **tie-rod holes** (lỗ ty ren), và **concrete spalling lộ cốt thép gỉ (exposed rebar)**; sàn nhà đổ nát phải có tường vỡ nội thất & đống xà bần trên từng tầng.
    - **Micro, Anti-Miniature & Biological Continuity:** Khóa kích thước lá dương xỉ/cây/dây leo theo chiều cao nhân vật `1.75 m` (chống hiệu ứng mô hình thu nhỏ); dây leo trên cao phải có thân/rễ bám dọc vết nứt từ dưới lên; nhân vật đứng trên nước có tảng đá/bê tông vỡ chìm nửa nước; dây cáp treo chùng bất đối xứng + ngàm móc sắt gỉ 2 đầu + sợi mảnh đứt bay gió; đàn chim gom **1–2 cụm có hướng bay rõ** dẫn mắt về Hero (cấm rải confetti hay dính viền vòm/ngọn cây).
 2. **Thiết lập ánh sáng đánh giá CLAY:**
-   - Dùng 1 đèn Key Light chéo (theo Max Hay — cấm sau lưng camera) + Sky fill mềm trung tính để nhìn ngay khả năng phân tách sáng–tối (Value Structure) trên nền trắng xám.
+   - Dùng 1 đèn Key Light chéo (cấm sau lưng camera) + Sky fill mềm trung tính để nhìn ngay khả năng phân tách sáng–tối (Value Structure) trên nền trắng xám.
 
 ### 1.3. Script mẫu Render CLAY bảo toàn Alpha lá cây & Nước/Kính (Blender 5.3)
 > **Cấm** dùng `view_layer.material_override` thô khi scene có lá cây/cỏ Alpha hoặc kính/nước (sẽ biến tán cây thành khối hộp vuông). Dùng hoán đổi phi phá hủy tạm thời rồi khôi phục ngay sau khi render:
@@ -146,11 +146,11 @@ Mở `02_mist.png` bằng `read_file` kết hợp đo định lượng (histogra
 
 ## Phần 3 — Bước COMP Production (`COMP_04_ATMOSPHERIC_MASTER` — 100% Blender 3D Non-Destructive)
 
-Thực hiện ở **Pha 5** ngay sau khi đã có `03_raw.png` sạch (PBR + High-Contrast Soft Luminous + Max Hay Lighting). **Nguyên tắc tối thượng:** Không dùng Compositor để che giấu lỗi 3D Render; giữ **100% khả năng quay video 3D**.
+Thực hiện ở **Pha 5** ngay sau khi đã có `03_raw.png` sạch (PBR + High-Contrast Soft Luminous `reference-lighting.md v2.3` — gồm preset Split `Key SPOT` vs `Back Haze + GOBO`). **Nguyên tắc tối thượng:** Không dùng Compositor để che giấu lỗi 3D Render; giữ **100% khả năng quay video 3D**.
 
 ### 3.1. View Layer Dữ Liệu Sạch (`VL_CleanPasses`)
 Bắt buộc tạo View Layer phụ đặt tên chính xác **`VL_CleanPasses`**:
-- **Samples:** `16 spp` (kiểm tra denoising & black clipping riêng từng pass).
+- **Samples:** `32–64 spp` (kiểm tra denoising & black clipping riêng từng pass).
 - **Passes bật:** `use_pass_mist = True`, `use_pass_ambient_occlusion = True`, và **Sky Mask độc lập** (bật `film_transparent = True` khi xuất pass sạch để lấy `1 - Alpha`, hoặc dùng `Environment` pass — **cấm dùng Mist đơn thuần làm Sky Mask**).
 - **Collection Exclusion (chỉ exclude trong `VL_CleanPasses`, không xóa khỏi Scene):** `COL_Volumetrics`, `COL_FogCards`, `Assets_Source` (và VDB wisps).
 
@@ -175,7 +175,7 @@ Bắt buộc tạo View Layer phụ đặt tên chính xác **`VL_CleanPasses`**
 4. **`GRP_04_ATMOSPHERIC_GLOW` (Fog Glow, Streaks & Sun-Wash Blur):**
    - `CompositorNodeGlare` (`Type='Fog Glow'`, `Quality='High'`, `Threshold >= 1.25`, `Strength <= 0.22`).
    - Với `preset="cinematic_backlit"`: bật thêm `Glare (Type='Streaks', Streaks Angle=-0.35)` + **Anisotropic Sun-Wash Blur** có mask góc đón nắng (`ENABLE_STREAKS`, `STREAKS_STRENGTH`, `ENABLE_DIR_BLUR`).
-   - **Speckles Prevention trước khi vào Glare:** Tăng sampling / bật `volume_biased=True` + chỉnh `volume_step_rate` — **cấm dùng Glare/Blur mạnh để che speckles**.
+   - **Speckles Prevention trước khi vào Glare:** Tăng sampling (`512+ spp`, `volume_biased=False` unbiased, `volume_bounces=8–16`) — **cấm dùng Glare/Blur mạnh để che speckles**.
 5. **`GRP_05_COLOR_BALANCE` (Cinematic Color Filter & Management):**
    - `Bright/Contrast` + `CompositorNodeColorBalance` (`Type='Lift/Gamma/Gain'`, lọc socket `type == 'RGBA'` — ở `cinematic_backlit`: `Lift=(0.985, 1.000, 1.008)`, `Gain=(1.045, 1.018, 0.962)`, `Contrast=3.0`, `Bright=-0.5`) dưới `AgX - Base Contrast`. **Cấm vintage, cấm film grain, cấm washed-out.**
 6. **`GRP_06_VIGNETTE_OUTPUT` (Subtle `SCREEN` Bokeh Flare & Optional Framing):**

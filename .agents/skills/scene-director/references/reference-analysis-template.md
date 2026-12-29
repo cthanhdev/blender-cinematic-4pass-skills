@@ -27,11 +27,11 @@
 - **Mist Pass dự kiến:** `Start ≈ [X]m`, `Depth ≈ [Y]m`, `Falloff = [INVERSE_QUADRATIC (>150m) / QUADRATIC / LINEAR]`, `Clip = [start..end]`
 - **Kế hoạch đặt:** `CAM_[Shot]_Hero` + `EMPTY_CamTarget_[Hero]`
 
-### 3. Ánh Sáng (RAW — High-Contrast Soft Luminous Rule #9 + Max Hay) & COMP (`COMP_04_ATMOSPHERIC_MASTER`)
-- **Mood & Gu ánh sáng:** [Mặc định: High-Contrast Soft Luminous & Crystal Clarity — KHÔNG film-look / hoặc mood riêng người dùng yêu cầu]
-- **Key Light (`80–99%`):** [hướng nắng bên hông / chéo trên-trái / ngược sáng — KHÔNG sau lưng camera, Angle mềm `1.8°–3.5°`, nhiệt độ màu Warm Focal Pool `4200–5000K` vs bóng râm lạnh `7500K+`]
-- **Shadow Blockers / 3D Vignette:** [vật chắn ngoài khung hình để gom mắt vào Hero]
-- **RAW Volumetrics (chỉ cục bộ cho god-rays nếu cần):** [Bounding-Box `Volume Scatter` cực nhẹ hoặc `VOL_*Beam`, `Anisotropy ~0.7–0.85`, `Volume Bounces = 2`]
+### 3. Ánh Sáng (RAW — High-Contrast Soft Luminous Rule #9 & `reference-lighting.md v2.3`) & COMP (`COMP_04_ATMOSPHERIC_MASTER`)
+- **Mood & Gu ánh sáng:** [Mặc định: High-Contrast Soft Luminous & Crystal Clarity — KHÔNG film-look / hoặc preset Backlit Dappled-Sun mục 4F]
+- **Key Light (`80–99%`):** [hướng nắng bên hông / chéo trên-trái / ngược sáng — KHÔNG sau lưng camera, Angle mềm `1.8°–3.5°`, hoặc Split `LGT_Key_DappledSun` (`SPOT 35°–42° ~5000K`) vs `LGT_Back_HazeShaft + GOBO_Canopy_Shafts`; Warm Focal Pool `4200–5000K` vs bóng râm lạnh `7500K+`]
+- **Shadow Blockers / 3D Vignette:** [vật chắn ngoài khung hình / lá tối tiền cảnh `DoF f/1.6–2.4` để gom mắt vào Hero]
+- **RAW Volumetrics (chỉ cục bộ cho god-rays nếu cần):** [Bounding-Box `Volume Scatter` cực nhẹ hoặc `VOL_*Beam`, `Anisotropy ~0.70–0.82`, `Volume Bounces = 8–16`, `volume_biased = False`]
 - **COMP `COMP_04_ATMOSPHERIC_MASTER` (6 Module + 19 Socket + `VL_CleanPasses`):** [chọn `preset="clean"` hoặc `"cinematic_backlit"` (`Streaks`, `Sun-Wash Blur`, `SCREEN` Flare mờ, Color Filter); vị trí 2–4 khe Fog Cards `visible_shadow=False`; màu Mist chỉ áp `Mist > 0.25`; Sky Mask độc lập; AO `8–15%`; `ENABLE_VIGNETTE=0`]
 - **Sky / Bounce:** [HDRI đồng bộ `Sun Position` / Image-Plane Sky khớp hướng nắng / Fake Bounce ở vùng đón nắng]
 

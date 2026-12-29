@@ -9,11 +9,11 @@ description: >-
 
 # Blender Lookdev — Ánh Sáng, Vật Liệu, Render & Compositing
 
-> **Chuẩn ánh sáng & 4-Pass tối cao:** Luôn bám sát **Gu ánh sáng mặc định Rule #9 (`Memory/reference-lighting.md v2.2`)** và **Rule #6 / `Memory/reference-4pass.md`** (`RAW → COMP`). Chỉ bắt đầu Pha 5 (**RAW & COMP**) **sau khi người dùng đã xác nhận OK tại Cổng duyệt #2 (`CLAY + MIST Gate`)**. Skill này tích hợp quy trình Lookdev + PBR + Render + Compositing phi phá hủy cho **Blender 5.3**.
+> **Chuẩn ánh sáng & 4-Pass tối cao:** Luôn bám sát **Gu ánh sáng mặc định Rule #9 (`Memory/reference-lighting.md v2.3`)** và **Rule #6 / `Memory/reference-4pass.md`** (`RAW → COMP`). Chỉ bắt đầu Pha 5 (**RAW & COMP**) **sau khi người dùng đã xác nhận OK tại Cổng duyệt #2 (`CLAY + MIST Gate`)**. Skill này tích hợp quy trình Lookdev + PBR + Render + Compositing phi phá hủy cho **Blender 5.3**.
 
 ---
 
-## 1. Ánh Sáng & Không Khí (High-Contrast Soft Luminous + Max Hay Playbook)
+## 1. Ánh Sáng & Không Khí (High-Contrast Soft Luminous & Backlit Optical FX — `v2.3`)
 
 0. **Chữ ký ánh sáng mặc định (Rule #9 — ưu tiên cao nhất trừ khi được yêu cầu khác):**
    - **Tương phản cao giữa các vật thể để tạo chiều sâu**, nhưng **ánh sáng phải mềm mại, không gắt** (`SUN Angle ~1.8°–3.5°` hoặc đèn chính bản rộng dịu, không cắt bóng cứng gắt, không bệt đen).
@@ -33,7 +33,7 @@ description: >-
    - **Lớp tia sáng cục bộ (`VOL_*Beam`, Rule #5):** Với cửa sổ / giếng trời cần vệt nắng rõ, dựng cone/prism thể tích nghiêng theo hướng nắng (`display_type = 'WIRE'`, **`visible_shadow = False`**), falloff xuyên tâm theo `Generated` (về `0` trước mép `0.17–0.20`) nhân 3D `Noise` kéo dọc (`Anisotropy = 0.80–0.85`).
    - **Lớp `COL_FogCards` (Bước COMP):** Đặt tấm sương/mây alpha (vẽ bằng Nano Banana hoặc procedural noise + falloff tròn mượt, **`visible_shadow = False`**) vào đúng khe tách tầng nhìn thấy trên `02_mist.png` (sau lưng Hero, lưng chừng thung lũng, mặt nước).
    - **Lưu ý Blender 5.3:** Bắt buộc đặt **`visible_camera = False`** cho mọi `AREA` light đặt gần cửa sổ/khung hình để tránh khung xám chắn góc nhìn.
-6. **Image-Plane Sky, HDRI & `Sun Position` (Rule #10 & `reference-lighting.md v2.2`):**
+6. **Image-Plane Sky, HDRI & `Sun Position` (Rule #10 & `reference-lighting.md v2.3`):**
    - **Ưu tiên dùng extension `Sun Position`** (đã cài sẵn) để khóa chính xác góc `azimuth / elevation` và **đồng bộ xoay đèn `SUN` khớp 100% với hướng nắng trên HDRI World** (triệt tiêu lệch bóng).
    - Ngoại cảnh ưu tiên **HDRI `puresky` từ Poly Haven** (`Model\Packs_Libraries\Poly Haven\` có sẵn cả 6 slug bản `1k` để test nhanh; tải `4K`/`8K` khi cần bản final). Clamp đỉnh nắng (`Vector Math → Minimum (5, 5, 5)`) để HDRI làm **sky fill**, `SUN` làm Key mềm (`Angle ~2°`).
    - Nếu dùng Image-Plane Sky: dùng shader **`Emission` thuần** (**không** cắm vào `Base Color`), **tắt `Shadow` + `Diffuse` Ray Visibility** (giữ `Glossy`/`Transmission` bật nếu muốn nước/kính phản chiếu trời), và **hướng nắng trên ảnh PHẢI khớp 100% hướng đèn `SUN`** (lật `S X -1` nếu ngược).
@@ -79,7 +79,7 @@ description: >-
 | **Final Xuất Bản** | **Cycles GPU** | `1920 × 804` *(hoặc **4K `3840 × 1608`**)* | `samples = 512–1024` (Adaptive `0.008`), `OpenImageDenoise (RGB_ALBEDO_NORMAL, HIGH, ACCURATE)`, `filter_width = 1.2–1.4`, `max_bounces = 16`, `volume_bounces = 8–16` (`volume_biased = False`), `transparent_max_bounces >= 32`, `texture_limit_render = 'OFF'`, HDRI **8K** |
 
 ### Color Management & 4-Pass Compositor Stack (100% Blender 5.3 Phi Phá Hủy)
-- **Color Management (`reference-lighting.md v2.2`):** `use_white_balance = True` (`6500K`, `tint = 0.0`). Mốc an toàn: **`AgX` + `AgX - Base Contrast`**; so A/B với **`AgX - Medium High Contrast`** hoặc **`Khronos PBR Neutral`** trước khi khóa đèn (**tránh `Very High Contrast` / `Punchy`**).
+- **Color Management (`reference-lighting.md v2.3`):** `use_white_balance = True` (`6500K`, `tint = 0.0`). Mốc an toàn: **`AgX` + `AgX - Base Contrast`**; so A/B với **`AgX - Medium High Contrast`** hoặc **`Khronos PBR Neutral`** trước khi khóa đèn (**tránh `Very High Contrast` / `Punchy`**).
 - **Preset Backlit Dappled-Sun (`reference-lighting.md` mục 4F):** Với cảnh rừng phế tích/nắng ngược xiên kiểu *NieR*: hạ World lạnh `0.22–0.28`, **tách đôi `LGT_Key_DappledSun` (ấm `5000K`, `SPOT 35°–42°`, KHÔNG gobo chắn Hero) và `LGT_Back_HazeShaft` + `GOBO_Canopy_Shafts` riêng** (cắt god-rays sau hậu cảnh rối), `LGT_Bounce_Cool` (`visible_glossy=False`, `visible_volume_scatter=False`), `Volume Scatter` (`Anisotropy 0.78–0.82`, **`volume_bounces = 8–16`**, **`volume_biased = False`** unbiased), lá tối tiền cảnh + `DoF f/1.6–2.4`.
 - **Render Passes bắt buộc (bật 1 lần trong View Layer):** `Combined` (ra `03_raw.png`), `Mist` (ra `02_mist.png` và cấp cho COMP), `AO`, `Emit` (+ `Cryptomatte` nếu cần chỉnh cục bộ), Cycles **`transparent_max_bounces >= 32`**.
 - **Beauty COMP Stack (`COMP_04_ATMOSPHERIC_MASTER` — `scripts/blender_4pass_helpers.py`):**
