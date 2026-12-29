@@ -4,6 +4,17 @@ Mọi thay đổi đáng chú ý của bộ skill, memory và rules được ghi
 
 ---
 
+## [1.9.0] - 2026-12-29 *(Draft / Branch thử nghiệm — chưa merge `main`)*
+
+### Added & Changed (Chuẩn Ánh Sáng `Backlit Dappled-Sun` + Camera Optical FX — `reference-lighting.md v2.2`)
+- **Nâng cấp `scripts/blender_4pass_helpers.py` (`setup_comp_04_master` — 6 module, 19 socket thật, 2 preset):**
+  - `preset="clean"` *(mặc định)*: sạch trong veo, `Fog Glow` nhẹ, tắt `Streaks / DirBlur / Flare / Vignette`.
+  - `preset="cinematic_backlit"`: tích hợp **Directional Light Blur** (`CompositorNodeGlare`, `Type='Streaks'`, **`Streaks Angle=-0.35`** — đúng API Blender 5.3.1), **`Fog Glow`**, **Masked Anisotropic Sun-Wash Blur** (giữ Hero nét căng), **3 đốm Lens Flare bokeh mờ + veil góc nắng (`Mix → SCREEN`)**, và **Color Filter `Bright/Contrast + Lift/Gamma/Gain`** — vẫn giữ **`ENABLE_VIGNETTE=0`**, không grain/LUT/chromatic aberration.
+- **Nâng cấp `scripts/validate_gate.py`:** Chấp nhận cả `14` socket cũ lẫn **`19` socket mới** (`linked >= 14, unlinked == []`) và báo cáo trạng thái `ENABLE_STREAKS / ENABLE_DIR_BLUR / ENABLE_FLARE`.
+- **Đồng bộ toàn bộ tài liệu & skill liên quan RAW/COMP Lighting:** `AGENTS.md`, `Memory/reference-lighting.md` (`v2.2` — thêm **Mục 4F Split Key vs Back Haze+GOBO** & **Mục 7 Optical FX**), `Memory/reference-4pass.md`, `Memory/rules.md`, `Memory/style-lessons.md` (bài học `_Lighting_Test_BacklitForest`), `Memory/GATE_CHECK_TEMPLATE.md`, `.agents/skills/blender-lookdev/SKILL.md`, `.agents/skills/blender-clay-mist/SKILL.md`, `.agents/skills/blender-cinematography/SKILL.md`, `.agents/skills/scene-director/references/reference-analysis-template.md`, `.agents/skills/scene-director/references/visual-match-checklist.md`, `.agents/skills/blender-swarm-orchestrator/references/swarm-roster.md`.
+
+---
+
 ## [1.8.0] - 2026-12-28 *(Draft / Branch thử nghiệm — chưa merge `main`)*
 
 ### Added & Changed (Chống quên rule ở gốc: Code > Prompt + State Anchor)

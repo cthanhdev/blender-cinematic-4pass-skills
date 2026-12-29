@@ -14,7 +14,7 @@ description: Quy tắc sống còn (8 Hard Rules) & Auto-Router 8 pha / 3 Wave S
 4. **3 Cổng duyệt BẮT BUỘC DỪNG:** **#0 `Reference Gate`** → **#1 `Model Gate`** → **#2 `CLAY + MIST Gate`** *(trừ khi người dùng ủy quyền bỏ qua hoặc chạy Fast-Track sửa nhẹ)*.
 5. **Chốt `GATE_CHECK.md` + `scripts/validate_gate.py`:** Copy `Memory/GATE_CHECK_TEMPLATE.md` vào `01_Projects\<tên>\GATE_CHECK.md`. **Trước khi trình Cổng #2 hoặc Final**, chạy `scripts/validate_gate.py` phải đạt **`fail=0`** và tick `[x]` kèm bằng chứng vào `GATE_CHECK.md`.
 6. **CLAY, MIST & Anti-White-Void (Rule #4 & #6):** Cấm tường cụt / nền trắng `1.000` cắt đường chân trời *(ngoại lệ: isometric diorama)*. Ẩn đệ quy `Assets_Source`. CLAY bảo toàn Alpha cả trong `ShaderNodeGroup`. `02_mist.png` tách 4–5 bậc, `0` pixel lọt trời trong silhouette Hero.
-7. **Ánh sáng `v2.1` — KHÔNG film look (Rule #9):** Đọc `Memory/reference-lighting.md` ở Pha 5. HDRI Poly Haven `puresky`, `SUN Angle ~2°`, `WB 6500K`, `AgX - Base Contrast` (so A/B `Khronos PBR Neutral`), `volume_biased=True` nếu chỉnh `step_rate`, **`ENABLE_VIGNETTE=0`**, không grain/LUT/aberration.
+7. **Ánh sáng `v2.2` + `COMP_04` Optical FX (Rule #9):** Đọc `Memory/reference-lighting.md` ở Pha 5. HDRI `puresky` / Split `Key SPOT` vs `Back Haze + GOBO`, `WB 6500K`, `AgX - Base Contrast` (A/B `Khronos PBR Neutral`), `volume_biased=True` nếu chỉnh `step_rate`, chọn `COMP_04 preset="clean" | "cinematic_backlit"` (`Streaks`/`Sun-Wash Blur`/`SCREEN` Flare mờ), **`ENABLE_VIGNETTE=0`**, không grain/LUT/aberration.
 8. **5 file đầu ra & GitHub Sync (Rule #8):** Xuất đủ `01_clay`, `02_mist`, `03_raw`, `04_comp`, `00_breakdown_4pass.png` vào `renders\`. Mọi sửa đổi `AGENTS.md`, `Memory/`, `.agents/skills/`, `scripts/` đồng bộ lên `cthanhdev/blender-cinematic-4pass-skills` qua nhánh → `CHANGELOG.md` → PR.
 
 ---
@@ -27,7 +27,7 @@ description: Quy tắc sống còn (8 Hard Rules) & Auto-Router 8 pha / 3 Wave S
 | **2** *(Wave 1)* | `asset-catalog` | `Memory/reference-models.md` | Tìm/tải qua `/browser`, cập nhật `_Asset_Catalog\` → **Cổng #1** |
 | **3** *(Wave 1)* | `blender-cinematography` + `blender-clay-mist` | `Memory/reference-structure.md` | `CAM_*` (`2.39:1`), `COL_Blocking`, `preview_01_layout.png` |
 | **4** *(Wave 2)* | `scene-director` + `blender-clay-mist` | `Memory/reference-4pass.md` | `mixer` + `articulation` + `mask_seam`, `01_clay` + `02_mist` + `validate_gate(gate2)` → **Cổng #2** |
-| **5** *(Wave 3)* | `blender-lookdev` + `blender-clay-mist` | `Memory/reference-lighting.md` | `multi_uv_shader` + `COMP_04` (6 module, 14 socket, `ENABLE_VIGNETTE=0`) → `03_raw`, `04_comp` |
+| **5** *(Wave 3)* | `blender-lookdev` + `blender-clay-mist` | `Memory/reference-lighting.md` | `multi_uv_shader` + `COMP_04` (`clean` / `cinematic_backlit`, 19 socket, `ENABLE_VIGNETTE=0`) → `03_raw`, `04_comp` |
 | **6–7** *(Wave 3)* | `scene-director` + `blender-lookdev` | `visual-match-checklist.md` | Compare Loop (`≤2×3`), `validate_gate(final)` + 5 file + dọn `.blend` |
 
 > Nếu phiên chạy kèm `/swarm`: kích hoạt thêm **`blender-swarm-orchestrator`** (Collection Locking, Write Token, tổ soi `@micro-inspector` lưới `2×3`).  

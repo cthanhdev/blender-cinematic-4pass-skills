@@ -172,18 +172,20 @@ Bắt buộc tạo View Layer phụ đặt tên chính xác **`VL_CleanPasses`**
    - Tách sky region độc lập với Mist Pass (`1 - Alpha` / `Environment` pass) + làm mềm biên qua `SKY_MASK_FEATHER` (`0.5–1.5 px`) để bầu trời có **`Sky Influence = 0%`** với AO, không tạo đường biên cứng giữa địa hình và trời.
 3. **`GRP_03_AO_INTEGRATION` (Kiểm soát Ambient Occlusion):**
    - `AO` (đã qua Sky Mask) → `Mix (MULTIPLY)` với `AO_STRENGTH = 8–15%` (mặc định **`10%`**), `Black Clipping = Disabled`, chuyển biên mềm, không tạo viền đen quanh vật thể.
-4. **`GRP_04_ATMOSPHERIC_GLOW` (Fog Glow & Speckles Prevention):**
-   - `CompositorNodeGlare` (`inputs["Type"].default_value = 'Fog Glow'`, `Quality = 'High'` *(Blender 5.3.1 dùng Title Case `'High'`, không dùng `'HIGH'`)*, `Threshold` đủ cao tránh loang vùng trung tính, `Strength` nhẹ).
-   - **Speckles Prevention trước khi vào Glare:** Kiểm tra noise vùng volumetric, tăng sampling / chỉnh `volume_step_rate` / kiểm tra cường độ nguồn sáng — **cấm dùng Glare hoặc Blur mạnh để che speckles hay thay thế god-rays 3D thật**.
-5. **`GRP_05_COLOR_BALANCE` (Cinematic Color Management):**
-   - `CompositorNodeColorBalance` (`inputs["Type"].default_value = 'Lift/Gamma/Gain'` *(Blender 5.3.1 dùng Title Case và lọc socket `type == 'RGBA'` cho `Lift`/`Gamma`/`Gain`)* — xem code chuẩn tại `scripts/blender_4pass_helpers.py`): giữ Shadows sạch không bệt, Midtones bảo toàn màu vật liệu gốc, Highlights ấm nhẹ nếu hợp nguồn sáng, dưới `AgX - Base Contrast`. **Cấm vintage, cấm film grain, cấm washed-out.**
-6. **`GRP_06_VIGNETTE_OUTPUT` (Controlled Optical Framing):**
-   - Tâm vignette đặt **theo vị trí Hero**, giảm sáng rất nhẹ, chuyển tiếp mềm, không tạo viền đen góc ảnh. **KHÔNG dùng film grain, KHÔNG dùng chromatic aberration / lens dispersion mặc định** (đồng nhất Rule #9).
+4. **`GRP_04_ATMOSPHERIC_GLOW` (Fog Glow, Streaks & Sun-Wash Blur):**
+   - `CompositorNodeGlare` (`Type='Fog Glow'`, `Quality='High'`, `Threshold >= 1.25`, `Strength <= 0.22`).
+   - Với `preset="cinematic_backlit"`: bật thêm `Glare (Type='Streaks', Streaks Angle=-0.35)` + **Anisotropic Sun-Wash Blur** có mask góc đón nắng (`ENABLE_STREAKS`, `STREAKS_STRENGTH`, `ENABLE_DIR_BLUR`).
+   - **Speckles Prevention trước khi vào Glare:** Tăng sampling / bật `volume_biased=True` + chỉnh `volume_step_rate` — **cấm dùng Glare/Blur mạnh để che speckles**.
+5. **`GRP_05_COLOR_BALANCE` (Cinematic Color Filter & Management):**
+   - `Bright/Contrast` + `CompositorNodeColorBalance` (`Type='Lift/Gamma/Gain'`, lọc socket `type == 'RGBA'` — ở `cinematic_backlit`: `Lift=(0.985, 1.000, 1.008)`, `Gain=(1.045, 1.018, 0.962)`, `Contrast=3.0`, `Bright=-0.5`) dưới `AgX - Base Contrast`. **Cấm vintage, cấm film grain, cấm washed-out.**
+6. **`GRP_06_VIGNETTE_OUTPUT` (Subtle `SCREEN` Bokeh Flare & Optional Framing):**
+   - Tích hợp `SCREEN` bokeh lens flare mờ (`ENABLE_FLARE`, `FLARE_STRENGTH`) dọc trục chéo góc nắng cho `preset="cinematic_backlit"`.
+   - **Mặc định `ENABLE_VIGNETTE = 0`** (ưu tiên 3D shadow blocker / lá tối DoF). **KHÔNG film grain, KHÔNG chromatic aberration.**
 
-### 3.4. Bảng Điều Khiển Phi Phá Hủy Tập Trung (14 Controls Thật — Cấm Dummy Socket)
-Mọi tham số phải nối trực tiếp vào node hoạt động thật:
-- **Thông số chỉnh:** `MIST_STRENGTH`, `MIST_COLOR`, `MIST_SATURATION`, `AO_STRENGTH`, `SKY_MASK_FEATHER`, `GLOW_STRENGTH`, `GLOW_THRESHOLD`, `CONTRAST`, `COLOR_BALANCE`, `VIGNETTE_STRENGTH`.
-- **Công tắc bật/tắt độc lập:** `ENABLE_MIST`, `ENABLE_AO`, `ENABLE_GLOW`, `ENABLE_VIGNETTE` (nối qua `Switch` hoặc `Mix Fac 0/1`).
+### 3.4. Bảng Điều Khiển Phi Phá Hủy Tập Trung (19 Controls Thật — Cấm Dummy Socket)
+Mọi tham số phải nối trực tiếp vào node hoạt động thật (`scripts/blender_4pass_helpers.py → setup_comp_04_master(scene, preset="clean" | "cinematic_backlit")`):
+- **Thông số chỉnh (12):** `MIST_STRENGTH`, `MIST_COLOR`, `MIST_SATURATION`, `AO_STRENGTH`, `SKY_MASK_FEATHER`, `GLOW_STRENGTH`, `GLOW_THRESHOLD`, `STREAKS_STRENGTH`, `FLARE_STRENGTH`, `CONTRAST`, `COLOR_BALANCE`, `VIGNETTE_STRENGTH`.
+- **Công tắc bật/tắt độc lập (7):** `ENABLE_MIST`, `ENABLE_AO`, `ENABLE_GLOW`, `ENABLE_STREAKS`, `ENABLE_DIR_BLUR`, `ENABLE_FLARE`, `ENABLE_VIGNETTE`.
 
 ### 3.5. Kiểm Định Chất Lượng 4 Nhóm (Output QC) Trước Khi Xuất `04_comp.png`
 - **(A) Image Quality:** `0` speckles đen, `0` vỡ hạt volumetric, `0` Mist banding, `0` viền đen/cháy highlight/black clipping/mask artifact.

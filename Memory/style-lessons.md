@@ -116,3 +116,12 @@ Ghi ngắn gọn những điểm người dùng thích nhất, những lỗi t�
 9. **Cứu Crushed Blacks ở đá FG:** Không để khối đá FG chiếm 1/5 khung thành mảng đen đặc chết — nâng nhẹ black point hoặc thêm Sky Fill / Rim Light lạnh cực nhẹ giữ nổi thớ đá.
 10. **Tiểu tiết bố cục "đắt tiền":** Xử lý **Edge Tension** góc trên-trái (không cắt lửng lơ nhà hiện đại sát mép khung); gom **đàn chim thành 1–2 cụm có hướng bay rõ** dẫn mắt về Hero (tránh rải đều confetti hay dính viền vòm/ngọn cây); **dây cáp treo** phải chùng bất đối xứng + có ngàm/móc sắt gỉ ở 2 đầu neo + 1–2 sợi mảnh đứt bay gió.
 
+---
+
+## Bài học Ánh Sáng Backlit Dappled-Sun & Camera Optical FX (`_Lighting_Test_BacklitForest`, 2026-12-29)
+
+- **Bắt buộc tách đôi `Key SPOT` vs `Back Haze SPOT + GOBO`:** Đặt chung 1 gobo chắn trước đèn Hero dễ làm mảng bóng đen rơi thẳng lên ngực/mặt chủ thể. Tách gobo sang riêng đèn hậu cảnh (`LGT_Back_HazeShaft`) vừa tạo tia sương xanh-ôliu nuốt chi tiết nền rối, vừa giữ Hero rực nét trong `Light Pool`.
+- **Tên socket Blender 5.3.1 của `CompositorNodeGlare` (`Type='Streaks'`):** Dùng **`Streaks Angle`** (không phải `Angle Offset`).
+- **Blend mode & opacity cho Lens Flare bokeh:** Dùng **`SCREEN`** (không dùng `ADD` dễ bị cứng như sticker), giữ opacity cực thấp (`0.032–0.048` cho 3 đốm bokeh, `0.065` cho veil góc đón nắng).
+- **Lá tối tiền cảnh + `DoF f/1.6–2.4`:** Nếu lá sát ống kính quá gần ở `f/1.6` dễ hóa mảng xám nhòe — lùi nhẹ lá hoặc nâng khẩu `f/2.0–2.8` để giữ dáng lá framing sạch.
+

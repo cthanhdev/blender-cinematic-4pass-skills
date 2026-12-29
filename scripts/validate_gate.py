@@ -188,7 +188,7 @@ def _check_comp_04(scene: bpy.types.Scene, forbid_vignette: bool = True) -> list
         )
     )
 
-    # Check 14 wired inputs (zero dummy sockets)
+    # Check wired inputs (14 classic or 19 FX-upgraded sockets; zero dummy sockets)
     n_in = next((n for n in nt.nodes if n.type == "GROUP_INPUT"), None)
     if n_in is None:
         results.append(_check_result("comp_04_sockets", False, "No NodeGroupInput found in COMP_04."))
@@ -202,6 +202,16 @@ def _check_comp_04(scene: bpy.types.Scene, forbid_vignette: bool = True) -> list
                 f"linked={linked_cnt}, unlinked={unlinked}",
             )
         )
+
+    # Report active optical FX sockets (Streaks / DirBlur / Flare)
+    fx_names = ("ENABLE_STREAKS", "ENABLE_DIR_BLUR", "ENABLE_FLARE")
+    fx_state = []
+    for fname in fx_names:
+        sock = next((s for s in nt.interface.items_tree if getattr(s, "in_out", "") == "INPUT" and s.name == fname), None)
+        if sock is not None:
+            fx_state.append(f"{fname}={float(sock.default_value):.0f}")
+    if fx_state:
+        results.append(_check_result("comp_04_optical_fx", True, ", ".join(fx_state)))
 
     # Enforce reference-lighting v2.1 no post-vignette rule
     if forbid_vignette:

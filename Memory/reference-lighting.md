@@ -1,4 +1,4 @@
-# Chuẩn ánh sáng & màu sắc v2.1: Trong trẻo, mềm, có chiều sâu, KHÔNG film look
+# Chuẩn ánh sáng & màu sắc v2.2: Trong trẻo, mềm, chiều sâu cao & Preset `Cinematic Backlit + Optical FX`
 
 ## Lệnh cho AI thực hiện
 1. Làm theo thứ tự ưu tiên: **yêu cầu riêng của người dùng > mục 0 và 1 (luật cứng) > giá trị khởi đầu > mẹo tùy chọn**.
@@ -25,7 +25,8 @@
 | Film grain, halation, chromatic aberration, lens distortion | Tắt hết |
 | LUT vintage, split-toning cam/teal | Tạo màu bằng đèn và vật liệu |
 | Vignette tối bốn góc bằng hậu kỳ | **Mặc định tắt (`ENABLE_VIGNETTE = 0`)**; chỉ dùng bóng đổ thật, mềm, có nguồn hợp lý (Off-camera Shadow Blocker). Nếu người dùng yêu cầu riêng trong `COMP_04`, giữ tâm theo Hero và `VIGNETTE_STRENGTH <= 0.03`. |
-| Bloom dày | Mặc định tắt hoặc cực nhẹ (`Threshold >= 1.4–2.0`, `Strength <= 0.10–0.15`); chỉ bật rõ hơn với đèn lồng/neon/specular thật, **không dùng bloom để che speckles**. |
+| Bloom dày | Mặc định tắt hoặc cực nhẹ (`Threshold >= 1.25–1.6`, `Strength <= 0.22`); không dùng bloom để che speckles. |
+| Lens flare gắt / giả sticker | Chỉ dùng ở **`preset="cinematic_backlit"`** với `Mix(SCREEN)`, opacity mờ ảo (`<= 0.10`), bokeh mềm dọc trục sáng góc đón nắng. |
 | DOF, motion blur nặng | Mặc định tắt motion blur; DOF rất nhẹ |
 
 ---
@@ -116,6 +117,16 @@ Nguồn duy nhất: `polyhaven.com/hdris` (CC0). Ưu tiên bản **Pure Sky**.
 ### E. Light linking `[BS — đã kiểm chứng Blender 5.3.1]`
 `object.light_linking` (`Object → Light Linking`): cho rim hoặc fill chỉ chiếu riêng Hero, không làm sáng nền. `Shadow Linking` để bỏ bóng thừa của đèn phụ.
 
+### F. Preset `Cinematic Backlit Dappled-Sun` *(Rừng phế tích / NieR-style — đã kiểm chứng `2026-12-29`)* `[GU]`
+Dùng khi ảnh tham chiếu có **nắng ngược xiên + sương hậu cảnh sâu nuốt chi tiết rối + chủ thể tách bật giữa 2 bên khung râm mát**:
+1. **World lạnh cực thấp (`Pitch-black reset → 0.22–0.28`, `~7500K`)** thay vì fill xám phẳng.
+2. **Tách đôi đèn `Key` vs `Back Haze + Gobo` (bí quyết sống còn):**
+   - **`LGT_Key_DappledSun`:** `SPOT` hẹp (`35°–42°`, `Blend ~0.45`, `~5000K`, `shadow_soft_size ~0.14`) chiếu **thẳng vào Hero + dải rêu/đá chân + vệt thác** — **KHÔNG** đặt gobo chắn trước đèn Hero (tránh đốm tối rơi lên ngực/mặt).
+   - **`LGT_Back_HazeShaft`:** `SPOT` hậu cảnh (`~6500K–7000K`, `Blend ~0.68`) đặt sau cầu/cây rối + **`GOBO_Canopy_Shafts` riêng** (`Noise → ColorRamp → Mix(Diffuse Đen, Transparent)`, `visible_camera = False`) để cắt tia god-rays chéo mượt.
+3. **`LGT_Bounce_Cool`:** `AREA` xanh mát (`7500K`, công suất nhỏ) phía bóng râm, **tắt `visible_glossy` và `visible_volume_scatter`**.
+4. **`VOL_Atmosphere_Box`:** `Volume Scatter` (`Anisotropy 0.78–0.82`, `volume_bounces = 2`, **`volume_biased = True`**, `step_rate = 2.0`, `max_steps = 64`).
+5. **Foreground Framing + Shallow `DoF`:** Đặt lá/cành tối màu sát 2 góc trái/phải camera, khóa nét vào Hero ở **`f/1.6–2.4`** (tạo 3D Vignette tự nhiên thay vignette hậu kỳ).
+
 ---
 
 ## 5. Kỹ thuật shader ánh sáng `[BS]`
@@ -139,11 +150,19 @@ Nguồn duy nhất: `polyhaven.com/hdris` (CC0). Ưu tiên bản **Pure Sky**.
 
 ---
 
-## 7. Độ nét khi render `[BS — đã kiểm chứng Blender 5.3.1]`
+## 7. Độ nét khi render & Camera Optical FX (`COMP_04`) `[BS — đã kiểm chứng Blender 5.3.1]`
 - `OpenImageDenoise` bật đủ `Albedo + Normal` (`denoising_input_passes = 'RGB_ALBEDO_NORMAL'`); bề mặt bị bệt thì tăng samples.
 - `scene.cycles.filter_width` mặc định `1.5`; đặt **`1.2–1.4`** để sắc hơn nhẹ không viền gắt.
 - `Sharpen` ở compositor chỉ rất nhẹ, không để viền trắng.
-- `Glare` dựng trong `COMP_04_ATMOSPHERIC_MASTER` (`GRP_04_ATMOSPHERIC_GLOW`, `Quality = 'High'`), không chỉ bật ở viewport.
+- **Chọn đúng 1 trong 2 preset của `scripts/blender_4pass_helpers.py → setup_comp_04_master`:**
+  - **`preset="clean"` *(mặc định)*:** sạch trong veo, `Fog Glow` nhẹ (`Threshold >= 1.25`, `Strength <= 0.22`), tắt toàn bộ `Streaks / DirBlur / Flare / Vignette`.
+  - **`preset="cinematic_backlit"` *(cho cảnh nắng ngược xiên / phong cách NieR / game-cinema)*:**
+    1. **Directional Light Blur (`CompositorNodeGlare`, `Type='Streaks'`):** `Quality='High'`, `Streaks=2`, **`Streaks Angle = -0.35`** *(API Blender 5.3.1 dùng `Streaks Angle`, không phải `Angle Offset`)*, `Threshold=1.45`, `Strength=0.22`, `Fade=0.90`.
+    2. **`Fog Glow`:** `Quality='High'`, `Threshold=1.25`, `Strength=0.22`.
+    3. **Masked Anisotropic Sun-Wash Blur:** `EllipseMask` góc đón nắng `(0.08, 0.90)` + `Blur` lệch trục tỉ lệ `(72, 18) * (w / 1280)` — làm nhòa ánh sáng hậu cảnh mà **giữ Hero nét căng**.
+    4. **Subtle Bokeh Lens Flare (`Mix → SCREEN`):** 3 đốm bokeh mờ dọc trục chéo (`0.14,0.72` | `0.24,0.56` | `0.35,0.42`, opacity `0.032–0.048`) + veil góc `(0.04, 0.96)` (`0.065`) — **cấm dùng `ADD` độ mờ cao gây cục sticker**.
+    5. **Color Filter (`Bright/Contrast` + `Lift/Gamma/Gain`):** `Bright=-0.5`, `Contrast=3.0`, `Lift=(0.985, 1.000, 1.008)` (bóng râm lạnh sạch), `Gain=(1.045, 1.018, 0.962)` (chấm ấm nhẹ highlight).
+    6. **Vẫn giữ `ENABLE_VIGNETTE = 0`**, không film grain, không LUT vintage, không chromatic aberration.
 
 ---
 
@@ -166,6 +185,7 @@ Nguồn duy nhất: `polyhaven.com/hdris` (CC0). Ưu tiên bản **Pure Sky**.
 | **Golden hour** | `qwantani_sunset_puresky` + `SUN` thấp ấm `Strength 8–12` + translucency | Không nhuộm cam toàn ảnh; kiểm tra kẹp HDRI |
 | **Spotlight trong nhà** | World `0` + `SPOT` chính (`Radius`, `Blend` mềm) + `Area` fill rất nhẹ + bounce | Xoay theo `3D Cursor` |
 | **Overcast** | `kloofendal_overcast_puresky` + `Area` đỉnh lớn + hộp đen quanh camera | Giữ trong, không mù sữa |
+| **Backlit Forest / NieR** | Tách đôi `LGT_Key_DappledSun` (`SPOT` ấm `5000K`, `38°`) + `LGT_Back_HazeShaft` (`GOBO` riêng) + `Volume Scatter` (`Anisotropy 0.80`, `Biased`) + lá tối tiền cảnh `DoF f/1.6–2.4` | `COMP_04 preset="cinematic_backlit"` (`Streaks`, `Sun-Wash Blur`, `SCREEN` Flare mờ, `ENABLE_VIGNETTE=0`) |
 | **Neon / tối** | World gần `0` + sàn ướt + `Emission` chính:phụ `10:1` + volume vừa | Bloom nhẹ (`Threshold >= 1.4`), không grain |
 
 ---

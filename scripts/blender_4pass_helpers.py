@@ -552,48 +552,130 @@ def _build_grp_03_ao_integration() -> bpy.types.NodeTree:
     return ng
 
 
-def _build_grp_04_atmospheric_glow() -> bpy.types.NodeTree:
+def _build_grp_04_atmospheric_glow(
+    render_width: int = 1920,
+    sun_corner: tuple[float, float] = (0.08, 0.90),
+) -> bpy.types.NodeTree:
+    """Build `GRP_04_ATMOSPHERIC_GLOW` with verified Blender 5.3.1 APIs:
+      1. Diagonal anamorphic light blur (`Glare` `Type='Streaks'`, `Streaks Angle`)
+      2. Soft `Fog Glow` halo (`Quality='High'`)
+      3. Masked anisotropic directional sun-wash blur (preserves Hero sharpness).
+    """
     ng = _fresh_comp_group("GRP_04_ATMOSPHERIC_GLOW")
     iface = ng.interface
     iface.new_socket("Image", in_out="INPUT", socket_type="NodeSocketColor")
     s = iface.new_socket("GLOW_STRENGTH", in_out="INPUT", socket_type="NodeSocketFloat")
-    s.default_value = 0.20
+    s.default_value = 0.22
     s = iface.new_socket("GLOW_THRESHOLD", in_out="INPUT", socket_type="NodeSocketFloat")
-    s.default_value = 1.4
+    s.default_value = 1.25
     s = iface.new_socket("ENABLE_GLOW", in_out="INPUT", socket_type="NodeSocketFloat")
     s.default_value = 1.0
+    s = iface.new_socket("STREAKS_STRENGTH", in_out="INPUT", socket_type="NodeSocketFloat")
+    s.default_value = 0.22
+    s = iface.new_socket("ENABLE_STREAKS", in_out="INPUT", socket_type="NodeSocketFloat")
+    s.default_value = 0.0
+    s = iface.new_socket("ENABLE_DIR_BLUR", in_out="INPUT", socket_type="NodeSocketFloat")
+    s.default_value = 0.0
     iface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
 
     nodes, links = ng.nodes, ng.links
     n_in = nodes.new("NodeGroupInput")
-    n_in.location = (-560, 0)
+    n_in.location = (-980, 0)
     n_out = nodes.new("NodeGroupOutput")
-    n_out.location = (440, 0)
+    n_out.location = (920, 0)
 
+    # 1. Diagonal Streaks (Blender 5.3.1 socket name is 'Streaks Angle', NOT 'Angle Offset')
+    n_streak = nodes.new("CompositorNodeGlare")
+    n_streak.location = (-660, 180)
+    if "Type" in n_streak.inputs:
+        n_streak.inputs["Type"].default_value = "Streaks"
+    if "Quality" in n_streak.inputs:
+        n_streak.inputs["Quality"].default_value = "High"
+    if "Threshold" in n_streak.inputs:
+        n_streak.inputs["Threshold"].default_value = 1.45
+    if "Streaks" in n_streak.inputs:
+        n_streak.inputs["Streaks"].default_value = 2
+    if "Streaks Angle" in n_streak.inputs:
+        n_streak.inputs["Streaks Angle"].default_value = -0.35
+    if "Fade" in n_streak.inputs:
+        n_streak.inputs["Fade"].default_value = 0.90
+    links.new(n_in.outputs["Image"], n_streak.inputs["Image"])
+    if "Strength" in n_streak.inputs:
+        links.new(n_in.outputs["STREAKS_STRENGTH"], n_streak.inputs["Strength"])
+
+    n_st_mix = nodes.new("ShaderNodeMix")
+    n_st_mix.data_type = "RGBA"
+    n_st_mix.clamp_factor = True
+    n_st_mix.location = (-360, 160)
+    links.new(n_in.outputs["ENABLE_STREAKS"], n_st_mix.inputs["Factor"])
+    links.new(n_in.outputs["Image"], n_st_mix.inputs["A"])
+    links.new(n_streak.outputs["Image"], n_st_mix.inputs["B"])
+
+    # 2. Dreamy Fog Glow halo
     n_glare = nodes.new("CompositorNodeGlare")
-    n_glare.location = (-160, 80)
+    n_glare.location = (-120, 180)
     if "Type" in n_glare.inputs:
         n_glare.inputs["Type"].default_value = "Fog Glow"
     if "Quality" in n_glare.inputs:
         n_glare.inputs["Quality"].default_value = "High"
-    links.new(n_in.outputs["Image"], n_glare.inputs["Image"])
+    links.new(n_st_mix.outputs["Result"], n_glare.inputs["Image"])
     if "Threshold" in n_glare.inputs:
         links.new(n_in.outputs["GLOW_THRESHOLD"], n_glare.inputs["Threshold"])
     if "Strength" in n_glare.inputs:
         links.new(n_in.outputs["GLOW_STRENGTH"], n_glare.inputs["Strength"])
 
-    n_mix = nodes.new("ShaderNodeMix")
-    n_mix.data_type = "RGBA"
-    n_mix.clamp_factor = True
-    n_mix.location = (200, 40)
-    links.new(n_in.outputs["ENABLE_GLOW"], n_mix.inputs["Factor"])
-    links.new(n_in.outputs["Image"], n_mix.inputs["A"])
-    links.new(n_glare.outputs["Image"], n_mix.inputs["B"])
-    links.new(n_mix.outputs["Result"], n_out.inputs["Image"])
+    n_gl_mix = nodes.new("ShaderNodeMix")
+    n_gl_mix.data_type = "RGBA"
+    n_gl_mix.clamp_factor = True
+    n_gl_mix.location = (160, 160)
+    links.new(n_in.outputs["ENABLE_GLOW"], n_gl_mix.inputs["Factor"])
+    links.new(n_st_mix.outputs["Result"], n_gl_mix.inputs["A"])
+    links.new(n_glare.outputs["Image"], n_gl_mix.inputs["B"])
+
+    # 3. Masked Anisotropic Directional Sun-Wash Blur (scaled to render_width)
+    scale_f = max(0.35, float(render_width) / 1280.0)
+    n_dir_mask = nodes.new("CompositorNodeEllipseMask")
+    n_dir_mask.location = (-120, -180)
+    if "Position" in n_dir_mask.inputs:
+        n_dir_mask.inputs["Position"].default_value = (float(sun_corner[0]), float(sun_corner[1]))
+    if "Size" in n_dir_mask.inputs:
+        n_dir_mask.inputs["Size"].default_value = (0.48, 0.56)
+
+    n_mask_blur = nodes.new("CompositorNodeBlur")
+    n_mask_blur.location = (120, -180)
+    if "Size" in n_mask_blur.inputs:
+        n_mask_blur.inputs["Size"].default_value = (130.0 * scale_f, 130.0 * scale_f)
+    links.new(n_dir_mask.outputs["Mask"], n_mask_blur.inputs["Image"])
+
+    n_dir_fac = nodes.new("ShaderNodeMath")
+    n_dir_fac.operation = "MULTIPLY"
+    n_dir_fac.use_clamp = True
+    n_dir_fac.location = (360, -180)
+    links.new(n_mask_blur.outputs["Image"], n_dir_fac.inputs[0])
+    links.new(n_in.outputs["ENABLE_DIR_BLUR"], n_dir_fac.inputs[1])
+
+    n_sun_blur = nodes.new("CompositorNodeBlur")
+    n_sun_blur.location = (360, -10)
+    if "Size" in n_sun_blur.inputs:
+        n_sun_blur.inputs["Size"].default_value = (72.0 * scale_f, 18.0 * scale_f)
+    links.new(n_gl_mix.outputs["Result"], n_sun_blur.inputs["Image"])
+
+    n_dir_mix = nodes.new("ShaderNodeMix")
+    n_dir_mix.data_type = "RGBA"
+    n_dir_mix.clamp_factor = True
+    n_dir_mix.location = (640, 120)
+    links.new(n_dir_fac.outputs["Value"], n_dir_mix.inputs["Factor"])
+    links.new(n_gl_mix.outputs["Result"], n_dir_mix.inputs["A"])
+    links.new(n_sun_blur.outputs["Image"], n_dir_mix.inputs["B"])
+
+    links.new(n_dir_mix.outputs["Result"], n_out.inputs["Image"])
     return ng
 
 
-def _build_grp_05_color_balance() -> bpy.types.NodeTree:
+def _build_grp_05_color_balance(
+    lift_rgba: tuple[float, float, float, float] = (1.0, 1.0, 1.0, 1.0),
+    bright: float = 0.0,
+) -> bpy.types.NodeTree:
     ng = _fresh_comp_group("GRP_05_COLOR_BALANCE")
     iface = ng.interface
     iface.new_socket("Image", in_out="INPUT", socket_type="NodeSocketColor")
@@ -612,6 +694,8 @@ def _build_grp_05_color_balance() -> bpy.types.NodeTree:
     n_bc = nodes.new("CompositorNodeBrightContrast")
     n_bc.location = (-200, 60)
     links.new(n_in.outputs["Image"], n_bc.inputs["Image"])
+    if "Bright" in n_bc.inputs:
+        n_bc.inputs["Bright"].default_value = float(bright)
     if "Contrast" in n_bc.inputs:
         links.new(n_in.outputs["CONTRAST"], n_bc.inputs["Contrast"])
 
@@ -623,7 +707,7 @@ def _build_grp_05_color_balance() -> bpy.types.NodeTree:
     gamma_sock = _find_rgba_socket(n_cb, "Gamma")
     gain_sock = _find_rgba_socket(n_cb, "Gain")
     if lift_sock is not None:
-        lift_sock.default_value = (1.0, 1.0, 1.0, 1.0)
+        lift_sock.default_value = lift_rgba
     if gamma_sock is not None:
         gamma_sock.default_value = (1.0, 1.0, 1.0, 1.0)
     if gain_sock is not None:
@@ -633,34 +717,104 @@ def _build_grp_05_color_balance() -> bpy.types.NodeTree:
     return ng
 
 
+def _build_flare_orb_chain(nodes, links, base_img, flare_fac_out, render_width: int = 1920):
+    """Build subtle SCREEN-blended bokeh lens flare orbs + upper-left sun veil."""
+    scale_f = max(0.35, float(render_width) / 1280.0)
+    orbs = [
+        # (pos, size, blur_px, tint_rgba, weight)
+        ((0.14, 0.72), (0.120, 0.285), 24.0 * scale_f, (0.76, 0.95, 0.82, 1.0), 0.48),
+        ((0.24, 0.56), (0.062, 0.148), 14.0 * scale_f, (0.72, 0.92, 0.98, 1.0), 0.36),
+        ((0.35, 0.42), (0.030, 0.072), 9.0 * scale_f,  (1.00, 0.93, 0.78, 1.0), 0.32),
+        ((0.04, 0.96), (0.300, 0.460), 130.0 * scale_f, (1.00, 0.96, 0.86, 1.0), 0.65),
+    ]
+    cur = base_img
+    for idx, (pos, sz, bpx, tint, weight) in enumerate(orbs):
+        y = -340 - idx * 210
+        n_ell = nodes.new("CompositorNodeEllipseMask")
+        n_ell.location = (-820, y)
+        if "Position" in n_ell.inputs:
+            n_ell.inputs["Position"].default_value = pos
+        if "Size" in n_ell.inputs:
+            n_ell.inputs["Size"].default_value = sz
+
+        n_bl = nodes.new("CompositorNodeBlur")
+        n_bl.location = (-600, y)
+        if "Size" in n_bl.inputs:
+            n_bl.inputs["Size"].default_value = (bpx, bpx)
+        links.new(n_ell.outputs["Mask"], n_bl.inputs["Image"])
+
+        n_tint = nodes.new("ShaderNodeMix")
+        n_tint.data_type = "RGBA"
+        n_tint.blend_type = "MULTIPLY"
+        n_tint.clamp_factor = True
+        n_tint.location = (-360, y)
+        n_tint.inputs["Factor"].default_value = 1.0
+        links.new(n_bl.outputs["Image"], n_tint.inputs["A"])
+        n_tint.inputs["B"].default_value = tint
+
+        n_wt = nodes.new("ShaderNodeMath")
+        n_wt.operation = "MULTIPLY"
+        n_wt.use_clamp = True
+        n_wt.location = (-140, y)
+        links.new(flare_fac_out, n_wt.inputs[0])
+        n_wt.inputs[1].default_value = float(weight)
+
+        n_scr = nodes.new("ShaderNodeMix")
+        n_scr.data_type = "RGBA"
+        n_scr.blend_type = "SCREEN"
+        n_scr.clamp_factor = True
+        n_scr.location = (100 + idx * 140, 60)
+        links.new(n_wt.outputs["Value"], n_scr.inputs["Factor"])
+        links.new(cur, n_scr.inputs["A"])
+        links.new(n_tint.outputs["Result"], n_scr.inputs["B"])
+        cur = n_scr.outputs["Result"]
+    return cur
+
+
 def _build_grp_06_vignette_output(
     hero_center: tuple[float, float] = (0.5, 0.5),
     blur_px: float = 211.0,
+    render_width: int = 1920,
 ) -> bpy.types.NodeTree:
     ng = _fresh_comp_group("GRP_06_VIGNETTE_OUTPUT")
     iface = ng.interface
     iface.new_socket("Image", in_out="INPUT", socket_type="NodeSocketColor")
     s = iface.new_socket("VIGNETTE_STRENGTH", in_out="INPUT", socket_type="NodeSocketFloat")
-    s.default_value = 0.03
+    s.default_value = 0.0
     s = iface.new_socket("ENABLE_VIGNETTE", in_out="INPUT", socket_type="NodeSocketFloat")
-    s.default_value = 1.0
+    s.default_value = 0.0
+    s = iface.new_socket("FLARE_STRENGTH", in_out="INPUT", socket_type="NodeSocketFloat")
+    s.default_value = 0.10
+    s = iface.new_socket("ENABLE_FLARE", in_out="INPUT", socket_type="NodeSocketFloat")
+    s.default_value = 0.0
     iface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
 
     nodes, links = ng.nodes, ng.links
     n_in = nodes.new("NodeGroupInput")
-    n_in.location = (-740, 0)
+    n_in.location = (-1080, 0)
     n_out = nodes.new("NodeGroupOutput")
-    n_out.location = (560, 0)
+    n_out.location = (980, 0)
 
+    # Subtle SCREEN bokeh lens flare along sun diagonal (off by default in 'clean' preset)
+    n_fl_fac = nodes.new("ShaderNodeMath")
+    n_fl_fac.operation = "MULTIPLY"
+    n_fl_fac.use_clamp = True
+    n_fl_fac.location = (-600, -180)
+    links.new(n_in.outputs["FLARE_STRENGTH"], n_fl_fac.inputs[0])
+    links.new(n_in.outputs["ENABLE_FLARE"], n_fl_fac.inputs[1])
+
+    img_flared = _build_flare_orb_chain(nodes, links, n_in.outputs["Image"], n_fl_fac.outputs["Value"], render_width=render_width)
+
+    # Optional subtle vignette (DEFAULT OFF = 0.0; prefer 3D shadow blockers/dark framing leaves)
     n_ell = nodes.new("CompositorNodeEllipseMask")
-    n_ell.location = (-520, -140)
+    n_ell.location = (-140, -140)
     if "Position" in n_ell.inputs:
         n_ell.inputs["Position"].default_value = (float(hero_center[0]), float(hero_center[1]))
     if "Size" in n_ell.inputs:
         n_ell.inputs["Size"].default_value = (0.85, 0.85)
 
     n_blur = nodes.new("CompositorNodeBlur")
-    n_blur.location = (-280, -140)
+    n_blur.location = (80, -140)
     if "Size" in n_blur.inputs:
         n_blur.inputs["Size"].default_value = (float(blur_px), float(blur_px))
     links.new(n_ell.outputs["Mask"], n_blur.inputs["Image"])
@@ -668,21 +822,21 @@ def _build_grp_06_vignette_output(
     n_inv = nodes.new("ShaderNodeMath")
     n_inv.operation = "SUBTRACT"
     n_inv.use_clamp = True
-    n_inv.location = (-60, -140)
+    n_inv.location = (280, -140)
     n_inv.inputs[0].default_value = 1.0
     links.new(n_blur.outputs["Image"], n_inv.inputs[1])
 
     n_str = nodes.new("ShaderNodeMath")
     n_str.operation = "MULTIPLY"
     n_str.use_clamp = True
-    n_str.location = (100, -140)
+    n_str.location = (440, -140)
     links.new(n_inv.outputs["Value"], n_str.inputs[0])
     links.new(n_in.outputs["VIGNETTE_STRENGTH"], n_str.inputs[1])
 
     n_en = nodes.new("ShaderNodeMath")
     n_en.operation = "MULTIPLY"
     n_en.use_clamp = True
-    n_en.location = (240, -140)
+    n_en.location = (580, -140)
     links.new(n_str.outputs["Value"], n_en.inputs[0])
     links.new(n_in.outputs["ENABLE_VIGNETTE"], n_en.inputs[1])
 
@@ -690,9 +844,9 @@ def _build_grp_06_vignette_output(
     n_mix.data_type = "RGBA"
     n_mix.blend_type = "MULTIPLY"
     n_mix.clamp_factor = True
-    n_mix.location = (380, 60)
+    n_mix.location = (740, 60)
     links.new(n_en.outputs["Value"], n_mix.inputs["Factor"])
-    links.new(n_in.outputs["Image"], n_mix.inputs["A"])
+    links.new(img_flared, n_mix.inputs["A"])
     n_mix.inputs["B"].default_value = (0.25, 0.25, 0.28, 1.0)
     links.new(n_mix.outputs["Result"], n_out.inputs["Image"])
     return ng
@@ -700,33 +854,51 @@ def _build_grp_06_vignette_output(
 
 def setup_comp_04_master(
     scene: bpy.types.Scene,
+    preset: str = "clean",
     mist_color: tuple[float, float, float, float] = (0.663, 0.725, 0.710, 1.0),
     mist_strength: float = 0.25,
     mist_saturation: float = 0.85,
     ao_strength: float = 0.10,
     sky_mask_feather: float = 1.0,
-    glow_strength: float = 0.20,
-    glow_threshold: float = 1.4,
-    contrast: float = 0.0,
-    color_balance: tuple[float, float, float, float] = (1.0, 1.0, 1.0, 1.0),
+    glow_strength: float = 0.22,
+    glow_threshold: float = 1.25,
+    streaks_strength: float = 0.22,
+    flare_strength: float = 0.10,
+    contrast: float | None = None,
+    color_balance: tuple[float, float, float, float] | None = None,
     vignette_strength: float = 0.0,
     hero_center: tuple[float, float] = (0.5, 0.5),
+    sun_corner: tuple[float, float] = (0.08, 0.90),
     enable_mist: bool = True,
     enable_ao: bool = True,
     enable_glow: bool = True,
+    enable_streaks: bool | None = None,
+    enable_dir_blur: bool | None = None,
+    enable_flare: bool | None = None,
     enable_vignette: bool = False,
 ) -> bpy.types.NodeTree:
     """Build full 6-module Blender 5.3.1 `COMP_04_ATMOSPHERIC_MASTER` with
-    14 real wired control sockets (zero dummy sockets):
+    19 real wired control sockets (zero dummy sockets) and 2 presets:
 
-    Modules:
-      1. `GRP_01_MIST_GRADING`
-      2. `GRP_02_SKY_MASK` (independent `Env` pass + `SKY_MASK_FEATHER`)
-      3. `GRP_03_AO_INTEGRATION` (`Sky Influence = 0%`)
-      4. `GRP_04_ATMOSPHERIC_GLOW` (`Quality='High'`)
-      5. `GRP_05_COLOR_BALANCE` (`Type='Lift/Gamma/Gain'`)
-      6. `GRP_06_VIGNETTE_OUTPUT` (centered at `hero_center`, resolution-scaled blur)
+    - `preset="clean"` (default): crisp, luminous, zero flare/streaks/vignette.
+    - `preset="cinematic_backlit"`: enables diagonal `Streaks`, masked
+      anisotropic sun-wash blur, delicate `SCREEN` bokeh lens flare orbs, and
+      subtle cool-shadow / warm-highlight Color Filter (still zero grain/LUT/vignette).
     """
+    is_fx = preset.lower().strip() == "cinematic_backlit"
+    if enable_streaks is None:
+        enable_streaks = is_fx
+    if enable_dir_blur is None:
+        enable_dir_blur = is_fx
+    if enable_flare is None:
+        enable_flare = is_fx
+    if contrast is None:
+        contrast = 3.0 if is_fx else 0.0
+    if color_balance is None:
+        color_balance = (1.045, 1.018, 0.962, 1.0) if is_fx else (1.0, 1.0, 1.0, 1.0)
+    lift_rgba = (0.985, 1.000, 1.008, 1.0) if is_fx else (1.0, 1.0, 1.0, 1.0)
+    bright_val = -0.5 if is_fx else 0.0
+
     ensure_clean_passes_view_layer(scene)
 
     main_vl = next(
@@ -741,7 +913,7 @@ def setup_comp_04_master(
     nt = _fresh_comp_group(ng_name)
     iface = nt.interface
 
-    # 14 centralized real control sockets (zero dummy sockets)
+    # 18 centralized real control sockets (zero dummy sockets)
     def _in_float(name: str, default: float, min_v: float = 0.0, max_v: float = 1.0):
         s = iface.new_socket(name, in_out="INPUT", socket_type="NodeSocketFloat")
         s.default_value = float(default)
@@ -761,12 +933,17 @@ def setup_comp_04_master(
     _in_float("SKY_MASK_FEATHER", sky_mask_feather, 0.0, 5.0)
     _in_float("GLOW_STRENGTH", glow_strength, 0.0, 1.0)
     _in_float("GLOW_THRESHOLD", glow_threshold, 0.1, 10.0)
+    _in_float("STREAKS_STRENGTH", streaks_strength, 0.0, 1.0)
+    _in_float("FLARE_STRENGTH", max(0.0, min(0.25, flare_strength)), 0.0, 0.25)
     _in_float("CONTRAST", contrast, -50.0, 50.0)
     _in_color("COLOR_BALANCE", color_balance)
     _in_float("VIGNETTE_STRENGTH", max(0.0, min(0.08, vignette_strength)), 0.0, 0.08)
     _in_float("ENABLE_MIST", 1.0 if enable_mist else 0.0, 0.0, 1.0)
     _in_float("ENABLE_AO", 1.0 if enable_ao else 0.0, 0.0, 1.0)
     _in_float("ENABLE_GLOW", 1.0 if enable_glow else 0.0, 0.0, 1.0)
+    _in_float("ENABLE_STREAKS", 1.0 if enable_streaks else 0.0, 0.0, 1.0)
+    _in_float("ENABLE_DIR_BLUR", 1.0 if enable_dir_blur else 0.0, 0.0, 1.0)
+    _in_float("ENABLE_FLARE", 1.0 if enable_flare else 0.0, 0.0, 1.0)
     _in_float("ENABLE_VIGNETTE", 1.0 if enable_vignette else 0.0, 0.0, 1.0)
 
     iface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
@@ -789,7 +966,8 @@ def setup_comp_04_master(
 
     env_sock = rl_clean.outputs.get("Env") or rl_clean.outputs.get("Environment")
     ao_sock = rl_clean.outputs.get("Ambient Occlusion") or rl_clean.outputs.get("AO")
-    blur_px = max(16.0, float(scene.render.resolution_x) * 0.11)
+    rw = int(scene.render.resolution_x)
+    blur_px = max(16.0, float(rw) * 0.11)
 
     # Instantiate the 6 modular Node Groups
     g02 = nodes.new("CompositorNodeGroup")
@@ -828,16 +1006,19 @@ def setup_comp_04_master(
 
     g04 = nodes.new("CompositorNodeGroup")
     g04.name = "GRP_04_ATMOSPHERIC_GLOW"
-    g04.node_tree = _build_grp_04_atmospheric_glow()
+    g04.node_tree = _build_grp_04_atmospheric_glow(render_width=rw, sun_corner=sun_corner)
     g04.location = (280, 220)
     links.new(g03.outputs["Image"], g04.inputs["Image"])
     links.new(n_in.outputs["GLOW_STRENGTH"], g04.inputs["GLOW_STRENGTH"])
     links.new(n_in.outputs["GLOW_THRESHOLD"], g04.inputs["GLOW_THRESHOLD"])
     links.new(n_in.outputs["ENABLE_GLOW"], g04.inputs["ENABLE_GLOW"])
+    links.new(n_in.outputs["STREAKS_STRENGTH"], g04.inputs["STREAKS_STRENGTH"])
+    links.new(n_in.outputs["ENABLE_STREAKS"], g04.inputs["ENABLE_STREAKS"])
+    links.new(n_in.outputs["ENABLE_DIR_BLUR"], g04.inputs["ENABLE_DIR_BLUR"])
 
     g05 = nodes.new("CompositorNodeGroup")
     g05.name = "GRP_05_COLOR_BALANCE"
-    g05.node_tree = _build_grp_05_color_balance()
+    g05.node_tree = _build_grp_05_color_balance(lift_rgba=lift_rgba, bright=bright_val)
     g05.location = (580, 220)
     links.new(g04.outputs["Image"], g05.inputs["Image"])
     links.new(n_in.outputs["CONTRAST"], g05.inputs["CONTRAST"])
@@ -845,11 +1026,13 @@ def setup_comp_04_master(
 
     g06 = nodes.new("CompositorNodeGroup")
     g06.name = "GRP_06_VIGNETTE_OUTPUT"
-    g06.node_tree = _build_grp_06_vignette_output(hero_center=hero_center, blur_px=blur_px)
+    g06.node_tree = _build_grp_06_vignette_output(hero_center=hero_center, blur_px=blur_px, render_width=rw)
     g06.location = (880, 220)
     links.new(g05.outputs["Image"], g06.inputs["Image"])
     links.new(n_in.outputs["VIGNETTE_STRENGTH"], g06.inputs["VIGNETTE_STRENGTH"])
     links.new(n_in.outputs["ENABLE_VIGNETTE"], g06.inputs["ENABLE_VIGNETTE"])
+    links.new(n_in.outputs["FLARE_STRENGTH"], g06.inputs["FLARE_STRENGTH"])
+    links.new(n_in.outputs["ENABLE_FLARE"], g06.inputs["ENABLE_FLARE"])
 
     n_out = nodes.new("NodeGroupOutput")
     n_out.location = (1180, 220)
