@@ -29,11 +29,11 @@ description: >-
 4. **Off-Camera Shadow Blockers & 3D Vignette:** Đặt cây/tấm chắn ngoài khung hình đổ bóng mềm vào mép tiền cảnh để dẫn mắt vào Hero (hoặc Black-Box Blocker quanh camera cho cảnh overcast).
 5. **Bounding-Box Volumetrics, God-Rays Cục Bộ & Phối Hợp MIST + Fog Cards:**
    - **Nguyên tắc phân việc `RAW` vs `COMP`:** Trong bước **RAW (`03_raw.png`)**, tránh bật `Volume Scatter` dày đặc bao toàn bộ chân trời làm đục khung hình và tăng nhiễu. Giữ 3D Volumetrics cục bộ cho **god-rays thật**; còn chiều sâu sương xa giao cho **`Mist Pass` (Compositor) + `Fog Cards / VDB cloud wisps`** ở bước **COMP (`04_comp.png`)**!
-   - **Lớp nền (`VOL_ScatterBox`, chỉ dùng khi cần):** 1 `Cube` (`Display As: Bounds`, đủ cao để không cắt đường chân trời) trong `COL_Volumetrics`, shader **`Volume Scatter`** mật độ cực thấp (`0.0004–0.0018` cho ngày nắng/nội thất rõ nét), kèm vùng đệm **trong suốt 2–3 m sát camera**, `Anisotropy = 0.65–0.75`, Cycles **`Volume Bounces = 2`**.
+   - **Lớp nền (`VOL_ScatterBox`, chỉ dùng khi cần):** 1 `Cube` (`Display As: Bounds`, đủ cao để không cắt đường chân trời) trong `COL_Volumetrics`, shader **`Volume Scatter`** mật độ cực thấp (`0.0004–0.0018` cho ngày nắng/nội thất rõ nét), kèm vùng đệm **trong suốt 2–3 m sát camera**, `Anisotropy = 0.65–0.75`, Cycles **`Volume Bounces = 8–16`**, **`volume_biased = False`** (unbiased null scattering).
    - **Lớp tia sáng cục bộ (`VOL_*Beam`, Rule #5):** Với cửa sổ / giếng trời cần vệt nắng rõ, dựng cone/prism thể tích nghiêng theo hướng nắng (`display_type = 'WIRE'`, **`visible_shadow = False`**), falloff xuyên tâm theo `Generated` (về `0` trước mép `0.17–0.20`) nhân 3D `Noise` kéo dọc (`Anisotropy = 0.80–0.85`).
    - **Lớp `COL_FogCards` (Bước COMP):** Đặt tấm sương/mây alpha (vẽ bằng Nano Banana hoặc procedural noise + falloff tròn mượt, **`visible_shadow = False`**) vào đúng khe tách tầng nhìn thấy trên `02_mist.png` (sau lưng Hero, lưng chừng thung lũng, mặt nước).
    - **Lưu ý Blender 5.3:** Bắt buộc đặt **`visible_camera = False`** cho mọi `AREA` light đặt gần cửa sổ/khung hình để tránh khung xám chắn góc nhìn.
-6. **Image-Plane Sky, HDRI & `Sun Position` (Rule #10 & `reference-lighting.md v2.1`):**
+6. **Image-Plane Sky, HDRI & `Sun Position` (Rule #10 & `reference-lighting.md v2.2`):**
    - **Ưu tiên dùng extension `Sun Position`** (đã cài sẵn) để khóa chính xác góc `azimuth / elevation` và **đồng bộ xoay đèn `SUN` khớp 100% với hướng nắng trên HDRI World** (triệt tiêu lệch bóng).
    - Ngoại cảnh ưu tiên **HDRI `puresky` từ Poly Haven** (`Model\Packs_Libraries\Poly Haven\` có sẵn cả 6 slug bản `1k` để test nhanh; tải `4K`/`8K` khi cần bản final). Clamp đỉnh nắng (`Vector Math → Minimum (5, 5, 5)`) để HDRI làm **sky fill**, `SUN` làm Key mềm (`Angle ~2°`).
    - Nếu dùng Image-Plane Sky: dùng shader **`Emission` thuần** (**không** cắm vào `Base Color`), **tắt `Shadow` + `Diffuse` Ray Visibility** (giữ `Glossy`/`Transmission` bật nếu muốn nước/kính phản chiếu trời), và **hướng nắng trên ảnh PHẢI khớp 100% hướng đèn `SUN`** (lật `S X -1` nếu ngược).
@@ -71,19 +71,19 @@ description: >-
 
 ## 3. Render & Compositing (Chuẩn Blender 5.3)
 
-### Thiết lập Engine (Chất lượng ưu tiên)
-| Chế độ | Engine | Độ phân giải (`2.39:1`) | Thiết lập khuyến nghị |
+### Thiết lập Engine (Chất lượng TỐI ĐA — Không Giới Hạn)
+| Chế độ | Engine | Độ phân giải (`2.39:1`) | Thiết lập khuyến nghị (`configure_cycles_max_quality`) |
 | :--- | :--- | :---: | :--- |
-| **Preview / Layout / Compare Loop** | **EEVEE** | `1434 × 600` | `taa_samples = 16–32`, tắt Motion Blur, preview nhanh |
-| **Test Ánh sáng / Vật liệu** | **Cycles GPU** | `1434 × 600` | `samples = 48–64`, `OpenImageDenoise (RGB_ALBEDO_NORMAL)`, `volume_bounces = 2` *(tùy chọn `volume_biased = True` + `step_rate` / `max_steps` khi muốn tăng tốc ray-marching)* |
-| **Final Xuất Bản** | **Cycles GPU** | `1920 × 804` *(hoặc `3840 × 1608`)* | `samples = 128–256+` (Adaptive Sampling), `OpenImageDenoise (RGB_ALBEDO_NORMAL)`, `filter_width = 1.2–1.4`, `volume_bounces = 2` |
+| **Preview / Layout / Compare Loop** | **EEVEE** | `1434 × 600` | `taa_samples = 64`, `shadow_pool_size = '2048'`, `gl_texture_limit = 'CLAMP_OFF'`, `use_simplify = False`, tắt Motion Blur |
+| **Test Ánh sáng / Vật liệu** | **Cycles GPU** | `1434 × 600` | `samples = 128`, `OpenImageDenoise (RGB_ALBEDO_NORMAL, HIGH, ACCURATE)`, `volume_bounces = 8`, `volume_biased = False`, `texture_limit_render = 'OFF'` |
+| **Final Xuất Bản** | **Cycles GPU** | `1920 × 804` *(hoặc **4K `3840 × 1608`**)* | `samples = 512–1024` (Adaptive `0.008`), `OpenImageDenoise (RGB_ALBEDO_NORMAL, HIGH, ACCURATE)`, `filter_width = 1.2–1.4`, `max_bounces = 16`, `volume_bounces = 8–16` (`volume_biased = False`), `transparent_max_bounces >= 32`, `texture_limit_render = 'OFF'`, HDRI **8K** |
 
 ### Color Management & 4-Pass Compositor Stack (100% Blender 5.3 Phi Phá Hủy)
 - **Color Management (`reference-lighting.md v2.2`):** `use_white_balance = True` (`6500K`, `tint = 0.0`). Mốc an toàn: **`AgX` + `AgX - Base Contrast`**; so A/B với **`AgX - Medium High Contrast`** hoặc **`Khronos PBR Neutral`** trước khi khóa đèn (**tránh `Very High Contrast` / `Punchy`**).
-- **Preset Backlit Dappled-Sun (`reference-lighting.md` mục 4F):** Với cảnh rừng phế tích/nắng ngược xiên kiểu *NieR*: hạ World lạnh `0.22–0.28`, **tách đôi `LGT_Key_DappledSun` (ấm `5000K`, `SPOT 35°–42°`, KHÔNG gobo chắn Hero) và `LGT_Back_HazeShaft` + `GOBO_Canopy_Shafts` riêng** (cắt god-rays sau hậu cảnh rối), `LGT_Bounce_Cool` (`visible_glossy=False`, `visible_volume_scatter=False`), `Volume Scatter` (`Anisotropy 0.78–0.82`, `volume_biased=True`, `step_rate=2.0`, `max_steps=64`), lá tối tiền cảnh + `DoF f/1.6–2.4`.
-- **Render Passes bắt buộc (bật 1 lần trong View Layer):** `Combined` (ra `03_raw.png`), `Mist` (ra `02_mist.png` và cấp cho COMP), `AO`, `Emit` (+ `Cryptomatte` nếu cần chỉnh cục bộ), Cycles **`transparent_max_bounces >= 16`**.
+- **Preset Backlit Dappled-Sun (`reference-lighting.md` mục 4F):** Với cảnh rừng phế tích/nắng ngược xiên kiểu *NieR*: hạ World lạnh `0.22–0.28`, **tách đôi `LGT_Key_DappledSun` (ấm `5000K`, `SPOT 35°–42°`, KHÔNG gobo chắn Hero) và `LGT_Back_HazeShaft` + `GOBO_Canopy_Shafts` riêng** (cắt god-rays sau hậu cảnh rối), `LGT_Bounce_Cool` (`visible_glossy=False`, `visible_volume_scatter=False`), `Volume Scatter` (`Anisotropy 0.78–0.82`, **`volume_bounces = 8–16`**, **`volume_biased = False`** unbiased), lá tối tiền cảnh + `DoF f/1.6–2.4`.
+- **Render Passes bắt buộc (bật 1 lần trong View Layer):** `Combined` (ra `03_raw.png`), `Mist` (ra `02_mist.png` và cấp cho COMP), `AO`, `Emit` (+ `Cryptomatte` nếu cần chỉnh cục bộ), Cycles **`transparent_max_bounces >= 32`**.
 - **Beauty COMP Stack (`COMP_04_ATMOSPHERIC_MASTER` — `scripts/blender_4pass_helpers.py`):**
-  1. Tạo `VL_CleanPasses` (`16 spp`, loại `COL_Volumetrics`/`COL_FogCards`/`Assets_Source`) cấp `Mist`, `AO` và **Sky Mask độc lập** (không dùng Mist làm Sky Mask).
+  1. Tạo `VL_CleanPasses` (`32–64 spp`, loại `COL_Volumetrics`/`COL_FogCards`/`Assets_Source`) cấp `Mist`, `AO` và **Sky Mask độc lập** (không dùng Mist làm Sky Mask).
   2. Dựng 6 Node Group (`GRP_01..GRP_06`, **19 socket thật**) với **2 preset**:
      - **`preset="clean"` *(mặc định)*:** sạch trong veo, `Fog Glow` nhẹ (`Threshold >= 1.25`), tắt `Streaks / DirBlur / Flare / Vignette`.
      - **`preset="cinematic_backlit"`:** bật **`Streaks`** (`Streaks Angle = -0.35` — API Blender 5.3.1), **Anisotropic Sun-Wash Blur** có mask góc đón nắng (giữ Hero nét), **`SCREEN` bokeh lens flare mờ** (`opacity <= 0.065`), Color Filter `Bright/Contrast + Lift/Gamma/Gain` sạch — **vẫn `ENABLE_VIGNETTE = 0`, 0 grain/LUT/chromatic aberration**.

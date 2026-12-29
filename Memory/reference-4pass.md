@@ -93,7 +93,7 @@ Phấn đấu để ảnh `02_mist.png` đọc rõ **tối thiểu 4–5 bậc x
      - **`QUADRATIC`**: công thức $u^2$ cho độ trong cực cao ở vùng gần, nhưng dễ nén FG–Hero xuống `0.00–0.07` nếu `depth` lớn (`> 200 m`) — luôn đo histogram kiểm chứng thực tế!
      - **`LINEAR`**: dùng cho nội thất, hành lang hẹp hoặc khi cần chuyển bậc đều nhau giữa các lớp gần.
 4. **Bảo toàn Alpha & Kiểm định định lượng `02_mist.png` (Bắt buộc trước Cổng duyệt #2):**
-   - Đặt Cycles `max_bounces` → **`transparent_max_bounces = 16`** (hoặc `24–32` với rừng tán dày) để tia Mist đi xuyên chính xác qua các lớp lá Alpha-cutout, không tạo mảng đen hay khung chữ nhật rác.
+   - Đặt Cycles `max_bounces` → **`transparent_max_bounces >= 32`** (mức max quality) để tia Mist đi xuyên chính xác qua mọi tầng lá Alpha-cutout dày đặc, không tạo mảng đen hay khung chữ nhật rác.
    - Chạy kiểm tra định lượng nhanh trên `02_mist.png`: (a) **Flood-fill kiểm tra `0` pixel lọt trời (`> 0.60`)** bên trong silhouette Hero (bắt mọi lỗ hở kitbash tức thì); (b) Kiểm tra **tỉ lệ pixel `1.000` trắng rỗng** và đường chân trời sau mặt nước/khe hở đảm bảo có lớp núi/kiến trúc `0.78–0.94` (không vi phạm Rule #4); (c) Xác nhận đủ 5 bậc xám tách bạch và mở xem trực tiếp bằng `read_file`.
 
 ---
@@ -108,7 +108,7 @@ Chỉ bắt đầu sau khi người dùng đã xác nhận **OK tại Cổng duy
    - Giữ tỷ lệ màu vàng **`70–80% chủ đạo : ≤25% điểm nhấn`**. Nếu cần sinh thêm texture PBR khi Nano Banana quá tải (503) → chuyển qua **Antigravity Browser → Gemini Web** (Rule #7, dừng nếu quota ngày còn ≤ 50%).
 2. **Ánh sáng theo Max Hay Playbook (`Memory/reference-lighting.md`):**
    - Pitch-black reset → 1 Key Light chéo tạo khối (cấm đặt sau lưng camera) → Shadow Blockers / 3D Vignette → Fake Bounce (tắt `MI / Volume / Glossy`) → Sky/HDRI khớp 100% hướng nắng.
-   - **Tách vai `RAW` vs `COMP`:** Trong bước RAW, tránh bật `Volume Scatter` dày đặc toàn thế giới làm đục khung hình và nhiễu nặng. Chỉ giữ 3D Volumetrics cục bộ khi cần **god-rays** xuyên khe nắng thật (`VOL_*Beam`, `Volume Bounces = 2`), còn sương chiều sâu quy mô lớn giao cho **Mist Pass + Fog Cards/VDB** ở bước COMP!
+   - **Tách vai `RAW` vs `COMP`:** Trong bước RAW, tránh bật `Volume Scatter` dày đặc toàn thế giới làm đục khung hình và nhiễu nặng. Chỉ giữ 3D Volumetrics cục bộ khi cần **god-rays** xuyên khe nắng thật (`VOL_*Beam`, `Volume Bounces = 8–16`, `volume_biased = False` unbiased), còn sương chiều sâu quy mô lớn giao cho **Mist Pass + Fog Cards/VDB** ở bước COMP!
 3. **Bật đủ Render Passes trong 1 lần render Cycles:**
    - Bật `Combined`, `Mist`, `AO`, `Emit` (và `Cryptomatte Object/Material` khi cần chỉnh cục bộ từng nhóm cây/Hero).
    - Lưu `03_raw.png` là ảnh **Combined thuần** (AgX, OpenImageDenoise, chưa bật các lớp COMP tăng cường) để làm mốc kiểm chứng ánh sáng & vật liệu gốc.
@@ -121,7 +121,7 @@ Biến bản RAW thành ảnh điện ảnh hoàn chỉnh mà **giữ nguyên 10
 
 ### 4.1. View Layer Dữ Liệu Sạch (`VL_CleanPasses`)
 Bắt buộc tạo View Layer phụ đặt tên chính xác **`VL_CleanPasses`** độc lập với Volumetrics của Main View Layer:
-- **Samples:** `16 spp` (kiểm tra denoising riêng từng pass).
+- **Samples:** `32–64 spp` (kiểm tra denoising riêng từng pass, cực sắc nét không rung viền lá).
 - **Passes bắt buộc:** `Mist Pass` (`use_pass_mist = True`), `AO Pass` (`use_pass_ambient_occlusion = True`) và **Sky Mask độc lập** (bật `film_transparent = True` lấy `1 - Alpha`, hoặc `Environment` pass — **tuyệt đối không dùng Mist đơn thuần làm Sky Mask** vì Mist đo khoảng cách chứ không phân loại bầu trời).
 - **Collection Exclusion (chỉ exclude trong `VL_CleanPasses`, không xóa khỏi Scene):** `COL_Volumetrics`, `COL_FogCards`, `Assets_Source` (và VDB Cloud Wisps nếu có).
 - Kiểm tra `Mist` chuyển tiếp mượt & `AO` không black clipping/noise trước khi nối vào Compositor.
@@ -147,7 +147,7 @@ Tất cả dựng trong `scene.compositing_node_group` (Blender 5.3 API, tạo N
 4. **`GRP_04_ATMOSPHERIC_GLOW` (Fog Glow, Streaks & Sun-Wash Blur):**
    - `CompositorNodeGlare` (`Type = 'Fog Glow'`, `Quality = 'High'` *(Blender 5.3.1 dùng Title Case `'High'`, không dùng `'HIGH'`)*, `Threshold >= 1.25`, `Strength <= 0.22`).
    - Hỗ trợ tùy chọn **`preset="cinematic_backlit"`**: thêm `Glare (Type='Streaks', Streaks Angle=-0.35)` + **Anisotropic Sun-Wash Blur** có mask góc đón nắng (`ENABLE_STREAKS`, `STREAKS_STRENGTH`, `ENABLE_DIR_BLUR`) — **giữ Hero nét căng**.
-   - **Speckles Prevention bắt buộc trước khi vào Glare:** Kiểm tra noise vùng volumetric, tăng sampling / bật `volume_biased=True` + chỉnh `volume_step_rate` — **cấm dùng Blur/Glare mạnh để che speckles hay thay thế god-rays 3D thật**.
+   - **Speckles Prevention bắt buộc trước khi vào Glare:** Tăng Cycles samples (`512+ spp`, `volume_biased = False` unbiased, `volume_bounces = 8–16`) — **cấm dùng Blur/Glare mạnh để che speckles hay thay thế god-rays 3D thật**.
 5. **`GRP_05_COLOR_BALANCE` (Cinematic Color Filter & Management):**
    - `Bright/Contrast` + `Lift / Gamma / Gain` giữ Shadows sạch (ở `cinematic_backlit`: `Lift=(0.985, 1.000, 1.008)`, `Gain=(1.045, 1.018, 0.962)`, `Contrast=3.0`, `Bright=-0.5`), dưới **`AgX - Base Contrast`**. **Cấm vintage, cấm film grain, cấm washed-out.**
 6. **`GRP_06_VIGNETTE_OUTPUT` (Subtle `SCREEN` Bokeh Flare & Optional Framing):**

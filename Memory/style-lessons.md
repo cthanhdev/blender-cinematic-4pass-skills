@@ -18,7 +18,7 @@ Ghi ngắn gọn những điểm người dùng thích nhất, những lỗi t�
 - **Mây volumetric không được để emission quá cao:** Làm phẳng mất bóng xanh-xám dưới bụng mây; đồng thời dùng world-space noise để chi tiết biên mây đồng đều giữa các khối.
 - **Không đặt mô tiền cảnh quá cao ở bước layout:** Mô tiền cảnh phải thấp đúng tỷ lệ góc ảnh tham chiếu, chỉ giữ chỗ cho hoa bokeh ở mép dưới.
 - **Lưu ý quy trình mới từ người dùng (Rule #1):** Từ giờ trở đi, nếu `Model\` thiếu asset → **tìm & tải trên browser trước**; nếu không có mới tự nặn → và **luôn dừng lại gửi preview cho người dùng duyệt OK rồi mới chạy tiếp**.
-- **Lưu ý render trên Blender 5.3:** `render_viewport_to_path` lưu ảnh vào thư mục temp của MCP — sau khi render final xong nhớ copy sang `01_Projects\<tên>\renders\`. Giữ `volume_bounces = 2` (theo Max Hay, 2 cho chất lượng tương đương 32 nhưng render sạch nhanh hơn).
+- **Lưu ý render trên Blender 5.3:** `render_viewport_to_path` lưu ảnh vào thư mục temp của MCP — sau khi render final xong nhớ copy sang `01_Projects\<tên>\renders\`. Giữ chất lượng tối đa (`configure_cycles_max_quality`: `volume_bounces = 8–16`, `volume_biased = False`, `transparent_max_bounces >= 32`, `texture_limit_render = 'OFF'`).
 
 ---
 

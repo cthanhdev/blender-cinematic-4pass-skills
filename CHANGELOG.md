@@ -4,6 +4,20 @@ Mọi thay đổi đáng chú ý của bộ skill, memory và rules được ghi
 
 ---
 
+## [1.9.2] - 2026-12-29
+
+### Upgraded (Mở Max Chất Lượng Toàn Hệ Thống — Uncapped Cycles & Catalog)
+- **`scripts/blender_4pass_helpers.py`:**
+  - Thêm hàm **`configure_cycles_max_quality(scene, samples=512, resolution_4k=False, volume_bounces=8, transparent_max_bounces=32)`** cấu hình Cycles Blender 5.3.1 mức tối đa không bóp chất lượng: `use_simplify = False`, `texture_limit = 'OFF'`, `texture_limit_render = 'OFF'`, `gl_texture_limit = 'CLAMP_OFF'`, **`volume_biased = False`** *(unbiased null scattering)*, **`volume_bounces = 8–16`**, **`transparent_max_bounces >= 32`**, `max_bounces = 16`, `OpenImageDenoise (RGB_ALBEDO_NORMAL, HIGH, ACCURATE)`, `Adaptive Sampling 0.008`, `filter_width = 1.3`.
+  - Nâng `configure_mist_pass` lên `transparent_max_bounces >= 32` và `VL_CleanPasses` mặc định từ `16 spp` → **`32 spp`** (khuyến nghị `32–64 spp`).
+- **`scripts/validate_gate.py`:**
+  - Thêm kiểm tra **`no_texture_throttle`** xác nhận `use_simplify = False` và `texture_limit_render = 'OFF'` (bảo đảm không có script nào âm thầm hạ phân giải texture).
+  - Nâng ngưỡng tối ưu `transparent_max_bounces >= 32` (cảnh báo `< 32`, lỗi `< 16`) và đồng bộ thông báo sang `reference-lighting v2.2`.
+- **Đồng bộ toàn bộ tài liệu & skill sang chuẩn Max Quality (`v1.9.2`):** `AGENTS.md`, `Memory/reference-lighting.md`, `Memory/reference-4pass.md`, `Memory/rules.md`, `Memory/GATE_CHECK_TEMPLATE.md`, `Memory/style-lessons.md`, `.agents/skills/blender-lookdev/SKILL.md`, `.agents/skills/blender-clay-mist/SKILL.md`, `.agents/skills/scene-director/SKILL.md`, `.agents/skills/scene-director/references/visual-match-checklist.md`, `.agents/skills/asset-catalog/SKILL.md`, `.agents/skills/blender-swarm-orchestrator/references/swarm-roster.md`.
+- *(Local `Model/_Asset_Catalog/scripts/`, không đẩy GitHub)*: Nâng `render_preview.py` & `03_run_batch.py` lên `CLAMP_OFF`, `use_simplify = False`, `shadow_pool_size = '2048'`, `shadow_resolution_scale = 1.0`, `64 samples`, JPEG `95`, bỏ ép `CLAMP_512` và bỏ timeout cứng (`timeout = None` khi `0`).
+
+---
+
 ## [1.9.1] - 2026-12-29
 
 ### Removed & Changed

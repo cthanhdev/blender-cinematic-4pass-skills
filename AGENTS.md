@@ -6,7 +6,7 @@ description: Quy tắc sống còn (8 Hard Rules) & Auto-Router 8 pha / 3 Wave S
 
 ## 1. 8 HARD RULES (Luật sống còn — dạng `PASS / FAIL`, KHÔNG ĐƯỢC bỏ qua)
 
-> Chi tiết kỹ thuật & ngoại lệ chỉ lưu tại **`Memory/rules.md`** (+ `reference-4pass.md`, `reference-lighting.md v2.1`, `reference-models.md`). Đọc đúng file theo pha đang làm — **không** nạp cả `Memory/` cùng lúc.
+> Chi tiết kỹ thuật & ngoại lệ chỉ lưu tại **`Memory/rules.md`** (+ `reference-4pass.md`, `reference-lighting.md v2.2`, `reference-models.md`). Đọc đúng file theo pha đang làm — **không** nạp cả `Memory/` cùng lúc.
 
 1. **Tool & an toàn Blender:** Chỉ dùng **`blender_blender` MCP** (`get_objects_summary`, `get_screenshot_of_area_as_image`, `render_viewport_to_path`, `execute_blender_code`). **CẤM** `read_factory_settings()`.
 2. **Cine `2.39:1` mặc định:** `1434×600` (preview) / `1920×804` (final) / `3840×1608` (4K), `sensor_fit='HORIZONTAL'`, `sensor_width=36.0`. *(Trừ khi người dùng yêu cầu khổ dọc.)*
@@ -14,7 +14,7 @@ description: Quy tắc sống còn (8 Hard Rules) & Auto-Router 8 pha / 3 Wave S
 4. **3 Cổng duyệt BẮT BUỘC DỪNG:** **#0 `Reference Gate`** → **#1 `Model Gate`** → **#2 `CLAY + MIST Gate`** *(trừ khi người dùng ủy quyền bỏ qua hoặc chạy Fast-Track sửa nhẹ)*.
 5. **Chốt `GATE_CHECK.md` + `scripts/validate_gate.py`:** Copy `Memory/GATE_CHECK_TEMPLATE.md` vào `01_Projects\<tên>\GATE_CHECK.md`. **Trước khi trình Cổng #2 hoặc Final**, chạy `scripts/validate_gate.py` phải đạt **`fail=0`** và tick `[x]` kèm bằng chứng vào `GATE_CHECK.md`.
 6. **CLAY, MIST & Anti-White-Void (Rule #4 & #6):** Cấm tường cụt / nền trắng `1.000` cắt đường chân trời *(ngoại lệ: isometric diorama)*. Ẩn đệ quy `Assets_Source`. CLAY bảo toàn Alpha cả trong `ShaderNodeGroup`. `02_mist.png` tách 4–5 bậc, `0` pixel lọt trời trong silhouette Hero.
-7. **Ánh sáng `v2.2` + `COMP_04` Optical FX (Rule #9):** Đọc `Memory/reference-lighting.md` ở Pha 5. HDRI `puresky` / Split `Key SPOT` vs `Back Haze + GOBO`, `WB 6500K`, `AgX - Base Contrast` (A/B `Khronos PBR Neutral`), `volume_biased=True` nếu chỉnh `step_rate`, chọn `COMP_04 preset="clean" | "cinematic_backlit"` (`Streaks`/`Sun-Wash Blur`/`SCREEN` Flare mờ), **`ENABLE_VIGNETTE=0`**, không grain/LUT/aberration.
+7. **Ánh sáng `v2.2` + Max-Quality Cycles + `COMP_04` Optical FX (Rule #9):** Đọc `Memory/reference-lighting.md` ở Pha 5. HDRI `puresky` (8K final) / Split `Key SPOT` vs `Back Haze + GOBO`, `WB 6500K`, `AgX - Base Contrast` (A/B `Khronos PBR Neutral`), gọi `configure_cycles_max_quality` (`use_simplify=False`, `texture_limit_render='OFF'`, `volume_biased=False`, `volume_bounces=8–16`, `transparent_max_bounces>=32`, `OIDN HIGH/ACCURATE`), chọn `COMP_04 preset="clean" | "cinematic_backlit"` (`Streaks`/`Sun-Wash Blur`/`SCREEN` Flare mờ), **`ENABLE_VIGNETTE=0`**, không grain/LUT/aberration.
 8. **5 file đầu ra & GitHub Sync (Rule #8):** Xuất đủ `01_clay`, `02_mist`, `03_raw`, `04_comp`, `00_breakdown_4pass.png` vào `renders\`. Mọi sửa đổi `AGENTS.md`, `Memory/`, `.agents/skills/`, `scripts/` đồng bộ lên `cthanhdev/blender-cinematic-4pass-skills` qua nhánh → `CHANGELOG.md` → PR.
 
 ---
