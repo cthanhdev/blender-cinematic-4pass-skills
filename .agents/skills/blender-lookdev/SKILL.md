@@ -40,7 +40,7 @@ description: >-
 6. **Ngoại cảnh rộng / HDRI (CHỈ khi bầu trời mở lộ rõ ở `scene_scale >= 8.0`):**
    - Dùng extension `Sun Position` đồng bộ hướng nắng HDRI `puresky` Poly Haven (`Strength = 0.20–0.30` giữ bóng râm lạnh sâu), giữ nguyên tỉ lệ tương phản `p90/p10` mạnh & `COMP_04 preset="cinematic_backlit"`.
    - Nếu dùng Image-Plane Sky: shader **`Emission` thuần**, tắt `Shadow` + `Diffuse` Ray Visibility.
-7. **Fake Bounce Lighting:** Chỉ đặt ở vùng sàn/tường đang đón nắng trực tiếp (`Area` hoặc `Point` `Radius >= 1m`, công suất tinh tế `50–160 W`). Mặc định tắt `Ray Visibility → Volume Scatter` và `Ray Visibility → Glossy`; chỉ tắt `Multiple Importance` khi thấy đốm sáng lỗi (luôn kiểm tra `hasattr` trên Blender 5.3).
+7. **Fake Bounce Lighting:** Chỉ đặt ở vùng sàn/tường đang đón nắng trực tiếp (`Area` hoặc `Point` `Radius >= 1m`, tuân chuẩn `v3.0`: `LGT_Bounce_Cool` **`~0.273%` Key**, ví dụ `24 W` ở `scene_scale=1.0`, tránh vượt `1%` Key làm nhạt bóng râm). Mặc định tắt `Ray Visibility → Volume Scatter`, `Ray Visibility → Glossy` và `visible_camera`; chỉ tắt `Multiple Importance` khi thấy đốm sáng lỗi (luôn kiểm tra `hasattr` trên Blender 5.3).
 8. **Chẩn đoán bóng tối bất thường:** Dùng `scene.ray_cast` bắn tia về phía đèn `SUN` để tìm vật cản vô tình chắn nắng (như núi nền quá cao hoặc mesh nguồn chưa ẩn).
 
 ---

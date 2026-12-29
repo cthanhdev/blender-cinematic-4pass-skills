@@ -176,6 +176,14 @@ def _check_comp_04(scene: bpy.types.Scene, forbid_vignette: bool = True) -> list
         results.append(_check_result("comp_04_tree", False, "scene.compositing_node_group is None."))
         return results
 
+    results.append(
+        _check_result(
+            "compositing_enabled",
+            bool(scene.render.use_compositing),
+            f"scene.render.use_compositing={bool(scene.render.use_compositing)} (must be True for final COMP_04 render).",
+        )
+    )
+
     # Detect wrapped COMP_04_SCENE_ROOT -> COMP_04_MASTER (prevents Blender 5.3.1 root NodeGroupInput=0 bug!)
     master_node = root_nt.nodes.get("COMP_04_MASTER")
     if master_node is not None and master_node.type == "GROUP" and master_node.node_tree is not None:
@@ -188,6 +196,22 @@ def _check_comp_04(scene: bpy.types.Scene, forbid_vignette: bool = True) -> list
                 "COMP_04_MASTER wrapped in COMP_04_SCENE_ROOT (all 19 control sockets evaluated live)."
                 if not has_root_in
                 else "Root compositor still uses NodeGroupInput (silently drops defaults to 0.0 in Blender 5.3.1!).",
+            )
+        )
+        root_out = next((n for n in root_nt.nodes if n.type == "GROUP_OUTPUT"), None)
+        missing_pass_links = [
+            nm for nm in ("Image", "Mist")
+            if nm not in master_node.inputs or not master_node.inputs[nm].is_linked
+        ]
+        out_linked = bool(root_out and "Image" in root_out.inputs and root_out.inputs["Image"].is_linked)
+        wiring_ok = (not missing_pass_links) and out_linked
+        results.append(
+            _check_result(
+                "comp_04_root_wiring",
+                wiring_ok,
+                "COMP_04_MASTER Image/Mist inputs and root Output linked."
+                if wiring_ok
+                else f"missing_pass_links={missing_pass_links}, root_output_linked={out_linked}",
             )
         )
     else:
@@ -253,8 +277,36 @@ def _check_comp_04(scene: bpy.types.Scene, forbid_vignette: bool = True) -> list
         results.append(_check_result("comp_04_optical_fx", True, ", ".join(fx_state)))
 
     # Enforce no double-fog washout when 3D Volume Scatter box is active
+    # (check COL_Volumetrics recursively plus any active volume-only mesh in scene)
+    def _is_vol_only_mat(mat) -> bool:
+        if not mat or not mat.use_nodes or not mat.node_tree:
+            return False
+        out = next((n for n in mat.node_tree.nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output), None)
+        if out is None:
+            out = next((n for n in mat.node_tree.nodes if n.type == "OUTPUT_MATERIAL"), None)
+        if out is None:
+            return False
+        surf = out.inputs.get("Surface")
+        vol = out.inputs.get("Volume")
+        return bool(vol and vol.is_linked and (not surf or not surf.is_linked))
+
     vol_col = bpy.data.collections.get("COL_Volumetrics")
-    has_vol_mesh = bool(vol_col and any(o.type == "MESH" and not o.hide_render for o in vol_col.objects))
+    has_vol_in_col = bool(
+        vol_col
+        and any(
+            o.type == "MESH" and not o.hide_render
+            for c in _iter_collection_tree(vol_col)
+            for o in c.objects
+        )
+    )
+    has_vol_anywhere = any(
+        o.type == "MESH"
+        and not o.hide_render
+        and o.material_slots
+        and all(s.material is not None and _is_vol_only_mat(s.material) for s in o.material_slots)
+        for o in scene.objects
+    )
+    has_vol_mesh = has_vol_in_col or has_vol_anywhere
     en_mist = _get_ctrl_val("ENABLE_MIST")
     mist_str = _get_ctrl_val("MIST_STRENGTH")
     if has_vol_mesh and en_mist is not None and mist_str is not None:

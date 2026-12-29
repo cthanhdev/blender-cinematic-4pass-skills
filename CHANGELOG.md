@@ -4,6 +4,22 @@ Mọi thay đổi đáng chú ý của bộ skill, memory và rules được ghi
 
 ---
 
+## [2.0.1] - 2026-12-29
+
+### Fixed (Vá 5 lỗ hổng thực tế trong helper `v3.0`, `validate_gate.py` & `sun_corner`)
+- **`scripts/blender_4pass_helpers.py`:**
+  - `setup_comp_04_master(scene)` tự động bật **`scene.render.use_compositing = True`** *(trước đây khi gọi sau pass `RAW`/`CLAY`, compositor bị bỏ qua âm thầm và trả về ảnh raw `4.5×` thay vì `COMP_04` `~100×`)*.
+  - **`sun_corner` mirroring cho optical FX:** `_build_grp_04_atmospheric_glow` và `_build_flare_orb_chain` hiện ánh xạ đối xứng cả 4 bokeh flare orbs + `Streaks Angle` theo góc nắng `sun_corner` *(UL/UR/LL/LR)*; giữ nguyên bit-exact tọa độ cũ khi `sun_corner=(0.08, 0.90)`.
+  - `apply_unified_backlit_lighting(..., clear_existing=True)` mở rộng dọn sạch cả `VOL_*` cũ (như `VOL_GodRayBeam*`) và mọi mesh chỉ xuất `Volume` trong `COL_Volumetrics`.
+  - `GOBO_Canopy_Shafts` tắt `visible_diffuse`, `visible_glossy`, `visible_transmission`, `visible_volume_scatter` *(chỉ giữ `visible_shadow=True`)* để không phản chiếu mảng đen lên mặt nước/kính hoặc chặn tia gián tiếp.
+- **`scripts/validate_gate.py`:**
+  - Bổ sung kiểm tra **`compositing_enabled`** (`scene.render.use_compositing=True`) và **`comp_04_root_wiring`** (`COMP_04_MASTER` `Image`/`Mist` inputs & root `NodeGroupOutput` phải được nối link).
+  - Mở rộng **`no_double_fog`** quét đệ quy mọi sub-collection trong `COL_Volumetrics` và mọi mesh volume-only đang active trong scene.
+- **`.agents/skills/blender-lookdev/SKILL.md`:** Đồng bộ ghi chú `Fake Bounce Lighting` theo chuẩn `v3.0` (`~0.273%` Key, tắt `visible_camera`).
+- **Kiểm chứng thực tế:** Regression suite (9/9 assertions trong Blender 5.3.1), kiểm thử **`scene_scale=3.0` + dời `hero_loc=(10, -5, 2)`** (`MAE=0.00511` so với `scale=1.0`, `ratio=104.9×`), rebuild `_Lighting_Test_v23` (`MAE=0.00771` so với ảnh mục tiêu, `ratio=98.8×`), và `validate_gate.py --gate final` → **`PASS (fail=0, warn=0)`** trên đủ 18 kiểm tra.
+
+---
+
 ## [2.0.0] - 2026-12-29
 
 ### Changed & Fixed (Thống nhất chuẩn ánh sáng `v3.0` + Vá bug gốc Blender 5.3.1 `COMP_04` `NodeGroupInput=0`)
