@@ -144,22 +144,24 @@ Tất cả dựng trong `scene.compositing_node_group` (Blender 5.3 API, tạo N
    - Tách sky region từ `Alpha` / `Environment` pass độc lập với Mist, làm mềm biên bằng `SKY_MASK_FEATHER` (`0.5–1.5 px`) để bầu trời có **`Sky Influence = 0%`** (không bị AO multiply tối), giữ nguyên AO tự nhiên trên địa hình/kiến trúc.
 3. **`GRP_03_AO_INTEGRATION` (Kiểm soát Ambient Occlusion):**
    - `AO` (đã qua Sky Mask) nhân `Multiply` với `AO_STRENGTH` khởi điểm **`8–15%`** (mặc định **`10%`**), `Black Clipping = Disabled`, chuyển biên mềm, không tạo viền đen quanh vật thể.
-4. **`GRP_04_ATMOSPHERIC_GLOW` (Fog Glow & Speckles Prevention):**
-   - `CompositorNodeGlare` (`Type = 'Fog Glow'`, `Quality = 'High'` *(Blender 5.3.1 dùng Title Case `'High'`, không dùng `'HIGH'`)*, `Threshold` đủ cao tránh loang vùng trung tính, `Strength` nhẹ).
-   - **Speckles Prevention bắt buộc trước khi vào Glare:** Kiểm tra noise vùng volumetric, tăng sampling / chỉnh `volume_step_rate` / kiểm tra cường độ nguồn sáng — **cấm dùng Fog Glow hoặc Blur mạnh để che speckles hay thay thế god-rays 3D thật**.
-5. **`GRP_05_COLOR_BALANCE` (Cinematic Color Management):**
-   - `Lift / Gamma / Gain` giữ Shadows sạch (không bệt), Midtones bảo toàn màu vật liệu gốc, Highlights ấm nhẹ nếu hợp nguồn sáng, Background giảm saturation vừa phải dưới **`AgX - Base Contrast`**. **Cấm vintage, cấm film grain, cấm washed-out.**
-6. **`GRP_06_VIGNETTE_OUTPUT` (Controlled Optical Framing):**
-   - Tâm vignette đặt **theo vị trí Hero**, cường độ giảm sáng rất nhẹ, chuyển tiếp mềm, không viền đen góc ảnh. **KHÔNG dùng film grain, KHÔNG dùng chromatic aberration / lens dispersion mặc định** (đồng nhất với Rule #9).
+4. **`GRP_04_ATMOSPHERIC_GLOW` (Fog Glow, Streaks & Sun-Wash Blur):**
+   - `CompositorNodeGlare` (`Type = 'Fog Glow'`, `Quality = 'High'` *(Blender 5.3.1 dùng Title Case `'High'`, không dùng `'HIGH'`)*, `Threshold >= 1.25`, `Strength <= 0.22`).
+   - Hỗ trợ tùy chọn **`preset="cinematic_backlit"`**: thêm `Glare (Type='Streaks', Streaks Angle=-0.35)` + **Anisotropic Sun-Wash Blur** có mask góc đón nắng (`ENABLE_STREAKS`, `STREAKS_STRENGTH`, `ENABLE_DIR_BLUR`) — **giữ Hero nét căng**.
+   - **Speckles Prevention bắt buộc trước khi vào Glare:** Kiểm tra noise vùng volumetric, tăng sampling / bật `volume_biased=True` + chỉnh `volume_step_rate` — **cấm dùng Blur/Glare mạnh để che speckles hay thay thế god-rays 3D thật**.
+5. **`GRP_05_COLOR_BALANCE` (Cinematic Color Filter & Management):**
+   - `Bright/Contrast` + `Lift / Gamma / Gain` giữ Shadows sạch (ở `cinematic_backlit`: `Lift=(0.985, 1.000, 1.008)`, `Gain=(1.045, 1.018, 0.962)`, `Contrast=3.0`, `Bright=-0.5`), dưới **`AgX - Base Contrast`**. **Cấm vintage, cấm film grain, cấm washed-out.**
+6. **`GRP_06_VIGNETTE_OUTPUT` (Subtle `SCREEN` Bokeh Flare & Optional Framing):**
+   - Hỗ trợ tùy chọn **Lens Flare bokeh mờ ảo (`ENABLE_FLARE`, `FLARE_STRENGTH`, `Mix → SCREEN`)** dọc trục chéo đón nắng khi chạy `preset="cinematic_backlit"`.
+   - **Mặc định `ENABLE_VIGNETTE = 0`** (ưu tiên 3D shadow blocker / lá tối tiền cảnh DoF). **KHÔNG film grain, KHÔNG chromatic aberration / lens dispersion.**
 
 > **Ngoại lệ Isometric Diorama:** Với scene dạng sa bàn/diorama cô lập (như `18_YinYang_Demon_Arena_Diorama`), nền trắng `1.000` bao quanh khối diorama trên `02_mist.png` là hợp lệ.
 >
-> **Triển khai tự động:** Dùng `scripts/blender_4pass_helpers.py` (`setup_comp_04_master` dựng đủ 6 Node Group `GRP_01..GRP_06` + 14 socket thật; `apply_clay_override_context` đệ quy xuyên `ShaderNodeGroup`; `compose_breakdown_2x2` hỗ trợ nhãn cả trên Pillow lẫn `numpy`).
+> **Triển khai tự động:** Dùng `scripts/blender_4pass_helpers.py` (`setup_comp_04_master(scene, preset="clean" | "cinematic_backlit")` dựng đủ 6 Node Group `GRP_01..GRP_06` + **19 socket thật**; `apply_clay_override_context` đệ quy xuyên `ShaderNodeGroup`; `compose_breakdown_2x2` hỗ trợ nhãn cả trên Pillow lẫn `numpy`).
 
-### 4.4. Bảng Điều Khiển Phi Phá Hủy Tập Trung (14 Controls Thật — Cấm Dummy Socket)
+### 4.4. Bảng Điều Khiển Phi Phá Hủy Tập Trung (19 Controls Thật — Cấm Dummy Socket)
 Mọi tham số phải nối trực tiếp vào node hoạt động thật:
-- **Thông số chỉnh:** `MIST_STRENGTH`, `MIST_COLOR`, `MIST_SATURATION`, `AO_STRENGTH`, `SKY_MASK_FEATHER`, `GLOW_STRENGTH`, `GLOW_THRESHOLD`, `CONTRAST`, `COLOR_BALANCE`, `VIGNETTE_STRENGTH`.
-- **Công tắc bật/tắt độc lập:** `ENABLE_MIST`, `ENABLE_AO`, `ENABLE_GLOW`, `ENABLE_VIGNETTE`.
+- **Thông số chỉnh (12):** `MIST_STRENGTH`, `MIST_COLOR`, `MIST_SATURATION`, `AO_STRENGTH`, `SKY_MASK_FEATHER`, `GLOW_STRENGTH`, `GLOW_THRESHOLD`, `STREAKS_STRENGTH`, `FLARE_STRENGTH`, `CONTRAST`, `COLOR_BALANCE`, `VIGNETTE_STRENGTH`.
+- **Công tắc bật/tắt độc lập (7):** `ENABLE_MIST`, `ENABLE_AO`, `ENABLE_GLOW`, `ENABLE_STREAKS`, `ENABLE_DIR_BLUR`, `ENABLE_FLARE`, `ENABLE_VIGNETTE`.
 
 ### 4.5. Tiêu Chuẩn Nghiệm Thu 4 Nhóm & Đầu Ra Bắt Buộc
 Kiểm định ở độ phân giải cuối trước khi xuất: **(A) Image Quality** (0 speckles, 0 vỡ hạt volumetric, 0 Mist banding, 0 viền đen/cháy highlight/black clipping), **(B) Atmospheric Quality** (phân tầng rõ, Mist màu thật, Fog Cards hòa nhập, không trắng đục), **(C) Color Quality** (nhất quán, không oversaturation/vintage/washed-out), **(D) Technical Quality** (6 module bật/tắt được, không đứt link, không lỗi Python API).
